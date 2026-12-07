@@ -1,0 +1,14 @@
+{
+  "documents": 330,
+  "sentences": 3057,
+  "scifact_docs": 300,
+  "selfbuilt_zh_docs": 30,
+  "eval_claims": 57,
+  "eval_by_label": {
+    "SUPPORT": 23,
+    "CONTRADICT": 16,
+    "NOT_ENOUGH_INFO": 18
+  },
+  "tune_claims": 60,
+  "gold_docs_covered": 64
+}
