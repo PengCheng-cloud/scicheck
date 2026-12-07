@@ -1,0 +1,12 @@
+{"claim_id": "zh-s1", "claim": "他汀类药物能够降低血液中的低密度脂蛋白水平。", "gold_label": "SUPPORT", "gold_doc_id": "zh-001", "gold_sentences": [1], "gold_doc_ids": ["zh-001"], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
+{"claim_id": "zh-s2", "claim": "膳食纤维有助于降低餐后血糖。", "gold_label": "SUPPORT", "gold_doc_id": "zh-002", "gold_sentences": [1], "gold_doc_ids": ["zh-002"], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
+{"claim_id": "zh-s3", "claim": "有氧运动可以降低高血压患者的血压。", "gold_label": "SUPPORT", "gold_doc_id": "zh-003", "gold_sentences": [1], "gold_doc_ids": ["zh-003"], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
+{"claim_id": "zh-s4", "claim": "长期睡眠不足会导致认知能力下降。", "gold_label": "SUPPORT", "gold_doc_id": "zh-004", "gold_sentences": [1], "gold_doc_ids": ["zh-004"], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
+{"claim_id": "zh-s5", "claim": "补充维生素D可以减少儿童呼吸道感染的发生。", "gold_label": "SUPPORT", "gold_doc_id": "zh-005", "gold_sentences": [1], "gold_doc_ids": ["zh-005"], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
+{"claim_id": "zh-c1", "claim": "咖啡因摄入会改善睡眠质量。", "gold_label": "CONTRADICT", "gold_doc_id": "zh-006", "gold_sentences": [1], "gold_doc_ids": ["zh-006"], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
+{"claim_id": "zh-c2", "claim": "地中海饮食会提高心血管事件的发生率。", "gold_label": "CONTRADICT", "gold_doc_id": "zh-007", "gold_sentences": [1], "gold_doc_ids": ["zh-007"], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
+{"claim_id": "zh-c3", "claim": "力量训练会降低骨密度。", "gold_label": "CONTRADICT", "gold_doc_id": "zh-008", "gold_sentences": [1], "gold_doc_ids": ["zh-008"], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
+{"claim_id": "zh-c4", "claim": "益生菌补充对肠道菌群多样性没有明显影响。", "gold_label": "CONTRADICT", "gold_doc_id": "zh-009", "gold_sentences": [1], "gold_doc_ids": ["zh-009"], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
+{"claim_id": "zh-n1", "claim": "他汀类药物能够治愈阿尔茨海默病。", "gold_label": "NOT_ENOUGH_INFO", "gold_doc_id": null, "gold_sentences": [], "gold_doc_ids": [], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
+{"claim_id": "zh-n2", "claim": "针灸可以治愈偏头痛。", "gold_label": "NOT_ENOUGH_INFO", "gold_doc_id": null, "gold_sentences": [], "gold_doc_ids": [], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
+{"claim_id": "zh-n3", "claim": "每周三次冥想训练能提高学生的数学成绩。", "gold_label": "NOT_ENOUGH_INFO", "gold_doc_id": null, "gold_sentences": [], "gold_doc_ids": [], "group": "zh", "data_source": "自建中文示例（非真实文献）"}
