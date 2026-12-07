@@ -1,0 +1,8 @@
+.venv
+.git
+.cache
+build
+results
+__pycache__
+config.local.json
+.env

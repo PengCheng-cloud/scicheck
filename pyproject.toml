@@ -1,0 +1,24 @@
+[project]
+name = "scicheck"
+version = "0.2.0"
+description = "Evidence-grounded scientific claim verification: hybrid retrieval + citation-validated LLM agent"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dense = ["sentence-transformers>=3.0", "faiss-cpu>=1.8"]
+api = ["fastapi>=0.110", "uvicorn>=0.29"]
+dev = ["pytest>=7.0", "httpx>=0.27"]
+
+[project.scripts]
+scicheck = "scicheck.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.cache/
+build/
+trace.json
+# real keys live here; never commit
+config.local.json
+.env
+# full SciFact corpus is rebuilt by `make data` (CC BY-NC 2.0, see README)
+data/full/
+.DS_Store
