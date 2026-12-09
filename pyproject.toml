@@ -1,6 +1,6 @@
 [project]
 name = "scicheck"
-version = "0.3.0"
+version = "0.4.0"
 description = "Evidence-grounded scientific claim verification: hybrid retrieval + citation-validated LLM agent"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]

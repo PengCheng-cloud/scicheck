@@ -2,7 +2,7 @@
 PY := .venv/bin/python
 export PYTHONPATH := src
 
-.PHONY: install test demo data eval eval-hash eval-llm serve docker docker-run clean
+.PHONY: install test demo data eval eval-hash eval-llm eval-agent serve docker docker-run clean
 
 install:            ## 建虚拟环境并装依赖（第一次要下载 torch，几分钟）
 	python3 -m venv .venv
@@ -26,6 +26,9 @@ eval-hash:          ## 对比基线：BM25 + 哈希向量
 
 eval-llm:           ## 大模型判定（先 export SCICHECK_PROVIDER / SCICHECK_API_KEY）
 	$(PY) -m scicheck.evaluate --dataset full --retriever dense --judge llm --save
+
+eval-agent:         ## 多轮查证 Agent（同样要先配 key）
+	$(PY) -m scicheck.evaluate --dataset full --retriever dense --judge agent --save
 
 serve:              ## 启动服务：网页 http://127.0.0.1:8000 ，接口文档 /docs
 	SCICHECK_CORPUS=data/full/corpus.jsonl $(PY) -m uvicorn scicheck.api:app --port 8000

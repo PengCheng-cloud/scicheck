@@ -14,14 +14,36 @@ claim ──► BM25 ─────────────┐
                                                                           │
                      ┌────────────────────────────────────────────────────┘
                      ▼
-        LLM agent (plan → optional query rewrite → judge)
-                     │ cites doc_id + sentence ids
+        evidence pool = every sentence shown to the model (the citation whitelist)
+                     │
                      ▼
-        citation whitelist check ──fail──► feedback + 1 retry ──fail──► rule-based fallback
-                     │ pass
+   ┌─► multi-round agent: each round the model picks ONE action ───────────────┐
+   │      search  — re-query with a new wording, add sentences to the pool     │
+   │      expand  — reveal the sentences around one sentence of one paper      │
+   │      answer  — SUPPORT / CONTRADICT + doc_id + sentence ids               │
+   │      abstain — NOT_ENOUGH_INFO                                            │
+   └── search / expand (max 4 rounds, repeated actions blocked) ◄──────────────┘
+                     │ answer
                      ▼
-        verdict + paper + sentence + context + step-by-step trace
+        citation check: cited sentences must be in the pool
+                     │ fail → feedback, retry once → rule-based fallback
+                     ▼
+        verdict + paper + sentence + step-by-step trace
 ```
+
+**The one idea behind the design:** an LLM asked about science will happily invent a
+citation. Here the model is never trusted to remember sources — it can only point at
+sentence ids the system itself showed it, the code checks every id, and when nothing in
+the corpus backs a verdict the answer is "not enough evidence". The agent decides *how to
+look* (search again, read more context); it does not get to decide *what counts as a source*.
+
+Three verifiers share the same retrieval and can be compared on the same test set:
+
+| `judge` | What it does | Needs a key |
+|---|---|---|
+| `rules` | direction/negation rules on the selected sentences | no |
+| `llm` | fixed flow: retrieve → optional rewrite → judge once | yes |
+| `agent` | multi-round loop above: model chooses search / expand / answer / abstain | yes |
 
 ## Run it with Docker
 
@@ -81,7 +103,8 @@ Runtime settings (all optional): `SCICHECK_RATE_LIMIT` (requests per client per 
 | Hybrid fusion | `src/scicheck/hybrid.py` | min-max normalisation, weighted sum, agreement bonus |
 | Evidence selection | `src/scicheck/locate.py` | picks the 1–2 sentences that carry the claim |
 | Rule-based verifier | `src/scicheck/judge.py`, `polarity.py` | direction/negation matching + abstention thresholds; runs fully offline |
-| LLM agent | `src/scicheck/orchestrator.py`, `tools.py` | plan / rewrite / judge, JSON output, citation whitelist, retry, fallback, step limit |
+| Multi-round agent | `src/scicheck/agent.py` | action loop (search / expand / answer / abstain), evidence pool as citation whitelist, repeated-action guard, round limit, rule fallback |
+| Fixed-flow LLM judge | `src/scicheck/orchestrator.py`, `tools.py` | plan / rewrite / judge, JSON output, citation whitelist, retry, fallback, step limit |
 | LLM client | `src/scicheck/llm_client.py` | any OpenAI-compatible endpoint (DeepSeek, OpenAI, Qwen, Ollama) |
 | HTTP API | `src/scicheck/api.py` | FastAPI: `/verify`, `/health`, `/metrics`, `/documents/{id}`, demo page at `/` |
 | Guards | `src/scicheck/guard.py` | rate limiter, daily LLM budget, Prometheus metrics, bearer token |
@@ -92,7 +115,7 @@ Runtime settings (all optional): `SCICHECK_RATE_LIMIT` (requests per client per 
 
 ```bash
 make install      # venv + dependencies (downloads torch on first run)
-make test         # 55 offline tests
+make test         # 66 offline tests
 make data         # downloads SciFact and builds the 5,183-abstract corpus
 make demo         # three example claims with retrieval scores
 make serve        # demo page at http://127.0.0.1:8000, API docs at /docs
@@ -112,8 +135,12 @@ Without an API key everything runs with the rule-based verifier. To use the agen
 export SCICHECK_PROVIDER=deepseek      # or openai / qwen / ollama
 export SCICHECK_API_KEY=sk-...         # never commit this
 make demo
-make eval-llm
+make eval-llm      # fixed-flow LLM judge
+make eval-agent    # multi-round agent (same 300 claims; prints rounds, tokens, citation pass rate)
 ```
+
+`POST /verify` takes `"judge": "rules" | "llm" | "agent"`; `SCICHECK_AGENT_ROUNDS` sets the
+round limit (default 4, hard cap 8).
 
 ## Results
 
@@ -137,12 +164,13 @@ Fusion weights and thresholds were chosen on the train split only.
 |---|---|---|
 | Rules, BM25 + hashed vector | 0.537 | 0.481 |
 | Rules, BM25 + dense | 0.553 | 0.505 |
-| **LLM agent (DeepSeek), BM25 + dense** | **0.663** | **0.665** |
+| **Fixed-flow LLM judge (DeepSeek), BM25 + dense** | **0.663** | **0.665** |
+| Multi-round agent, BM25 + dense | run `make eval-agent` | not measured yet |
 
 When the right paper is selected, the chosen sentence overlaps the annotated evidence
 in 72.8% of cases. Raw outputs are in `results/`.
 
-The LLM agent is deliberately conservative: when it does commit to SUPPORT or CONTRADICT it
+The fixed-flow LLM judge is deliberately conservative: when it does commit to SUPPORT or CONTRADICT it
 is right 86% of the time (98 of 114 verdicts), and it abstains correctly on 90% of the
 claims that have no evidence in the corpus. The price is recall — it abstains on 45% of the
 claims that do have evidence, mostly because it only sees the 1–2 selected sentences per
@@ -152,8 +180,11 @@ Cost: 598 model calls, about 1.5k tokens per claim.
 **Reading these numbers honestly:** dense retrieval fixes most retrieval misses
 (Recall@5 0.878 → 0.947). The rule-based verifier only matches surface direction words
 (55% accuracy); the LLM agent lifts accuracy to 66% and macro-F1 from 0.505 to 0.665 while
-keeping every verdict tied to a validated citation. Showing the model more sentences per
-paper is the obvious next step for recall.
+keeping every verdict tied to a validated citation. The fixed flow's weak spot is over-abstention (45%),
+because it only sees 1–2 sentences per paper. The multi-round agent (`--judge agent`) is the
+answer to that: it can expand the context around a sentence or search again before deciding.
+Its numbers are not in the table yet — they will be added from a `results/` file once the
+full 300-claim run is done, not before.
 
 ## Limitations
 
