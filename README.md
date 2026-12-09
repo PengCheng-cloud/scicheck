@@ -164,8 +164,24 @@ Fusion weights and thresholds were chosen on the train split only.
 |---|---|---|
 | Rules, BM25 + hashed vector | 0.537 | 0.481 |
 | Rules, BM25 + dense | 0.553 | 0.505 |
-| **Fixed-flow LLM judge (DeepSeek), BM25 + dense** | **0.663** | **0.665** |
-| Multi-round agent, BM25 + dense | run `make eval-agent` | not measured yet |
+| Fixed-flow LLM judge (deepseek-chat), BM25 + dense | 0.663 | 0.665 |
+| Fixed-flow LLM judge (deepseek-v4.1-flash), BM25 + dense | 0.653 | 0.657 |
+| **Multi-round agent (deepseek-v4.1-flash), BM25 + dense** | **0.800** | **0.798** |
+
+Same model, same 300 claims, fixed flow vs. multi-round agent:
+
+| | Fixed flow | Multi-round agent |
+|---|---|---|
+| Accuracy / macro-F1 | 0.653 / 0.657 | **0.800 / 0.798** |
+| Abstains on claims that do have evidence | 42.6% | **14.9%** |
+| Abstains correctly on no-evidence claims | 85.7% | 79.5% |
+| Correct when committing to SUPPORT/CONTRADICT | 80.6% (100/124) | 82.5% (151/183) |
+| Chosen sentence overlaps annotated evidence | 75.0% | 85.4% |
+| Citation checks passed | — | 171/171 |
+| Fell back to the rule verifier | 16/300 | 16/300 |
+| Tokens per claim | ~1.5k | ~2.7k |
+
+The agent used 2.35 rounds per claim on average (273 extra searches, 104 context expansions).
 
 When the right paper is selected, the chosen sentence overlaps the annotated evidence
 in 72.8% of cases. Raw outputs are in `results/`.
@@ -180,11 +196,10 @@ Cost: 598 model calls, about 1.5k tokens per claim.
 **Reading these numbers honestly:** dense retrieval fixes most retrieval misses
 (Recall@5 0.878 → 0.947). The rule-based verifier only matches surface direction words
 (55% accuracy); the LLM agent lifts accuracy to 66% and macro-F1 from 0.505 to 0.665 while
-keeping every verdict tied to a validated citation. The fixed flow's weak spot is over-abstention (45%),
-because it only sees 1–2 sentences per paper. The multi-round agent (`--judge agent`) is the
-answer to that: it can expand the context around a sentence or search again before deciding.
-Its numbers are not in the table yet — they will be added from a `results/` file once the
-full 300-claim run is done, not before.
+keeping every verdict tied to a validated citation. The fixed flow's weak spot is over-abstention,
+because it only sees 1–2 sentences per paper. The multi-round agent can expand the context
+around a sentence or search again before deciding: with the same model it cuts wrong
+abstentions from 43% to 15% and lifts accuracy from 0.653 to 0.800, at about 1.8× the tokens.
 
 ## Limitations
 
