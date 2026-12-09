@@ -1,5 +1,8 @@
 # SciCheck — Evidence-Grounded Scientific Claim Verification
 
+[![CI](https://github.com/PengCheng-cloud/scicheck/actions/workflows/ci.yml/badge.svg)](https://github.com/PengCheng-cloud/scicheck/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Give it a scientific claim; it searches a corpus of paper abstracts and returns one of
 **SUPPORT / CONTRADICT / NOT_ENOUGH_INFO** — and every verdict must point to a specific
 sentence in a specific paper. If no sentence backs the verdict, the system abstains
@@ -20,6 +23,55 @@ claim ──► BM25 ─────────────┐
         verdict + paper + sentence + context + step-by-step trace
 ```
 
+## Run it with Docker
+
+The image contains the API, a demo web page, the full SciFact corpus, the embedding model
+and the pre-computed index, so it starts in seconds and needs no network at runtime.
+
+```bash
+docker run -p 8000:8000 ghcr.io/pengcheng-cloud/scicheck:latest
+# open http://localhost:8000  (demo page)  ·  http://localhost:8000/docs  (API)
+```
+
+With the LLM agent (the key stays in an environment variable and is never baked into the image):
+
+```bash
+docker run -p 8000:8000 \
+  -e SCICHECK_PROVIDER=deepseek -e SCICHECK_API_KEY=sk-... \
+  ghcr.io/pengcheng-cloud/scicheck:latest
+```
+
+Or build from source: `docker compose up --build` (copy `env.example` to `.env` for LLM mode).
+
+### Use your own papers
+
+SciCheck is not tied to SciFact. Point it at any collection of abstracts or notes:
+
+```bash
+# a folder of .txt/.md files (first line = title), or a .csv/.jsonl with title + abstract
+python scripts/build_corpus.py my_papers/ -o my_corpus.jsonl
+
+docker run -p 8000:8000 \
+  -v $PWD/my_corpus.jsonl:/data/corpus.jsonl:ro -e SCICHECK_CORPUS=/data/corpus.jsonl \
+  -e HF_HUB_OFFLINE=0 ghcr.io/pengcheng-cloud/scicheck:latest
+```
+
+The new corpus is embedded once at start-up. For non-English text also set
+`SCICHECK_EMBED_MODEL=BAAI/bge-m3` (`HF_HUB_OFFLINE=0` lets the container download it).
+
+## Production notes
+
+| Concern | What is implemented | Where |
+|---|---|---|
+| **Evaluation** | Retrieval (Recall@k, MRR), verdict (accuracy, macro-F1), evidence overlap and abstention metrics on the held-out SciFact dev set; thresholds tuned on train only; raw runs kept in `results/` | `src/scicheck/evaluate.py`, `make eval`, `make eval-llm` |
+| **Tracing** | Every request gets an `X-Request-ID`, a one-line JSON log, and (on request) a step-by-step trace with tool inputs/outputs and token usage; Prometheus metrics at `/metrics` (requests, verdict mix, latency histogram, LLM calls and tokens) | `trace.py`, `guard.py`, `api.py` |
+| **Deployment** | Multi-stage Docker image with the model and index baked in, health check, `docker compose`; GitHub Actions runs the tests, builds the image, smoke-tests the running container and publishes it to GHCR; version tags create a release | `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml` |
+| **Security** | Model output is never trusted: citations are checked against a whitelist, with retry and rule-based fallback. Per-client rate limit, daily LLM call budget (falls back to the offline verifier instead of failing), optional bearer token, input length limits, non-root read-only container, secrets only via environment variables | `tools.py`, `orchestrator.py`, `guard.py` |
+
+Runtime settings (all optional): `SCICHECK_RATE_LIMIT` (requests per client per minute, default 30),
+`SCICHECK_LLM_DAILY_BUDGET` (default 500 calls per day), `SCICHECK_API_TOKEN`,
+`SCICHECK_TRUST_PROXY=1` when behind a reverse proxy.
+
 ## What is in here
 
 | Component | File | Notes |
@@ -31,17 +83,20 @@ claim ──► BM25 ─────────────┐
 | Rule-based verifier | `src/scicheck/judge.py`, `polarity.py` | direction/negation matching + abstention thresholds; runs fully offline |
 | LLM agent | `src/scicheck/orchestrator.py`, `tools.py` | plan / rewrite / judge, JSON output, citation whitelist, retry, fallback, step limit |
 | LLM client | `src/scicheck/llm_client.py` | any OpenAI-compatible endpoint (DeepSeek, OpenAI, Qwen, Ollama) |
-| HTTP API | `src/scicheck/api.py` | FastAPI: `/verify`, `/health`, `/documents/{id}` |
+| HTTP API | `src/scicheck/api.py` | FastAPI: `/verify`, `/health`, `/metrics`, `/documents/{id}`, demo page at `/` |
+| Guards | `src/scicheck/guard.py` | rate limiter, daily LLM budget, Prometheus metrics, bearer token |
+| Own corpus | `scripts/build_corpus.py` | turns a folder of text files or a CSV into a corpus |
 | Evaluation | `src/scicheck/evaluate.py` | retrieval, verdict, evidence and abstention metrics + ablations |
 
 ## Quick start (macOS / Linux)
 
 ```bash
 make install      # venv + dependencies (downloads torch on first run)
-make test         # 43 offline tests
+make test         # 55 offline tests
 make data         # downloads SciFact and builds the 5,183-abstract corpus
 make demo         # three example claims with retrieval scores
-make serve        # API at http://127.0.0.1:8000/docs
+make serve        # demo page at http://127.0.0.1:8000, API docs at /docs
+make docker       # build the image locally; make docker-run starts it
 ```
 
 ```bash
@@ -111,7 +166,8 @@ paper is the obvious next step for recall.
 
 ## Data and acknowledgements
 
-SciFact (Wadden et al., 2020) is released under CC BY-NC 2.0 and is downloaded by
-`make data`, not redistributed in this repository. This project started from the
+The code is MIT-licensed. SciFact (Wadden et al., 2020) is released under CC BY-NC 2.0; it is
+downloaded by `make data` and during the Docker build, and is not stored in this repository.
+The published image includes the corpus for non-commercial demonstration use under that licence. This project started from the
 `paper-claim-checker` teaching project and extends it with dense retrieval, the full
 SciFact benchmark, the FastAPI service and the LLM-agent evaluation path.

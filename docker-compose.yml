@@ -1,0 +1,26 @@
+# docker compose up            -> http://localhost:8000
+# LLM mode: copy env.example to .env and fill in SCICHECK_API_KEY (never commit .env)
+services:
+  scicheck:
+    image: ghcr.io/pengcheng-cloud/scicheck:latest
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SCICHECK_PROVIDER: ${SCICHECK_PROVIDER:-deepseek}
+      SCICHECK_API_KEY: ${SCICHECK_API_KEY:-}
+      SCICHECK_RATE_LIMIT: ${SCICHECK_RATE_LIMIT:-30}
+      SCICHECK_LLM_DAILY_BUDGET: ${SCICHECK_LLM_DAILY_BUDGET:-500}
+    # To check claims against your own papers, mount a corpus and point to it:
+    # volumes:
+    #   - ./my_corpus.jsonl:/data/corpus.jsonl:ro
+    # environment:
+    #   SCICHECK_CORPUS: /data/corpus.jsonl
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
