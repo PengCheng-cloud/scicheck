@@ -1,0 +1,133 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/pengcheng-cloud/scicheck
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      # The test suite is fully offline: no embedding model, no LLM key
+      - run: pip install numpy fastapi uvicorn httpx pytest
+      - run: python -m pytest -q
+        env:
+          PYTHONPATH: src
+
+  docker:
+    name: Build image, smoke test, publish
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # create the GitHub Release on tags
+      packages: write      # push to ghcr.io
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: scicheck:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test the container
+        run: |
+          docker run -d --name scicheck -p 8000:8000 --read-only --tmpfs /tmp \
+            --cap-drop ALL --security-opt no-new-privileges scicheck:ci
+          for i in $(seq 1 60); do
+            curl -fsS localhost:8000/health >/dev/null 2>&1 && break
+            sleep 2
+          done
+          curl -fsS localhost:8000/health | tee health.json
+          python3 - <<'PY'
+          import json, urllib.request
+          h = json.load(open("health.json"))
+          assert h["documents"] == 5183, h
+          assert h["retriever"]["mode"] == "dense", h
+          req = urllib.request.Request(
+              "http://localhost:8000/verify",
+              data=json.dumps({"claim": "ALDH1 expression is associated with poorer prognosis in breast cancer.",
+                               "include_trace": True}).encode(),
+              headers={"content-type": "application/json"})
+          body = json.load(urllib.request.urlopen(req, timeout=60))
+          print(json.dumps({k: body[k] for k in ("verdict", "document", "latency_ms", "usage")}, indent=2))
+          assert body["verdict"]["label"] in ("SUPPORT", "CONTRADICT", "NOT_ENOUGH_INFO")
+          assert body["candidates"], "retrieval returned nothing"
+          assert body["trace"]["steps"], "trace missing"
+          metrics = urllib.request.urlopen("http://localhost:8000/metrics", timeout=10).read().decode()
+          assert "scicheck_verdicts_total" in metrics
+          page = urllib.request.urlopen("http://localhost:8000/", timeout=10).read().decode()
+          assert "SciCheck" in page
+          PY
+          test "$(docker exec scicheck id -u)" = "1000"
+          docker logs scicheck 2>&1 | tail -n 20
+          docker rm -f scicheck
+
+      - name: Image metadata
+        id: meta
+        if: github.event_name != 'pull_request'
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,format=short
+
+      - name: Log in to ghcr.io
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
+      - name: GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            Run it:
+
+            ```bash
+            docker run -p 8000:8000 ${{ env.IMAGE }}:${{ github.ref_name }}
+            ```
+
+            then open http://localhost:8000. See the README for LLM mode and for using your own corpus.
