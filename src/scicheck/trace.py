@@ -60,7 +60,10 @@ class Trace:
     def set_degraded(self, reason: str) -> None:
         self.degraded = True
         self.degraded_reason = reason
-        self.mode = "llm-degraded" if mode_is_llm(self.mode) else self.mode
+        if self.mode in ("agent", "agent-degraded"):
+            self.mode = "agent-degraded"
+        else:
+            self.mode = "llm-degraded" if mode_is_llm(self.mode) else self.mode
 
     def record_usage(self, usage: Optional[Dict[str, int]] = None, client=None) -> None:
         if usage is not None:
@@ -97,4 +100,4 @@ class Trace:
 
 
 def mode_is_llm(mode: str) -> bool:
-    return mode in ("llm", "llm-degraded")
+    return mode in ("llm", "llm-degraded", "agent", "agent-degraded")

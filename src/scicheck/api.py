@@ -58,7 +58,7 @@ class VerifyRequest(BaseModel):
 
     claim: str = Field(..., min_length=1, max_length=1000, description="要核查的说法")
     top_k: int = Field(5, ge=1, le=20, description="保留前几篇候选论文")
-    judge: Literal["auto", "rules", "llm"] = Field(
+    judge: Literal["auto", "rules", "llm", "agent"] = Field(
         "auto", description="auto：配了 key 就用大模型，否则规则；rules：强制规则；llm：强制大模型")
     include_trace: bool = Field(False, description="是否返回每一步的运行轨迹")
 
@@ -146,7 +146,7 @@ def create_app(pipeline: Optional[Pipeline] = None,
             budget_note = "Daily LLM budget reached; answered by the offline rule verifier."
             metrics.inc("scicheck_llm_budget_fallback_total")
         uses_llm = judge != "rules" and settings.available
-        trace = Trace(project="scicheck", mode="llm" if uses_llm else "rules")
+        trace = Trace(project="scicheck", mode=("agent" if judge == "agent" else "llm") if uses_llm else "rules")
         started = time.perf_counter()
         ans = p.answer(claim, top_k=top_k, judge_mode=judge, settings=settings, trace=trace)
         elapsed = time.perf_counter() - started

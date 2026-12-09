@@ -205,6 +205,14 @@ def prf(rows: Sequence[tuple], label: str) -> Dict[str, float]:
     return {"precision": prec, "recall": rec, "f1": f1, "support": tp + fn}
 
 
+def _commit_stats(rows) -> dict:
+    """系统「敢下结论」（判支持/反驳）的那些题里，判对了多少。"""
+    committed = [(g, p_) for g, p_ in rows if p_ != LABEL_NEI]
+    right = sum(1 for g, p_ in committed if g == p_)
+    return {"committed": len(committed), "correct": right,
+            "precision": round(right / len(committed), 3) if committed else None}
+
+
 def _answer_all(p: Pipeline, claims: List[dict], k: int, judge_mode: str,
                 settings, workers: int):
     """对每条说法跑一遍完整流程，返回 [(Answer, Trace)]，顺序和 claims 一致。
@@ -254,6 +262,8 @@ def evaluate(p: Pipeline, claims: List[dict], k: int = 5, want_llm_baseline: boo
     abstain_on_nei, abstain_on_pos = [], []
     llm_preds, llm_skipped = [], 0
     details = []
+    rounds, cite_checks, cite_ok = [], 0, 0
+    actions: Counter = Counter()
 
     for row, (ans, trace) in zip(claims, answers):
         claim = row["claim"]
@@ -262,6 +272,15 @@ def evaluate(p: Pipeline, claims: List[dict], k: int = 5, want_llm_baseline: boo
             usage[key] += int(trace.usage.get(key, 0))
         pred = ans.verdict.label
         gold = row["gold_label"]
+        decided = [s for s in trace.steps if s.get("stage") == "decide"]
+        if decided:
+            rounds.append(len(decided))
+        for s in trace.steps:
+            if s.get("stage") in ("search", "expand") and s.get("ok", True):
+                actions[s["stage"]] += 1
+            if s.get("stage") == "validate_citation":
+                cite_checks += 1
+                cite_ok += 1 if s.get("ok", True) else 0
         preds.append(pred)
         golds.append(gold)
         groups.append(row.get("group", "scifact"))
@@ -370,6 +389,15 @@ def evaluate(p: Pipeline, claims: List[dict], k: int = 5, want_llm_baseline: boo
             ),
         },
         "judge": {"requested": judge_mode, "modes": dict(modes), "usage": usage},
+        "commit": _commit_stats(gold_rows),
+        "agent": ({
+            "avg_rounds": round(sum(rounds) / len(rounds), 2) if rounds else None,
+            "extra_searches": actions.get("search", 0),
+            "context_expansions": actions.get("expand", 0),
+            "citation_checks": cite_checks,
+            "citation_pass_rate": round(cite_ok / cite_checks, 3) if cite_checks else None,
+            "tokens_per_claim": round(usage["total_tokens"] / n) if n else None,
+        } if judge_mode == "agent" else None),
         "details": details,
     }
     return result
@@ -401,7 +429,15 @@ def print_report(res: dict) -> None:
           f"不做方向判断 = {b['no_polarity_accuracy']}；本系统 = {v['accuracy']}")
     print(f"大模型整段基线：{b['llm_whole_abstract']}")
     j = res.get("judge") or {}
-    if j.get("requested") == "llm":
+    c = res.get("commit")
+    if c:
+        print(f"下结论的题：{c['committed']} 条，其中判对 {c['correct']} 条（{c['precision']}）")
+    ag = res.get("agent")
+    if ag:
+        print(f"多轮 Agent：平均 {ag['avg_rounds']} 轮；追加检索 {ag['extra_searches']} 次；"
+              f"展开上下文 {ag['context_expansions']} 次；引用校验通过率 {ag['citation_pass_rate']}；"
+              f"每条约 {ag['tokens_per_claim']} tokens")
+    if j.get("requested") in ("llm", "agent"):
         print(f"大模型判定：各条实际走的模式 {j['modes']}（llm-degraded = 模型没走通、退回规则）；"
               f"调用 {j['usage']['calls']} 次，共 {j['usage']['total_tokens']} tokens")
     rr = res.get("retrieval_routes")
@@ -471,8 +507,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--retriever", choices=["auto", "dense", "hash"], default=None,
                     help="第二路检索：dense=embedding 模型，hash=哈希词袋")
     ap.add_argument("--embed-model", default=None, help="dense 模式的模型名")
-    ap.add_argument("--judge", choices=["rules", "llm"], default="rules",
-                    help="rules=规则判定（离线）；llm=大模型判定（要先配 key）")
+    ap.add_argument("--judge", choices=["rules", "llm", "agent"], default="rules",
+                    help="rules=规则判定（离线）；llm=固定流程的大模型判定；"
+                         "agent=多轮查证 Agent（后两个要先配 key）")
     ap.add_argument("--limit", type=int, default=None, help="只跑前 N 条（省钱/省时间）")
     ap.add_argument("--workers", type=int, default=4, help="大模型模式的并发数")
     ap.add_argument("--group", default=None, help="只评某个分组：scifact 或 zh")
@@ -514,12 +551,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         claims = claims[::step][:args.limit]
 
     settings = None
-    if args.judge == "llm":
+    if args.judge in ("llm", "agent"):
         from .config import load_settings
 
         settings = load_settings()
         if not settings.available:
-            print("指定了 --judge llm，但没有配置 API key。先执行：")
+            print(f"指定了 --judge {args.judge}，但没有配置 API key。先执行：")
             print("  export SCICHECK_PROVIDER=deepseek")
             print("  export SCICHECK_API_KEY=你的key")
             return 2
@@ -532,7 +569,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     res["params"] = vars(p.params)
     res["dataset"] = args.dataset
     res["retriever"] = info
-    res["mode"] = "rules（离线）" if args.judge == "rules" else f"llm（{settings.provider}/{settings.model}）"
+    res["mode"] = ("rules（离线）" if args.judge == "rules"
+                   else f"{args.judge}（{settings.provider}/{settings.model}）")
     print_report(res)
 
     if args.save:

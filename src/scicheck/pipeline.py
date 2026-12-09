@@ -257,6 +257,13 @@ class Pipeline:
             except Exception:
                 settings = None
 
+        # agent：多轮查证，模型每轮自己决定 再检索 / 展开上下文 / 下结论 / 弃权。
+        if judge_mode == "agent" and settings is not None and settings.available:
+            from .agent import ResearchAgent
+
+            answer, _ = ResearchAgent(self, settings, trace=trace).run(claim, top_k=top_k)
+            return answer
+
         # 有可用模型时交给编排器：模型在决策点做选择，检索/校验仍是工具。
         if judge_mode in ("auto", "llm") and settings is not None and settings.available:
             from .orchestrator import ClaimOrchestrator
@@ -297,6 +304,8 @@ class Pipeline:
                 mode_note = "未检测到 OPENAI_API_KEY，使用规则判定（离线模式）"
                 if judge_mode == "llm":
                     mode_note = "指定了 llm 模式，但未配置 OPENAI_API_KEY，已退回规则判定"
+        elif judge_mode == "agent":
+            mode_note = "指定了 agent 模式，但没有可用的大模型配置，已退回规则判定"
 
         answer = Answer(
             claim, verdict, best.doc, best.evidence, rows,
