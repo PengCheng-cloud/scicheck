@@ -9,4 +9,6 @@
 
 from .pipeline import Pipeline, Answer
 
-__all__ = ["Pipeline", "Answer"]
+__version__ = "0.3.0"
+
+__all__ = ["Pipeline", "Answer", "__version__"]
