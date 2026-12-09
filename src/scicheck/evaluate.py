@@ -561,6 +561,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             print("  export SCICHECK_API_KEY=你的key")
             return 2
         print(f"大模型：{settings.provider}/{settings.model}   并发：{args.workers}")
+        # 先打一枪：接口不通就立刻停，别让 300 条全部悄悄退回规则判定
+        from .llm_client import LLMClient, LLMError, parse_json
+        try:
+            probe = LLMClient(settings).chat(
+                [{"role": "system", "content": "只输出 JSON。"},
+                 {"role": "user", "content": '请原样输出：{"ok": true}'}], json_mode=True)
+            parse_json(probe.text)
+            print(f"接口自检通过（{probe.total_tokens} tokens）")
+        except LLMError as exc:
+            print(f"接口自检失败，评测没有开始：{exc}")
+            print(f"  base_url = {settings.base_url}   model = {settings.model}")
+            return 2
 
     res = evaluate(p, claims, k=args.k, want_llm_baseline=args.llm_baseline,
                    judge_mode=args.judge, settings=settings, workers=args.workers)

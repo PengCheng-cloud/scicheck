@@ -130,6 +130,9 @@ class LLMClient:
             headers={
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {self.settings.api_key}",
+                # 有些网关/中转站会直接拒绝默认的 Python-urllib 标识（403）
+                "User-Agent": "Mozilla/5.0 (compatible; scicheck)",
+                "Accept": "application/json",
             },
             method="POST",
         )
