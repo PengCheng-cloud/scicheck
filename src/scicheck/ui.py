@@ -260,6 +260,7 @@ const abstracts = v => Object.assign({}, ...Object.values(v.finds).map(f => f.ab
 const sides = v => v.answer ? [v.answer.source, v.answer.against].filter(Boolean) : [];
 const cited = v => sides(v).flatMap(s => s.sentences.map(x => ({ doc_id: s.doc_id, number: x.number })));
 const wins = (v, s) => cited(v).some(c => same(c, s));
+const lead = v => sentences(v).find(s => wins(v, s)) || cited(v)[0];             // of several cited sentences the one that the search ranked best
 const shownSet = v => ((v.finds.learned || {}).sentences || []).filter(s => s.shown);
 
 // The floor of the agent: if even the nearest sentence is too far from the claim, the model is not asked.
@@ -331,7 +332,7 @@ const COPIED = "Copied from the paper by the program, not written by the model."
 
 function hideButton(v, doc, numbers) {
   if (!v.canFind) return null;                           // a recording of own papers whose texts are not here
-  return button("plain", "Hide this sentence and check again", () => {
+  return button("plain", (numbers.length > 1 ? "Hide these sentences" : "Hide this sentence") + " and check again", () => {
     const before = v.before || { label: v.answer.label, status: v.answer.status };
     run({ ...v.body, hide: [...(v.body.hide || []), ...numbers.map(n => ({ doc_id: doc.doc_id, number: n }))] }, before);
   });
@@ -362,13 +363,13 @@ function result(v) {
       quote(v, best, [best.number], false), from(v, best, [best.number]), el("p", "small", COPIED)));
     return card;
   }
-  card.append(el("span", "verdict " + a.label, VERDICT[a.label]));
+  card.append(el("span", "verdict " + a.label, cited(v).length > 1 ? VERDICT[a.label].replace("this sentence", "these sentences") : VERDICT[a.label]));
   if (a.label === "CONFLICT") card.append(conflict(v));
   else if (a.source) {
     const numbers = a.source.sentences.map(s => s.number);
     card.append(quote(v, a.source, numbers, true), from(v, a.source, numbers), el("p", "small", COPIED),
       a.reason && el("p", "words", el("span", "small", "The model says why (its own words, not a quote): "), a.reason),
-      v.canFind && el("div", "row", hideButton(v, a.source, numbers), el("span", "small", "Does the verdict stand without it?")));
+      v.canFind && el("div", "row", hideButton(v, a.source, numbers), el("span", "small", "Does the verdict stand without " + (numbers.length > 1 ? "them?" : "it?"))));
   } else card.append(notFound(v));
   return card;
 }
@@ -378,7 +379,7 @@ function conflict(v) {
   const a = v.answer, [yes, no] = a.source.says === "CONTRADICT" ? [a.against, a.source] : [a.source, a.against];
   const side = (doc, cls, title) => {
     if (!doc) return null;
-    const numbers = doc.sentences.map(s => s.number), core = scored(v, { doc_id: doc.doc_id, number: numbers[0] });
+    const numbers = doc.sentences.map(s => s.number), core = sentences(v).find(s => s.doc_id === doc.doc_id && numbers.includes(s.number)) || scored(v, { doc_id: doc.doc_id, number: numbers[0] });
     const words = board(v).find(b => b.doc_id === doc.doc_id && numbers.includes(b.number) && b.why);
     return el("section", "side " + cls, el("h3", "", title), quote(v, doc, numbers, true), from(v, doc, numbers),
       el("p", "small", words ? "The model says why (not a quote): " + words.why : ""),
@@ -431,7 +432,7 @@ function allSignals(core) {
 }
 
 function why(v) {
-  const id = cited(v)[0] || sentences(v)[0], core = id && scored(v, id);
+  const id = lead(v) || sentences(v)[0], core = id && scored(v, id), several = cited(v).length > 1;
   if (!core || !core.parts || tooFar(v) || (v.answer && (v.answer.label === "CONFLICT" || v.answer.label === "NOT_ENOUGH_INFO"))) return null;
   const all = sentences(v), rank = all.findIndex(s => same(s, id)) + 1, others = all.filter(s => !wins(v, s) && !same(s, id)).slice(0, 3);
   let text = "";
@@ -442,7 +443,8 @@ function why(v) {
   else if (rank > 1 && cited(v).length) text = "The search had it at number " + rank + ". The model read all core sentences and chose this one. That is why " + SHOW + " are shown and not only the first.";
   return el("section", "card", el("h2", "", "Why this sentence?"), el("div", "two",
     el("div", "", el("h3", "", "Its biggest signals"), bars(core.parts, 7)),
-    el("div", "", el("h3", "", v.finds.learned && rank ? "Number " + rank + " of " + all.length + " sentences, score " + two(core.score) : "Score " + two(core.score)),
+    el("div", "", several && el("p", "small", "This is about sentence " + id.number + " of the paper, the best ranked of the " + cited(v).length + " cited ones."),
+      el("h3", "", v.finds.learned && rank ? "Number " + rank + " of " + all.length + " sentences, score " + two(core.score) : "Score " + two(core.score)),
       text && el("p", "small", text), others.length ? el("h3", "next", rank === 1 ? "The runners-up it beat" : "Others at the top") : null, ranks(v, others, { rank: s => all.indexOf(s) + 1 }))), allSignals(core));
 }
 
@@ -504,7 +506,7 @@ function core(v) {
     const found = v.finds[v.mode], list = found ? found.sentences : sentences(v);
     const swatch = (cls, text) => { const b = el("i", "box " + cls); if (!cls) b.style.background = "rgba(45,106,159,.7)"; return el("span", "", b, text); };
     let moved = null;
-    const id = cited(v)[0], at = f => f ? f.sentences.findIndex(s => same(s, id)) + 1 : 0;
+    const id = lead(v), at = f => f ? f.sentences.findIndex(s => same(s, id)) + 1 : 0;
     if (id && v.mode !== "learned" && at(found)) {
       const name = MODES.find(m => m[0] === v.mode)[1], here = at(found), lost = found.sentences[here - 1].shown ? "" : " The model would not have seen it.";
       moved = el("p", "moved", "Ranked by \u201c" + name + "\u201d, the deciding sentence is number " + here + " of " + list.length + "." + lost

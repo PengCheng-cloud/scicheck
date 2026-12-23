@@ -1,7 +1,7 @@
 [
  {
   "claim": "Having a main partner improves HIV outcomes.",
-  "note": "Picked as an example of why the ranking matters; it is one of the claims the weights were learned from. Ranked by the same words alone, the sentence that the experts marked is number 19 of 49. The learned score puts it first. Similar meaning alone does that too."
+  "note": "Picked as an example of why the ranking matters; it is one of the claims the weights were learned from. Ranked by the same words alone, the best of the two sentences that the experts marked is number 19 of 49. The learned score puts one of them first. Similar meaning alone does that too."
  },
  {
   "claim": "Drinking coffee in the evening makes sleep worse.",
