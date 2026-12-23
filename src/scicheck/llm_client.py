@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import time
 import urllib.error
@@ -151,7 +152,14 @@ class LLMClient:
             if exc.code == 400 and "response_format" in body:
                 raise _FormatUnsupported() from exc
             raise LLMError(f"模型接口 HTTP {exc.code}：{body[:300]}") from exc
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        except http.client.IncompleteRead as exc:
+            # 有的中转站声明的长度比实际多几个字节：收到的内容是完整 JSON 就直接用，否则重试
+            raw = exc.partial.decode("utf-8", errors="replace")
+            try:
+                json.loads(raw)
+            except json.JSONDecodeError:
+                raise _RetryableError(f"回答没有传完：{exc}") from exc
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as exc:
             raise _RetryableError(f"连不上模型接口：{exc}") from exc
 
         try:

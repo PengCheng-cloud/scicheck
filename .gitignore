@@ -11,3 +11,6 @@ config.local.json
 # full SciFact corpus is rebuilt by `make data` (CC BY-NC 2.0, see README)
 data/full/
 .DS_Store
+
+# notes that stay on the laptop
+docs/

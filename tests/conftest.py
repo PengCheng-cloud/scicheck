@@ -14,3 +14,8 @@ for _name in ("SCICHECK_API_KEY", "OPENAI_API_KEY"):
     os.environ.pop(_name, None)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+# 本机的 config.local.json 里可能存着真 key：测试一律当它不存在
+import scicheck.config  # noqa: E402
+
+scicheck.config.CONFIG_FILE = Path(__file__).with_name("no-such-config.json")

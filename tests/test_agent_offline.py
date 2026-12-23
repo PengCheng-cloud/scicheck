@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import http.client
 import io
 import json
 import sys
@@ -158,7 +159,7 @@ def test_invalid_json_falls_back_to_rules(tiny_corpus, monkeypatch):
 
     p = Pipeline.load(tiny_corpus)
     trace = Trace(project="scicheck")
-    ans = p.answer(CLAIM, judge_mode="auto", settings=settings, trace=trace)
+    ans = p.answer(CLAIM, judge_mode="llm", settings=settings, trace=trace)
     rules = p.answer(CLAIM, judge_mode="rules", settings=settings)
 
     assert trace.degraded is True
@@ -166,3 +167,38 @@ def test_invalid_json_falls_back_to_rules(tiny_corpus, monkeypatch):
     assert ans.verdict.label == rules.verdict.label
     assert ans.verdict.reason == rules.verdict.reason
     assert trace.usage["calls"] == 3
+
+
+class _CutResponse(_FakeResponse):
+    """模拟中转站：声明的长度比实际多，read() 抛 IncompleteRead。keep 是实际收到的比例。"""
+
+    def __init__(self, payload, keep=1.0):
+        super().__init__(payload)
+        self._keep = keep
+
+    def read(self):
+        raw = super().read()
+        raise http.client.IncompleteRead(raw[:int(len(raw) * self._keep)], 5)
+
+
+def _client():
+    return LLMClient(Settings(provider="deepseek", base_url="https://example.invalid/v1",
+                              model="test-model", api_key="test-key", max_retries=1),
+                     sleep=lambda _seconds: None)
+
+
+def test_wrong_content_length_but_complete_json_is_used(monkeypatch):
+    reply = {"choices": [{"message": {"content": "ok"}}]}
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: _CutResponse(reply))
+    client = _client()
+    assert client.chat([{"role": "user", "content": "hi"}]).text == "ok"
+    assert client.attempts == 1
+
+
+def test_truncated_answer_is_retried(monkeypatch):
+    reply = {"choices": [{"message": {"content": "ok"}}]}
+    replies = [_CutResponse(reply, keep=0.5), _FakeResponse(reply)]
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: replies.pop(0))
+    client = _client()
+    assert client.chat([{"role": "user", "content": "hi"}]).text == "ok"
+    assert client.attempts == 2

@@ -40,4 +40,4 @@ docker-run:         ## 运行镜像：http://127.0.0.1:8000 （要用大模型�
 	docker run --rm -p 8000:8000 -e SCICHECK_PROVIDER=$${SCICHECK_PROVIDER:-deepseek} -e SCICHECK_API_KEY scicheck
 
 clean:
-	rm -rf .cache results trace.json .pytest_cache
+	rm -rf .cache trace.json .pytest_cache

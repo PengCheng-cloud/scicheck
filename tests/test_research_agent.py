@@ -216,3 +216,16 @@ def test_evaluate_reports_agent_stats(monkeypatch, pipeline, settings):
     assert res["agent"]["avg_rounds"] == 1.0
     assert res["agent"]["citation_pass_rate"] == 1.0
     assert res["commit"] == {"committed": 1, "correct": 1, "precision": 1.0}
+
+
+def test_auto_uses_the_agent_when_a_key_is_configured(pipeline, settings, monkeypatch):
+    script(monkeypatch, [{"action": "abstain", "reason": "没有证据"}])
+    trace = Trace(project="scicheck")
+    ans = pipeline.answer(CLAIM, settings=settings, trace=trace)   # 不传 judge_mode，走默认
+    assert ans.mode == "agent"
+    assert trace.mode == "agent"
+
+
+def test_saved_key_file_is_ignored_in_tests():
+    from scicheck.config import load_settings
+    assert load_settings().available is False

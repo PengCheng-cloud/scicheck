@@ -257,15 +257,16 @@ class Pipeline:
             except Exception:
                 settings = None
 
-        # agent：多轮查证，模型每轮自己决定 再检索 / 展开上下文 / 下结论 / 弃权。
-        if judge_mode == "agent" and settings is not None and settings.available:
+        # auto（默认）和 agent：多轮查证，模型每轮自己决定 再检索 / 展开上下文 / 下结论 / 弃权。
+        # 同一个模型、同样 300 条，agent 的准确率 0.800，固定流程 0.653，所以默认走 agent。
+        if judge_mode in ("auto", "agent") and settings is not None and settings.available:
             from .agent import ResearchAgent
 
             answer, _ = ResearchAgent(self, settings, trace=trace).run(claim, top_k=top_k)
             return answer
 
-        # 有可用模型时交给编排器：模型在决策点做选择，检索/校验仍是工具。
-        if judge_mode in ("auto", "llm") and settings is not None and settings.available:
+        # llm：固定流程（检索 → 可选改写 → 判断一次），只在明确指定时使用，用来和 agent 对比。
+        if judge_mode == "llm" and settings is not None and settings.available:
             from .orchestrator import ClaimOrchestrator
 
             answer, _ = ClaimOrchestrator(self, settings, trace=trace).run(

@@ -126,7 +126,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--corpus", default=str(DEFAULT_CORPUS), help="论文库 jsonl 路径")
     ap.add_argument("--top-k", type=int, default=5, help="展示前几篇候选论文")
     ap.add_argument("--judge", choices=["auto", "rules", "llm", "agent"], default="auto",
-                    help="auto=有 key 用大模型、没有就退回规则；rules=只用规则")
+                    help="auto=有 key 用多轮 agent、没有就退回规则；llm=固定流程；rules=只用规则")
     ap.add_argument("--explain", action="store_true", help="打印检索过程（两路分数）")
     ap.add_argument("--retriever", choices=["auto", "dense", "hash"], default=None,
                     help="第二路检索：dense=embedding 模型 + FAISS，hash=哈希词袋（离线）")

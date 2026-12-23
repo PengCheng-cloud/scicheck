@@ -115,7 +115,7 @@ Runtime settings (all optional): `SCICHECK_RATE_LIMIT` (requests per client per 
 
 ```bash
 make install      # venv + dependencies (downloads torch on first run)
-make test         # 66 offline tests
+make test         # 70 offline tests
 make data         # downloads SciFact and builds the 5,183-abstract corpus
 make demo         # three example claims with retrieval scores
 make serve        # demo page at http://127.0.0.1:8000, API docs at /docs
@@ -139,7 +139,8 @@ make eval-llm      # fixed-flow LLM judge
 make eval-agent    # multi-round agent (same 300 claims; prints rounds, tokens, citation pass rate)
 ```
 
-`POST /verify` takes `"judge": "rules" | "llm" | "agent"`; `SCICHECK_AGENT_ROUNDS` sets the
+`POST /verify` takes `"judge": "auto" | "agent" | "llm" | "rules"`. The default `auto` runs the
+multi-round agent when a key is configured and the offline rules otherwise. `SCICHECK_AGENT_ROUNDS` sets the
 round limit (default 4, hard cap 8).
 
 ## Results
