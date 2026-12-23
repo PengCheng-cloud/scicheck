@@ -1,7 +1,7 @@
 PY := .venv/bin/python
 export PYTHONPATH := src
 
-.PHONY: install data test serve search docker container-test clean
+.PHONY: install data test serve search core docker container-test clean
 
 install:          ## virtual environment with the exact package versions (Python 3.14)
 	python3 -m venv .venv
@@ -14,13 +14,16 @@ data:             ## download SciFact and build the library of 5,183 papers
 test:             ## all tests, offline, no key needed
 	$(PY) -m pytest -q
 
-serve:            ## http://127.0.0.1:8000
+serve:            ## the page on http://127.0.0.1:8000; without a key it still finds the core sentences
 	$(PY) -m uvicorn scicheck.api:app --port 8000 --no-access-log
 
-search:           ## search numbers on training and test claims, offline
+search:           ## are the right papers found? training and dev claims, offline
 	$(PY) -m scicheck.evaluate search
 
-docker:
+core:             ## is the core sentence found? all rankings and cuts, and the floor, offline (writes results/v2/core.json)
+	$(PY) -m scicheck.evaluate core
+
+docker:           ## the image with library, embedding model and all vectors; the first build takes many minutes
 	docker build -t scicheck .
 
 container-test:   ## start the image like AWS Lambda would and check it end to end

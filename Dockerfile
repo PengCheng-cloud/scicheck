@@ -12,10 +12,17 @@ WORKDIR /app
 COPY constraints.txt requirements.txt ./
 # The extra index has torch without GPU libraries, which keeps the image small.
 RUN pip install -r requirements.txt -c constraints.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# First only the files that make the library and its vectors. So a change of the page or the agent does not
+# encode about 46,000 sentences again. This step takes minutes; to leave some processor cores free:
+#   docker build --build-arg OMP_NUM_THREADS=3 -t scicheck .
+ARG OMP_NUM_THREADS
+COPY scripts/build_full.py ./scripts/
+COPY src/scicheck/__init__.py src/scicheck/config.py src/scicheck/corpus.py src/scicheck/tokenize.py src/scicheck/bm25.py \
+     src/scicheck/hybrid.py src/scicheck/dense.py src/scicheck/pipeline.py ./src/scicheck/
+RUN python scripts/build_full.py \
+ && python -c "from scicheck.pipeline import Pipeline; Pipeline.load().prepare_sentences()"
 COPY scripts ./scripts
 COPY src ./src
-RUN python scripts/build_full.py \
- && python -c "from scicheck.pipeline import Pipeline; print(len(Pipeline.load().docs), 'papers indexed')"
 
 # ---- stage 2: only what is needed to run ----
 FROM python:3.14-slim

@@ -15,29 +15,31 @@ ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 ECR=$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com
 
 # 1. Copy the published image into your own registry. Lambda only reads images from ECR in the same region.
+#    CI publishes the image 2.0.0 when the tag v2.0.0 is pushed.
 aws ecr create-repository --repository-name scicheck
 aws ecr get-login-password | docker login --username AWS --password-stdin $ECR
-docker pull --platform linux/amd64 ghcr.io/pengcheng-cloud/scicheck:1.0.0
-docker tag ghcr.io/pengcheng-cloud/scicheck:1.0.0 $ECR/scicheck:1.0.0
-docker push $ECR/scicheck:1.0.0
+docker pull --platform linux/amd64 ghcr.io/pengcheng-cloud/scicheck:2.0.0
+docker tag ghcr.io/pengcheng-cloud/scicheck:2.0.0 $ECR/scicheck:2.0.0
+docker push $ECR/scicheck:2.0.0
 
 # 2. Create everything in template.yaml. SAM asks for the key (it is hidden) and your mail address.
-sam deploy --guided --template-file infra/template.yaml --stack-name scicheck --capabilities CAPABILITY_IAM \
-  --parameter-overrides ImageUri=$ECR/scicheck:1.0.0
+#    SAM does not read AWS_REGION, so the region is written out.
+sam deploy --guided --region eu-central-1 --template-file infra/template.yaml --stack-name scicheck --capabilities CAPABILITY_IAM \
+  --parameter-overrides ImageUri=$ECR/scicheck:2.0.0
 ```
-SAM prints the public address at the end.
+SAM prints the public address (`Url`) and the name of the function (`FunctionName`) at the end.
 
 ## Check it
 ```bash
 URL=<the printed address>
-time curl -s $URL/health        # first call = cold start
-time curl -s $URL/health        # second call = warm
+time curl -s ${URL%/}/health        # first call = cold start
+time curl -s ${URL%/}/health        # second call = warm
 ```
 
 ## Limit the number of parallel copies
 Parallel requests start more copies of the function. Look at your limit with `aws lambda get-account-settings`. New accounts are often capped at 10. That limits the damage but not to zero: 10 busy copies with 2 GB for a whole month would cost several hundred USD, so read the cost mail. AWS always keeps 100 copies unreserved, so from a limit of 105 on you can allow at most 5 for SciCheck:
 ```bash
-aws lambda put-function-concurrency --function-name <name printed by sam> --reserved-concurrent-executions 5
+aws lambda put-function-concurrency --function-name <FunctionName printed by sam> --reserved-concurrent-executions 5
 ```
 
 ## Limits that are only soft here
@@ -45,6 +47,6 @@ Every running copy of the function counts its own requests and model calls, beca
 
 ## Remove everything
 ```bash
-sam delete --stack-name scicheck
-aws ecr delete-repository --repository-name scicheck --force
+sam delete --stack-name scicheck --region eu-central-1
+aws ecr delete-repository --repository-name scicheck --region eu-central-1 --force
 ```

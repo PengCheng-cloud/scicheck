@@ -1,0 +1,604 @@
+{
+ "train": {
+  "claims": 505,
+  "upper limit: a marked paper is among the five": 0.962,
+  "ranking": {
+   "words": {
+    "hit@1": 0.406,
+    "hit@3": 0.63,
+    "hit@5": 0.731,
+    "hit@8": 0.828,
+    "hit@10": 0.853,
+    "hit@1 95%": [
+     0.364,
+     0.448
+    ]
+   },
+   "meaning": {
+    "hit@1": 0.422,
+    "hit@3": 0.717,
+    "hit@5": 0.81,
+    "hit@8": 0.885,
+    "hit@10": 0.899,
+    "hit@1 95%": [
+     0.378,
+     0.461
+    ]
+   },
+   "both": {
+    "hit@1": 0.469,
+    "hit@3": 0.77,
+    "hit@5": 0.861,
+    "hit@8": 0.913,
+    "hit@10": 0.923,
+    "hit@1 95%": [
+     0.426,
+     0.513
+    ]
+   },
+   "learned": {
+    "hit@1": 0.616,
+    "hit@3": 0.824,
+    "hit@5": 0.897,
+    "hit@8": 0.915,
+    "hit@10": 0.931,
+    "hit@1 95%": [
+     0.574,
+     0.657
+    ]
+   }
+  },
+  "kept": {
+   "words": {
+    "8 together": {
+     "kept": 0.784,
+     "95%": [
+      0.75,
+      0.82
+     ],
+     "share of the text": 0.18
+    },
+    "10 together": {
+     "kept": 0.826,
+     "95%": [
+      0.792,
+      0.857
+     ],
+     "share of the text": 0.225
+    },
+    "2 per paper": {
+     "kept": 0.725,
+     "95%": [
+      0.687,
+      0.762
+     ],
+     "share of the text": 0.227
+    }
+   },
+   "meaning": {
+    "8 together": {
+     "kept": 0.808,
+     "95%": [
+      0.772,
+      0.842
+     ],
+     "share of the text": 0.18
+    },
+    "10 together": {
+     "kept": 0.859,
+     "95%": [
+      0.828,
+      0.889
+     ],
+     "share of the text": 0.221
+    },
+    "2 per paper": {
+     "kept": 0.749,
+     "95%": [
+      0.707,
+      0.784
+     ],
+     "share of the text": 0.229
+    }
+   },
+   "both": {
+    "8 together": {
+     "kept": 0.871,
+     "95%": [
+      0.842,
+      0.899
+     ],
+     "share of the text": 0.189
+    },
+    "10 together": {
+     "kept": 0.913,
+     "95%": [
+      0.887,
+      0.937
+     ],
+     "share of the text": 0.235
+    },
+    "2 per paper": {
+     "kept": 0.788,
+     "95%": [
+      0.752,
+      0.822
+     ],
+     "share of the text": 0.238
+    }
+   },
+   "learned": {
+    "8 together": {
+     "kept": 0.915,
+     "95%": [
+      0.889,
+      0.937
+     ],
+     "share of the text": 0.221
+    },
+    "10 together": {
+     "kept": 0.933,
+     "95%": [
+      0.911,
+      0.952
+     ],
+     "share of the text": 0.269
+    },
+    "2 per paper": {
+     "kept": 0.863,
+     "95%": [
+      0.834,
+      0.891
+     ],
+     "share of the text": 0.272
+    }
+   }
+  },
+  "claim by claim": [
+   {
+    "question": "marked sentence first: A learned, B both",
+    "A": 311,
+    "B": 237,
+    "only A": 99,
+    "only B": 25,
+    "sign test p": 1.3e-11
+   },
+   {
+    "question": "kept with 8 together: A learned, B both",
+    "A": 462,
+    "B": 440,
+    "only A": 28,
+    "only B": 6,
+    "sign test p": 0.0002
+   },
+   {
+    "question": "learned ranking: A 10 together, B 2 per paper",
+    "A": 471,
+    "B": 436,
+    "only A": 35,
+    "only B": 0,
+    "sign test p": 5.8e-11
+   },
+   {
+    "question": "same words, no learning: A 10 together, B 2 per paper",
+    "A": 417,
+    "B": 366,
+    "only A": 61,
+    "only B": 10,
+    "sign test p": 4.6e-10
+   },
+   {
+    "question": "new and old: A learned, 8 together, B words, 2 per paper",
+    "A": 462,
+    "B": 366,
+    "only A": 101,
+    "only B": 5,
+    "sign test p": 2.6e-24
+   }
+  ],
+  "floor": {
+   "stopped although a sentence is marked": "3/505",
+   "stopped and nothing is marked": "19/304"
+  }
+ },
+ "dev": {
+  "claims": 188,
+  "upper limit: a marked paper is among the five": 0.941,
+  "ranking": {
+   "words": {
+    "hit@1": 0.388,
+    "hit@3": 0.601,
+    "hit@5": 0.686,
+    "hit@8": 0.782,
+    "hit@10": 0.809,
+    "hit@1 95%": [
+     0.319,
+     0.457
+    ]
+   },
+   "meaning": {
+    "hit@1": 0.516,
+    "hit@3": 0.729,
+    "hit@5": 0.803,
+    "hit@8": 0.856,
+    "hit@10": 0.867,
+    "hit@1 95%": [
+     0.441,
+     0.585
+    ]
+   },
+   "both": {
+    "hit@1": 0.484,
+    "hit@3": 0.755,
+    "hit@5": 0.846,
+    "hit@8": 0.878,
+    "hit@10": 0.883,
+    "hit@1 95%": [
+     0.42,
+     0.553
+    ]
+   },
+   "learned": {
+    "hit@1": 0.543,
+    "hit@3": 0.777,
+    "hit@5": 0.83,
+    "hit@8": 0.872,
+    "hit@10": 0.894,
+    "hit@1 95%": [
+     0.473,
+     0.612
+    ]
+   }
+  },
+  "kept": {
+   "words": {
+    "8 together": {
+     "kept": 0.755,
+     "95%": [
+      0.691,
+      0.819
+     ],
+     "share of the text": 0.185
+    },
+    "10 together": {
+     "kept": 0.782,
+     "95%": [
+      0.723,
+      0.84
+     ],
+     "share of the text": 0.231
+    },
+    "2 per paper": {
+     "kept": 0.697,
+     "95%": [
+      0.628,
+      0.766
+     ],
+     "share of the text": 0.23
+    }
+   },
+   "meaning": {
+    "8 together": {
+     "kept": 0.819,
+     "95%": [
+      0.761,
+      0.872
+     ],
+     "share of the text": 0.187
+    },
+    "10 together": {
+     "kept": 0.84,
+     "95%": [
+      0.787,
+      0.894
+     ],
+     "share of the text": 0.229
+    },
+    "2 per paper": {
+     "kept": 0.75,
+     "95%": [
+      0.686,
+      0.809
+     ],
+     "share of the text": 0.234
+    }
+   },
+   "both": {
+    "8 together": {
+     "kept": 0.851,
+     "95%": [
+      0.798,
+      0.904
+     ],
+     "share of the text": 0.194
+    },
+    "10 together": {
+     "kept": 0.872,
+     "95%": [
+      0.824,
+      0.92
+     ],
+     "share of the text": 0.242
+    },
+    "2 per paper": {
+     "kept": 0.755,
+     "95%": [
+      0.691,
+      0.819
+     ],
+     "share of the text": 0.244
+    }
+   },
+   "learned": {
+    "8 together": {
+     "kept": 0.856,
+     "95%": [
+      0.798,
+      0.904
+     ],
+     "share of the text": 0.225
+    },
+    "10 together": {
+     "kept": 0.872,
+     "95%": [
+      0.819,
+      0.92
+     ],
+     "share of the text": 0.274
+    },
+    "2 per paper": {
+     "kept": 0.824,
+     "95%": [
+      0.766,
+      0.878
+     ],
+     "share of the text": 0.279
+    }
+   }
+  },
+  "claim by claim": [
+   {
+    "question": "marked sentence first: A learned, B both",
+    "A": 102,
+    "B": 91,
+    "only A": 24,
+    "only B": 13,
+    "sign test p": 0.099
+   },
+   {
+    "question": "kept with 8 together: A learned, B both",
+    "A": 161,
+    "B": 160,
+    "only A": 6,
+    "only B": 5,
+    "sign test p": 1.0
+   },
+   {
+    "question": "learned ranking: A 10 together, B 2 per paper",
+    "A": 164,
+    "B": 155,
+    "only A": 10,
+    "only B": 1,
+    "sign test p": 0.012
+   },
+   {
+    "question": "same words, no learning: A 10 together, B 2 per paper",
+    "A": 147,
+    "B": 131,
+    "only A": 18,
+    "only B": 2,
+    "sign test p": 0.0004
+   },
+   {
+    "question": "new and old: A learned, 8 together, B words, 2 per paper",
+    "A": 161,
+    "B": 131,
+    "only A": 34,
+    "only B": 4,
+    "sign test p": 6e-07
+   }
+  ],
+  "floor": {
+   "stopped although a sentence is marked": "0/188",
+   "stopped and nothing is marked": "11/112"
+  }
+ },
+ "dev, marked papers that no training claim has": {
+  "claims": 76,
+  "upper limit: a marked paper is among the five": 0.947,
+  "ranking": {
+   "words": {
+    "hit@1": 0.434,
+    "hit@3": 0.632,
+    "hit@5": 0.711,
+    "hit@8": 0.803,
+    "hit@10": 0.842,
+    "hit@1 95%": [
+     0.329,
+     0.539
+    ]
+   },
+   "meaning": {
+    "hit@1": 0.526,
+    "hit@3": 0.737,
+    "hit@5": 0.829,
+    "hit@8": 0.842,
+    "hit@10": 0.855,
+    "hit@1 95%": [
+     0.421,
+     0.632
+    ]
+   },
+   "both": {
+    "hit@1": 0.487,
+    "hit@3": 0.776,
+    "hit@5": 0.868,
+    "hit@8": 0.895,
+    "hit@10": 0.895,
+    "hit@1 95%": [
+     0.382,
+     0.605
+    ]
+   },
+   "learned": {
+    "hit@1": 0.526,
+    "hit@3": 0.789,
+    "hit@5": 0.816,
+    "hit@8": 0.882,
+    "hit@10": 0.908,
+    "hit@1 95%": [
+     0.421,
+     0.645
+    ]
+   }
+  },
+  "kept": {
+   "words": {
+    "8 together": {
+     "kept": 0.776,
+     "95%": [
+      0.684,
+      0.868
+     ],
+     "share of the text": 0.194
+    },
+    "10 together": {
+     "kept": 0.789,
+     "95%": [
+      0.697,
+      0.882
+     ],
+     "share of the text": 0.243
+    },
+    "2 per paper": {
+     "kept": 0.737,
+     "95%": [
+      0.632,
+      0.829
+     ],
+     "share of the text": 0.242
+    }
+   },
+   "meaning": {
+    "8 together": {
+     "kept": 0.842,
+     "95%": [
+      0.75,
+      0.921
+     ],
+     "share of the text": 0.194
+    },
+    "10 together": {
+     "kept": 0.868,
+     "95%": [
+      0.789,
+      0.934
+     ],
+     "share of the text": 0.238
+    },
+    "2 per paper": {
+     "kept": 0.75,
+     "95%": [
+      0.645,
+      0.842
+     ],
+     "share of the text": 0.246
+    }
+   },
+   "both": {
+    "8 together": {
+     "kept": 0.868,
+     "95%": [
+      0.789,
+      0.934
+     ],
+     "share of the text": 0.2
+    },
+    "10 together": {
+     "kept": 0.895,
+     "95%": [
+      0.816,
+      0.961
+     ],
+     "share of the text": 0.25
+    },
+    "2 per paper": {
+     "kept": 0.763,
+     "95%": [
+      0.671,
+      0.855
+     ],
+     "share of the text": 0.255
+    }
+   },
+   "learned": {
+    "8 together": {
+     "kept": 0.882,
+     "95%": [
+      0.803,
+      0.947
+     ],
+     "share of the text": 0.231
+    },
+    "10 together": {
+     "kept": 0.895,
+     "95%": [
+      0.816,
+      0.961
+     ],
+     "share of the text": 0.281
+    },
+    "2 per paper": {
+     "kept": 0.829,
+     "95%": [
+      0.737,
+      0.908
+     ],
+     "share of the text": 0.285
+    }
+   }
+  },
+  "claim by claim": [
+   {
+    "question": "marked sentence first: A learned, B both",
+    "A": 40,
+    "B": 37,
+    "only A": 8,
+    "only B": 5,
+    "sign test p": 0.58
+   },
+   {
+    "question": "kept with 8 together: A learned, B both",
+    "A": 67,
+    "B": 66,
+    "only A": 3,
+    "only B": 2,
+    "sign test p": 1.0
+   },
+   {
+    "question": "learned ranking: A 10 together, B 2 per paper",
+    "A": 68,
+    "B": 63,
+    "only A": 5,
+    "only B": 0,
+    "sign test p": 0.062
+   },
+   {
+    "question": "same words, no learning: A 10 together, B 2 per paper",
+    "A": 60,
+    "B": 56,
+    "only A": 6,
+    "only B": 2,
+    "sign test p": 0.29
+   },
+   {
+    "question": "new and old: A learned, 8 together, B words, 2 per paper",
+    "A": 67,
+    "B": 56,
+    "only A": 13,
+    "only B": 2,
+    "sign test p": 0.0074
+   }
+  ]
+ }
+}

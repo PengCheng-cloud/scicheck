@@ -51,7 +51,7 @@ class DenseIndex:
 
             self._model = SentenceTransformer(MODEL, revision=REVISION)
 
-    def _encode(self, texts: Sequence[str]) -> np.ndarray:
+    def encode(self, texts: Sequence[str]) -> np.ndarray:
         if self._encoder is not None:
             vectors = np.asarray(self._encoder(list(texts)), dtype=np.float32)
             return vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-9)
@@ -62,12 +62,12 @@ class DenseIndex:
 
     def _load_or_encode(self, texts: List[str], cache_dir: Optional[Path]) -> np.ndarray:
         if cache_dir is None or self._encoder is not None:
-            return self._encode(texts)
+            return self.encode(texts)
         key = hashlib.sha1("\0".join([MODEL, REVISION, *texts]).encode("utf-8")).hexdigest()[:16]
         path = Path(cache_dir) / f"{key}.npy"
         if path.exists():
             return np.load(path)
-        vectors = self._encode(texts)
+        vectors = self.encode(texts)
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             temporary = path.with_name(f"{key}.{os.getpid()}.npy")
@@ -80,7 +80,7 @@ class DenseIndex:
     def search(self, claim: str, top_k: int,
                exclude: Collection[int] = ()) -> List[Tuple[int, float]]:
         """Return [(paper index, cosine similarity)], best first."""
-        query = self._encode([QUERY_PREFIX + claim])
+        query = self.encode([QUERY_PREFIX + claim])
         k = min(top_k + len(exclude), self.size)
         scores, ids = self.index.search(query, k)
         hits = [(int(i), float(s)) for i, s in zip(ids[0], scores[0]) if i >= 0 and i not in exclude]

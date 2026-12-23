@@ -1,31 +1,35 @@
 [
  {
-  "claim": "Antidepressants increase the severity of migraines.",
-  "note": "The library has a paper that says the opposite."
+  "claim": "Having a main partner improves HIV outcomes.",
+  "note": "Picked as an example of why the ranking matters; it is one of the claims the weights were learned from. Ranked by the same words alone, the best of the two sentences that the experts marked is number 19 of 49. The learned score puts one of them first. Similar meaning alone does that too."
  },
  {
-  "claim": "Rapamycin delays aging in fruit flies.",
-  "note": "A simple case: one paper says it directly, in other words (\"life span extension\")."
+  "claim": "Drinking coffee in the evening makes sleep worse.",
+  "note": "Three short example texts written for this demo, not real studies. Two of them disagree, the third one is about something else.",
+  "texts": [
+   "Example text A, written for this demo (not a real study)\nForty students drank one cup of coffee at 8 pm every day for one week. In the week before, they drank no coffee after noon. In the week with coffee they needed 20 minutes longer to fall asleep. They also slept half an hour less per night. We conclude that coffee in the evening makes sleep worse.",
+   "Example text B, written for this demo (not a real study)\nSixty adults who drink coffee every day took part. On half of the evenings they got normal coffee, on the other half coffee without caffeine. They did not know which one it was. They fell asleep equally fast and slept equally long on both kinds of evenings. We conclude that coffee in the evening does not make sleep worse in people who are used to it.",
+   "Example text C, written for this demo (not a real study)\nWe asked 200 office workers how much coffee they drink. Most of them drank two or three cups per day. Nearly all drank the first cup before 9 am. The survey had no questions about sleep."
+  ]
+ },
+ {
+  "claim": "The moon is made of cheese.",
+  "note": "Nothing in the library is about this. The code sees that even the nearest sentence is too far from the claim, and it stops before the model is asked."
+ },
+ {
+  "claim": "Antidepressants increase the severity of migraines.",
+  "note": "The experts of SciFact marked a paper that contradicts this claim."
  },
  {
   "claim": "Pre-mRNAs associated with spliceosomal components are less stable than unassociated splicing substrates.",
-  "note": "The first search misses the right paper. The model searches again with other words and finds it."
+  "note": "A hard case: the marked paper is only number 9 in the first search, and only five papers are read. The hunt found it with another search and the marked sentence was shown, but the model did not accept it as proof. The experts say that it contradicts the claim, so this is a miss."
  },
  {
   "claim": "Systemic lupus erythematosus is a risk factor for cardiovascular disease.",
-  "note": "A miss: the library has a paper that supports this claim. The model searched again twice and did not find it. In an earlier test run it did."
+  "note": "A harder case: the marked paper, which supports the claim, is only number 21 in the first search. The two searches of the model did not find it, so this is a miss."
  },
  {
   "claim": "In the UK, drowning affects boys and girls equally.",
-  "note": "The model searches several times and then says that no paper decides the claim."
- },
- {
-  "claim": "Dark mode always reduces eye strain.",
-  "note": "A check of your own text instead of the library.",
-  "text": "Example text written for this demo (not a real study)\nWe asked 24 students to read for 30 minutes in dark mode and for 30 minutes in light mode. Reading speed was the same in both modes. In the evening, the students reported less eye strain in dark mode. During the day, they reported no difference between the two modes. The group was small, so the test should be repeated."
- },
- {
-  "claim": "Normal granulomas form in the absence of TNF in Zebrafish.",
-  "note": "This matches the experts of SciFact. In an earlier test run the same model with the same prompt said \"contradicted\": its answers are not fully repeatable."
+  "note": "The experts marked no sentence for this claim. The expected answer is that nothing in the library decides it."
  }
 ]

@@ -1,0 +1,22 @@
+{
+ "about": "learned by scripts/train_core.py from 505 SciFact training claims",
+ "weights": {
+  "words": 0.9861,
+  "coverage": 5.403,
+  "meaning": 5.1855,
+  "meaning_title": 6.9004,
+  "closeness": 2.4571,
+  "paper_rank": 4.9937,
+  "position": 7.4966,
+  "last": -2.805,
+  "result_words": 0.5497,
+  "method_words": -3.2822,
+  "length": 5.1949,
+  "numbers": 1.3568,
+  "neighbour": 1.6275
+ },
+ "raw_low": 6.683,
+ "raw_high": 36.3155,
+ "floor": 0.692,
+ "weakest": 0.425
+}

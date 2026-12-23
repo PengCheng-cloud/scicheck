@@ -15,7 +15,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from scicheck.agent import MAX_CHARS  # noqa: E402
 from scicheck.corpus import paper_from_text  # noqa: E402
 
 
@@ -36,9 +35,6 @@ def main() -> None:
             f.write(json.dumps({"doc_id": d.doc_id, "title": d.title, "sentences": d.sentences, "source": d.source},
                                ensure_ascii=False) + "\n")
     print(f"{len(papers)} papers, {sum(len(d.sentences) for d in papers)} sentences -> {args.output}")
-    long = [d.doc_id for d in papers if sum(map(len, d.sentences)) > MAX_CHARS]
-    if long:
-        print(f"At most the first {MAX_CHARS} characters of these papers are shown to the model: {', '.join(long)}")
 
 
 if __name__ == "__main__":

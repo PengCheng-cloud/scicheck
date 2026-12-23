@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from scicheck.evaluate import RESULTS, load_claims, read_jsonl  # noqa: E402
+from scicheck.evaluate import OLD_RESULTS as RESULTS, load_claims, read_jsonl  # noqa: E402
 from scicheck.tokenize import tokenize  # noqa: E402
 
 WANTED = {"NOT_ENOUGH_INFO": 75, "SUPPORT": 83, "CONTRADICT": 42}
