@@ -2,23 +2,24 @@
 
 [![CI](https://github.com/PengCheng-cloud/scicheck/actions/workflows/ci.yml/badge.svg)](https://github.com/PengCheng-cloud/scicheck/actions/workflows/ci.yml)
 
-You write a claim. SciCheck finds the one sentence that supports or contradicts it, copies it word for word from the paper, and shows why it chose this sentence. If no sentence decides the claim, it says so.
+You write a claim. SciCheck searches 5,183 scientific papers (title and abstract, from the dataset SciFact) and finds the core sentence that supports or contradicts the claim. It copies this sentence word for word and shows the points that put it at the top. If no sentence decides the claim, it says so.
 
 **Search finds the core sentence. The language model judges it. Code decides.**
+The model never gets a whole abstract. At first it sees only the 8 best of about 48 sentences.
 
-![The page: the funnel from 5,183 papers down to one sentence, the sentence in large type and marked, and below it the points that show why this sentence won](assets/page.png)
+![The funnel for a real claim: 5,183 papers, 37 candidates, 5 papers, 49 sentences, 8 core sentences, 1 sentence, and the points that put this sentence first](assets/flow.svg)
 
 ## The core: finding the sentence
 
 A paper does not prove a claim. One sentence in it does. The rest of an abstract is mostly background and method. So SciCheck ranks sentences, not only papers.
 
-![The funnel for a real claim: 5,183 papers, 37 candidates, 5 papers, 49 sentences, 8 core sentences, 1 sentence](assets/flow.svg)
-
-1. **5,183 papers to about 33 candidates:** two searches, 20 papers each, by same words (BM25) and by similar meaning (embeddings).
+1. **5,183 papers to about 33 candidates:** two searches, 20 papers each: one by the same words (BM25), one by similar meaning (embeddings).
 2. **To 5 papers:** both lists are merged, 0.3 for words and 0.7 for meaning.
-3. **To about 48 sentences:** code gives every sentence of these papers 13 signals and one score.
+3. **To about 48 sentences** (average of 505 training claims): code gives every sentence of these papers 13 signals and one score.
 4. **To 8 sentences:** the sentences of all papers compete for 8 places.
-5. **To 1 sentence:** the model judges the 8, code checks the answer and copies the sentence.
+5. **To the core sentence:** the model judges the 8 and names the one that decides, or up to 3 of the same paper. Code checks the answer and copies the text.
+
+**Does the ranking lead the model to the sentence?** In the 451 verdicts of the final runs, the model named the sentence that the ranking had put first in 56%, and one of the first three in 83%.
 
 ### 13 signals that a person can read
 
@@ -34,7 +35,7 @@ The weights come from 505 training claims for which experts marked the proof sen
 
 ### The competition
 
-There are 8 places for all papers together. Every paper keeps one, so a second opinion is not lost. The others go to the best sentences, from any paper, but to at most half of an abstract (rounded up).
+There are 8 places for all papers together. Every paper keeps one, so a second opinion is not lost. The others go to the best sentences, from any paper, but to at most half of an abstract (rounded up). Later steps can open more, but one sentence of every abstract always stays closed. Only a text of up to 3 sentences can be shown in full.
 
 This repairs the first idea. Version 0.4 took one or two sentences **per paper**. That threw away good sentences of a good paper and kept weak sentences of a weak one. Is a sentence that experts marked still there after the cut?
 
@@ -48,7 +49,7 @@ This repairs the first idea. Version 0.4 took one or two sentences **per paper**
 
 - **New against old:** 34 dev claims are kept only by the new way, 4 only by the old way (p = 6e-07). The 8 sentences are 22% of the text of the five papers.
 - **The solid finding: let all sentences compete.** With the same score, 10 places together beat 2 per paper, also on the dev claims (p = 0.012).
-- **Not confirmed: that learned weights rank better.** They put the marked sentence first in 61.6% of the training claims (fixed weights: 46.9%), but on dev in 54.3% against 48.4%. This can be chance (p = 0.099). On the 76 dev claims whose marked papers are not marked for any training claim, meaning alone is just as good (52.6% each).
+- **Not confirmed: that learned weights rank better than simple fixed ones.** On the training claims they do: the marked sentence is first in 61.6% against 46.9%, and still there after the cut in 91.5% against 87.1%. On the dev claims the gain is small and can be chance: 54.3% against 48.4% (p = 0.099), and 85.6% against 85.1%. On the 76 dev claims whose marked papers are not marked for any training claim, meaning alone puts it first just as often (52.6% each).
 
 ## Then judge it
 
@@ -75,16 +76,16 @@ flowchart TD
     class N,X,V,K result
 ```
 
-- **The floor.** If no sentence is close to the claim, code stops before any model call. The first version compared the sentences only with each other and never stopped anything: the best sentence of five wrong papers always looks good. Now the limit is an absolute closeness. It stops 11 of 12 off-topic claims written by hand (the moon and cheese, the Eiffel Tower, bitcoin), but not "Vitamin C cures the common cold". On SciFact it stops 19 of 304 training and 11 of 112 dev claims without a marked sentence, and wrongly 3 of 505 and 0 of 188 with one.
+- **The floor.** If no sentence is close to the claim, code stops before any model call. The first version compared the sentences only with each other and never stopped anything: the best sentence of five wrong papers always looks good. Now the limit is an absolute closeness. It stops 11 of 12 claims written by hand, most of them off-topic (the moon and cheese, the Eiffel Tower, bitcoin). It does not stop "Vitamin C cures the common cold". On SciFact it stops 19 of the 304 training claims and 11 of the 112 dev claims that have no marked sentence. It wrongly stops 3 of the 505 training claims and none of the 188 dev claims that have one.
 - **The hunt.** Each round the model grades the sentences (supports, contradicts, or decides nothing) and picks one step: answer, look around, search again, or stop and say what kind of sentence is missing. At most 4 rounds and 90 seconds.
 - **No progress, no repeat.** A search that brings no new sentence closes the search. The same search twice is refused.
 - **The counter-check.** With its answer the model writes the opposite of the claim. Code searches the other papers for it. The model grades what is new and is not told its first verdict. If another paper says the opposite, the result is a **conflict**, with both sentences.
 
 ## Checked by code
 
-The model never writes a quote. It names a sentence, for example S3, and code copies the text from the paper. So a source sentence cannot be invented. If something fails (no key, a timeout, a lost question, two unusable replies), the result is "not checked", with the reason, and never a guess.
+The model never writes a quote. It names one to three sentences of one paper, for example S3, and code copies the text from the paper. So a source sentence cannot be invented. If something fails (no key, a timeout, a lost question, two unusable replies), the result is "not checked", with the reason, and never a guess.
 
-Six gates look at every answer. **A gate must be measured before it may block:** it has to stop at least 5 wrong verdicts, and at least 2 for each right one. This must also hold for verdicts whose paper was among the first five (added after the first count). Measured on 253 old verdicts, 175 right and 78 wrong:
+Six gates look at every answer. **A gate must be measured before it may block:** it has to stop at least 5 wrong verdicts, and at least 2 for each right one. After the first count a second condition was added: this must also hold for verdicts whose paper was among the first five. The reason: in this count, papers from a later search get no points for "paper found early", so their sentences are scored too low. Measured on 253 old verdicts, 175 right and 78 wrong:
 
 | Gate | Question | Would stop | Effect |
 |---|---|---|---|
@@ -103,7 +104,7 @@ Counted again on the 451 verdicts of v2 (136 wrong, 315 right): strength 8 wrong
 
 Data: [SciFact](https://github.com/allenai/scifact), claims written and labelled by experts. Model: `deepseek-v4.1-flash`, the name that the gateway reported. All rules were written down before the runs: [results/v2/PROTOCOL.md](results/v2/PROTOCOL.md). Every answer is saved in [results/](results/README.md).
 
-**Source-correct** is the strict number: label, paper **and** sentence match the experts. For claims, a right "no deciding sentence" counts too.
+**Source-correct** is the strict number: label, paper **and** at least one named sentence match the experts. 61% of the verdicts of v2 name one sentence, the others two or three. For claims, a right "no deciding sentence" counts too.
 
 **Are the verdicts of v2 better than those of v1, which showed the model five whole abstracts? No.**
 
@@ -113,11 +114,17 @@ Data: [SciFact](https://github.com/allenai/scifact), claims written and labelled
 | **200 fresh claims** | **154** | not run | 150 |
 | 300 dev claims | 206 | 222 | 222 |
 
-- **Tuning and fresh claims: a tie.** The rule from before the runs: a difference counts from 12 of 200 claims on.
-- **Dev claims: 16 fewer.** 7 of them were not checked, 6 because the gateway was busy or slow, and count as wrong. On the claims that both answered it is 206 against 216 (p = 0.12 and 0.16).
+- **Tuning and fresh claims: a tie.** The rule was written before the runs: a difference counts only if it is at least 12 of 200 claims.
+- **Dev claims: 16 fewer.** v2 gave no answer for 7 claims, and they count as wrong. For 6 of them the gateway was busy or slow. On the claims that both answered it is 206 against 216 (p = 0.12 and 0.16). Failed claims were asked again at most twice. Before that, 197 were right.
 - **Taken together, v2 is probably a little worse than the v1 agent:** on the tuning and dev claims that both answered 354 against 370 (p = 0.036, counted after the runs).
 
-**What the core sentences do give:** each verdict rests on a few sentences, and for each one the page shows why it was chosen. For each wrong answer it is known which step failed. v2 needs 23% to 32% fewer tokens than the v1 agent, and one look at 8 sentences needs a third fewer than one call with five abstracts, also a tie.
+**What the core sentences do give:** each verdict rests on one to three sentences, and the page shows why the search put them at the top. For each wrong answer it is known which step failed first.
+
+**What it costs:** v2 needs 23% to 32% fewer tokens than the v1 agent, but 39% to 60% more than one call with five abstracts. A check took 25 to 34 seconds on average (v1 agent: 13 to 18, one call: 7 to 9; the speed of the gateway changes). The cheapest version is one look at 8 sentences: a third fewer tokens than one call with five abstracts, and a tie in right claims (150 and 151 of 200).
+
+**The hunt did not pay off in verdicts:** 150 right tuning claims with it, 150 with one look. It costs 0.8 calls more. On the dev claims it brought a marked sentence into view for 4 more claims (165 instead of 161 of 188). v2 keeps it because one look can neither repair a missed sentence nor look for the other side. That was decided before the runs.
+
+**The counter-check** showed 19 conflicts in 700 claims. 8 of the 315 right verdicts became a conflict (3%).
 
 ### Is the sentence found? Offline, no model
 <details>
@@ -140,8 +147,11 @@ Data: [SciFact](https://github.com/allenai/scifact), claims written and labelled
 
 </details>
 
+<details>
+<summary>All runs with the model: four versions of v2, the hunt, 200 fresh claims, 300 dev claims next to v1 and v0.4</summary>
+
 ### Which version? 200 training claims
-A difference counts from 12 claims on. Below that it is a tie.
+A difference counts only if it is at least 12 claims. A smaller one is called a tie.
 
 <!-- design -->
 | Version | Source-correct verdicts | Verdict although nothing is annotated | Source-correct claims | Accuracy / macro-F1 | Not checked | Calls, tokens per claim | Shown as conflict |
@@ -164,10 +174,6 @@ A difference counts from 12 claims on. Below that it is a tie.
 | One look at 20 sentences | 117 of 125 | 117 of 125 | 0 | 0 | 19.4 | 1.01 |
 <!-- end -->
 
-**The hunt did not pay off in verdicts:** 150 right claims with it, 150 with one look. It costs 0.8 calls more. v2 keeps it because one look can neither repair a missed sentence nor look for the other side. That was decided before the runs. On the dev claims the hunt and the counter-check brought the marked sentence into view for 4 more claims (165 instead of 161 of 188).
-
-**The counter-check** showed 19 conflicts in 700 claims. 8 of the 315 right verdicts became a conflict (3%).
-
 ### 200 fresh claims, never used with a model before
 <!-- fresh -->
 | Version | Source-correct verdicts | Verdict although nothing is annotated | Source-correct claims | Accuracy / macro-F1 | Not checked | Calls, tokens per claim | Shown as conflict |
@@ -187,6 +193,8 @@ A difference counts from 12 claims on. Below that it is a tie.
 <!-- end -->
 
 The v1 agent has 222 right claims after 15 lost questions were asked again, 213 before. One single call also has 222, with half the tokens. More about v1: [results/v1.0.0](results/v1.0.0) and the README of the tag [v1.0.0](https://github.com/PengCheng-cloud/scicheck/tree/v1.0.0).
+
+</details>
 
 ### Which step fails first?
 <!-- errors -->
@@ -217,6 +225,8 @@ Most wrong claims are lost in the judgement, not in the search: the marked sente
 
 ### Read these numbers with care
 - **The dev claims are not a blind test.** Ideas for v1 and v2 came from results on them. The fresh claims are the fairer number, but the idea for the signals and the limit of the floor came from training claims, and the fresh claims are training claims too.
+- **The fresh claims are a little easier than real use.** The 19 training claims whose paper the first search misses were left out, because v1 had already used them. So a marked paper is among the first five for all 125 fresh claims that have one (tuning claims: 121 of 125). 57 of the 200 fresh claims are related to a dev claim.
+- The v1 answers for the tuning and dev claims are older than those of v2. The model behind the same name can have changed.
 - Experts marked the sentences they saw. A verdict where nothing is annotated, or with another sentence, is not always wrong.
 - The model may have seen SciFact during its training. The test with hidden sources looks at this.
 - The numbers are for English biomedical abstracts. They say nothing about other texts.
@@ -229,7 +239,11 @@ The image contains the papers, the search index and the embedding model:
 docker run -p 8000:8000 -e SCICHECK_API_KEY=... ghcr.io/pengcheng-cloud/scicheck:latest
 ```
 
-Open http://localhost:8000. **Without a key** the page still finds and explains the core sentences and shows recorded checks. Only the judgement is missing. The same search as an API:
+Open http://localhost:8000. **Without a key** the page still finds and explains the core sentences and shows recorded checks. Only the judgement is missing.
+
+![The page: the funnel from 5,183 papers down to the deciding sentences, these sentences in large type and marked, and below them the points that put the best one at number 1](assets/page.png)
+
+The same search as an API:
 
 ```bash
 curl -s localhost:8000/find -H "content-type: application/json" \
@@ -241,7 +255,7 @@ From source (Python 3.14):
 ```bash
 make install
 make data      # downloads SciFact and builds the library
-make test      # more than 270 tests, offline, no key needed
+make test      # more than 300 tests, offline, no key needed
 make serve
 ```
 
@@ -278,7 +292,7 @@ The default model service is DeepSeek. Any service with the OpenAI chat format w
 | Cut per paper, or let all compete | compete | 87.2% against 82.4% on dev, with the same score | one strong paper can take 4 of the 8 places |
 | Fixed or learned weights | learned | marked sentence first: 61.6% against 46.9% in training, on dev not confirmed | "late in the abstract" may not help for other texts |
 | The model gives quotes or sentence ids | ids | code can check an id, the text comes from the paper | it cannot join half sentences |
-| One look or a hunt | hunt | it can repair a missed sentence and show a conflict. It did **not** give more right claims: 150 of 200 with it and without it (v1: 222 of 300 both) | 1.82 calls per claim against 1.03, with the counter-check 2.35 |
+| One look or a hunt | hunt | it can repair a missed sentence and show a conflict. It did **not** give more right claims: 150 of 200 with it and without it | 1.82 calls per claim against 1.03, with the counter-check 2.35 |
 | Judge the same sentence twice, or look for the other side | other side | in v1 a second look would have stopped 12 wrong and 19 right verdicts | one more call |
 | Checks of the content block or warn | warn | the key words gate would stop 14 wrong and 9 right | a wrong verdict can pass with a warning |
 | Keyword rules when the model fails, or no answer | no answer | the rules were right in only 56% of their verdicts (809 training claims) | no model, no verdict |

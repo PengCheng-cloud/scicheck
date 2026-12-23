@@ -2,6 +2,8 @@ import importlib.util
 import json
 import logging
 import re
+import time
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
@@ -310,6 +312,25 @@ def test_budget_starts_again_the_next_day():
     assert budget.take() and not budget.take()
     now[0] = 86400
     assert budget.take()
+
+
+def test_requests_at_the_same_moment_cannot_pass_the_limits():
+    """Reading a counter and adding one must be one step. Here reading is slow, so without the lock all would read 0."""
+    class SlowDeque(deque):
+        def __len__(self):
+            n = super().__len__()
+            time.sleep(0.002)
+            return n
+
+    class SlowBudget(DailyBudget):
+        count = 0
+        used = property(lambda self: (self.count, time.sleep(0.002))[0], lambda self, n: setattr(self, "count", n))
+
+    budget, limiter = SlowBudget(5), RateLimiter(5)
+    limiter._hits["v"] = SlowDeque()
+    with ThreadPoolExecutor(20) as pool:
+        for allowed in (list(pool.map(lambda _: budget.take(), range(20))), list(pool.map(lambda _: limiter.allow("v"), range(20)))):
+            assert sum(allowed) == 5
 
 
 def test_the_recorded_checks_follow_the_rules(service):
