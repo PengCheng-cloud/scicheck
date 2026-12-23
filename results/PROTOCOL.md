@@ -3,7 +3,7 @@
 Written before the runs it describes. Later additions get their own commit before the run they apply to.
 
 ## Data
-- **Test set:** the 300 SciFact dev claims. Used once, at the very end, on one frozen commit.
+- **Test set:** the 300 SciFact dev claims. No model run on them before the final run, which happens once on one frozen commit. (The search numbers on the 188 test claims with a paper were printed once after search was frozen; no decision used them.)
 - **Search set:** the 505 SciFact training claims that have an annotated paper. Offline, no model calls.
 - **Tuning set:** 200 training claims, drawn with a fixed seed. They have no similar test claim (word overlap below 0.7), share no annotated paper with the test set, and were not used in the earlier 100-claim test. At most one claim per group of related claims. Label mix like the test set: 75 no evidence, 83 support, 42 contradict.
 - **Missed set:** all training claims whose annotated paper is not in the first top 5 after search is frozen.
@@ -12,7 +12,7 @@ Written before the runs it describes. Later additions get their own commit befor
 1. New word cutter (keeps single letters and digits, so IL-6 and IL-4 differ): keep it if Recall@5 is at least 0.950 and MRR@10 falls by at most 0.01. Today: 0.960 and 0.893.
 2. The +0.08 bonus for papers found by both searches: remove it if this loses fewer than 3 of the 505 claims in Recall@5 and MRR@10 falls by at most 0.01.
 3. Weights stay at 0.3 (words) and 0.7 (meaning); see `v0.4.0/fusion_weights_train_20261223.json`.
-Search is frozen after this.
+Search is frozen after this. "Recall@5" here means: at least one annotated paper is among the first 5. The code and later texts call it hit@5.
 
 ## Numbers, in this order
 a. **Source-correct verdicts:** label, paper and at least one cited sentence match the annotation.
@@ -35,14 +35,19 @@ Four versions with the same rules, model and search. Only the text shown and the
 - **Loop:** it stays in the product either way, because its job is to find a paper the first search missed. Whether it pays off is reported openly: W-one and W-ten are printed next to it, and the missed set shows how often a second search brings the annotated paper into view. If there is no gain, the README says so.
 - **Second check** (does the cited sentence alone prove the claim?): adopt it only if it stops at least 5 wrong verdicts and at least 2 wrong ones for each right one.
 - The prompt text may be changed at most twice, only on the tuning set and before the four versions are compared.
-- Runs use at most 3 parallel calls. Claims that end as "not checked" because of the relay are asked again in at most two more passes, in every version. Two versions are compared on the claims both answered. The headline number is the one after the repeats; the number before is printed next to it.
+- Runs use at most 3 parallel calls. Claims that end as "not checked", for whatever reason, are asked again in at most two more passes, in every version. Two versions are compared on the claims both answered. The headline number is the one after the repeats; the number before is printed next to it.
 
 ## Final runs (one frozen commit)
 - The final version once on the 300 test claims, and `W-one` once for comparison.
 - **Removal test:** 50 claims with a source-correct verdict, their annotated papers hidden from search. How often does the system abstain?
 - If the accuracy is lower than the 0.800 of v0.4, it is published anyway: no new run, no prompt change.
 
+- **Hand check:** 60 random verdicts from the final run (fixed seed). The author sees the claim, the title and the cited sentences, but not the verdict, and writes support, contradict, neither or "do not understand". Agreement is reported in three groups: matches the annotation; right label from another paper or sentence; wrong label.
+
 ## What must stand next to the numbers
+- 166 of the 505 search claims share a paper with a test claim. On the other 339 the weights 0.3/0.7 also give the best hit@5.
+- Five tuning claims (sf-301, sf-391, sf-509, sf-545, sf-876) are close to a test claim, with word overlap between 0.5 and 0.67. The limit of 0.7 was too loose for short claims. They stay in, because removing them after a run would be a choice made with the result in hand.
+- 4 of the 19 missed claims are also tuning claims.
 - Search weights, view and second check were chosen on training claims. Three earlier ideas came from reading results on these 300 test claims: agent instead of fixed flow, no rule fallback, and trying whole abstracts. So this is not a blind test.
 - The model may have seen SciFact in training; the removal test looks at this.
 - "Not annotated" does not always mean "wrong": another of the 5,183 abstracts may support the claim.

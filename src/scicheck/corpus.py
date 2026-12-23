@@ -51,9 +51,10 @@ def load_corpus(path: str | Path) -> List[Document]:
 
 # A full stop after one of these is not the end of a sentence.
 _SHORT_FORMS = {
-    "e.g", "i.e", "vs", "al", "fig", "figs", "eq", "ref", "refs", "no", "nos", "dr", "prof",
+    "vs", "al", "fig", "figs", "eq", "ref", "refs", "no", "nos", "dr", "prof",
     "mr", "mrs", "ms", "st", "approx", "ca", "cf", "etc", "resp", "vol", "pp", "sp", "spp",
 }
+_LETTERS = re.compile(r"[A-Z]|([A-Za-z]\.)+[A-Za-z]")          # "J", "U.S", "e.g", "i.p"
 _POSSIBLE_END = re.compile(r"""[.!?]["')\]]*\s+(?=["'(\[]?[A-Z0-9])""")
 
 
@@ -62,7 +63,7 @@ def split_sentences(text: str) -> List[str]:
 
     A joined sentence is still exact text from the paper; a wrong cut is not.
     We cut only at . ! ? followed by a space and a capital letter or digit,
-    and not after short forms ("e.g.", "Fig.") or a single capital letter ("J.").
+    and not after short forms ("Fig.", "e.g.", "U.S.") or a single capital letter ("J.").
     """
     text = one_line(text)
     out, start = [], 0
@@ -70,9 +71,7 @@ def split_sentences(text: str) -> List[str]:
         before = text[start:m.start()]
         last_word = before.split(" ")[-1].lstrip("([\"'")
         if text[m.start()] == ".":
-            if last_word.lower() in _SHORT_FORMS:
-                continue
-            if len(last_word) == 1 and last_word.isupper():
+            if last_word.lower() in _SHORT_FORMS or _LETTERS.fullmatch(last_word):
                 continue
         out.append(text[start:m.end()].strip())
         start = m.end()
@@ -80,3 +79,14 @@ def split_sentences(text: str) -> List[str]:
     if tail:
         out.append(tail)
     return out
+
+
+def paper_from_text(doc_id: str, text: str, source: str = "own") -> Document:
+    """Make a paper from a text file. The first line is the title if more text follows and it is short."""
+    lines = [x.strip() for x in text.splitlines() if x.strip()]
+    if not lines:
+        raise ValueError(f"{doc_id} has no text")
+    title = doc_id
+    if len(lines) > 1 and len(lines[0]) <= 300:
+        title = lines.pop(0).lstrip("# ")
+    return Document(doc_id, one_line(title), tuple(split_sentences(" ".join(lines))), source)

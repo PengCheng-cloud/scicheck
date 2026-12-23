@@ -2,7 +2,8 @@
 
     python -m scicheck.evaluate search                          search only, offline
     python -m scicheck.evaluate run --setup W-loop --claims ids.txt --out run.jsonl
-    python -m scicheck.evaluate report run.jsonl [other.jsonl]
+    python -m scicheck.evaluate report run.jsonl                the numbers of one run
+    python -m scicheck.evaluate compare a.jsonl b.jsonl         two runs, claim by claim
 """
 
 from __future__ import annotations
@@ -12,11 +13,12 @@ import hashlib
 import json
 import random
 import subprocess
-from concurrent.futures import ThreadPoolExecutor
+import sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Dict, List
 
-from .answer import CONTRADICT, NOT_CHECKED, NOT_ENOUGH, SUPPORT
+from .answer import CHECKED, CONTRADICT, NOT_CHECKED, NOT_ENOUGH, SUPPORT
 from .config import PROJECT_ROOT, load_settings
 
 DATA = PROJECT_ROOT / "data" / "full"
@@ -45,6 +47,20 @@ def source_correct(gold: dict, row: dict) -> bool:
             and bool(set(row["sentences"]) & set(gold["evidence"].get(row["doc_id"], []))))
 
 
+def claim_correct(gold: dict, row: dict) -> bool:
+    """Source-correct verdict, or a right "not enough evidence"."""
+    return source_correct(gold, row) or gold["label"] == NOT_ENOUGH == row["label"]
+
+
+def compare(gold: Dict[str, dict], a: Dict[str, dict], b: Dict[str, dict]) -> dict:
+    """Two runs on the claims both answered: how many does only one of them get right?"""
+    ids = [i for i in a if i in b and a[i]["status"] == b[i]["status"] == CHECKED]
+    ok_a = {i for i in ids if claim_correct(gold[i], a[i])}
+    ok_b = {i for i in ids if claim_correct(gold[i], b[i])}
+    return {"claims both answered": len(ids), "right in A": len(ok_a), "right in B": len(ok_b),
+            "only A right": len(ok_a - ok_b), "only B right": len(ok_b - ok_a)}
+
+
 def _interval(values: List[int], total: List[int]) -> List[float]:
     """95% interval for sum(values) / sum(total), from 2,000 random redraws of the claims."""
     rng, n, out = random.Random(0), len(values), []
@@ -61,7 +77,7 @@ def metrics(gold: List[dict], rows: Dict[str, dict]) -> dict:
     pairs = [(g, rows[g["id"]]) for g in gold]
     verdict = [int(r["label"] in (SUPPORT, CONTRADICT)) for _, r in pairs]
     src = [int(source_correct(g, r)) for g, r in pairs]
-    claim_ok = [int(s or (g["label"] == NOT_ENOUGH == r["label"])) for s, (g, r) in zip(src, pairs)]
+    claim_ok = [int(claim_correct(g, r)) for g, r in pairs]
     right = [int(g["label"] == r["label"]) for g, r in pairs]
     one = [1] * len(pairs)
     f1 = []
@@ -90,6 +106,7 @@ def metrics(gold: List[dict], rows: Dict[str, dict]) -> dict:
         "tokens_per_claim": round(sum(r.get("tokens", 0) for _, r in pairs) / n),
         "seconds_per_claim": round(sum(r.get("seconds", 0) for _, r in pairs) / n, 1),
         "second_search": sum(r.get("searches", 1) > 1 for _, r in pairs),
+        "annotated_paper_read": f"{sum(bool(set(r['papers']) & set(g['evidence'])) for g, r in some)}/{len(some)}",
     }
 
 
@@ -106,9 +123,10 @@ def load_run(path: str | Path):
 
 def run(setup: str, claims: List[dict], out: Path, workers: int = 3, passes: int = 3,
         exclude: Dict[str, List[str]] | None = None) -> None:
-    """Ask every claim once and write each answer to disk at once. Stops and restarts safely.
+    """Ask every claim once and write each answer to disk as soon as it is there.
 
-    Claims that end as "not checked" are asked again in later passes; answered claims never are.
+    After a stop, the same command continues. Claims that end as "not checked" are asked again
+    in at most two later passes; answered claims are never asked again.
     """
     from . import agent
     from .llm_client import LLMClient
@@ -125,6 +143,8 @@ def run(setup: str, claims: List[dict], out: Path, workers: int = 3, passes: int
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                             cwd=PROJECT_ROOT).stdout.strip()
     prompt = hashlib.sha1("\n".join([agent.RULES, agent.ANSWER, agent.ABSTAIN_LATER, agent.SEARCH]).encode()).hexdigest()[:10]
+    if out.exists() and any((r["setup"], r["prompt"]) != (setup, prompt) for r in read_jsonl(out)):
+        sys.exit(f"{out} belongs to another setup or prompt")
     out.parent.mkdir(parents=True, exist_ok=True)
     for attempt in range(1, passes + 1):
         final = load_run(out)[1] if out.exists() else {}
@@ -148,8 +168,9 @@ def run(setup: str, claims: List[dict], out: Path, workers: int = 3, passes: int
                         "rejected": sum(s["did"] == "reject" for s in a.steps),
                         "calls": a.calls, "tokens": a.tokens, "seconds": a.seconds, "model": a.model,
                         "setup": setup, "prompt": prompt, "commit": commit}
-            for i, row in enumerate(pool.map(one, todo), 1):
-                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            answers = as_completed([pool.submit(one, c) for c in todo])
+            for i, answer in enumerate(answers, 1):
+                f.write(json.dumps(answer.result(), ensure_ascii=False) + "\n")
                 f.flush()
                 if i % 20 == 0:
                     print(f"{setup} pass {attempt}: {i}/{len(todo)}", flush=True)
@@ -158,6 +179,7 @@ def run(setup: str, claims: List[dict], out: Path, workers: int = 3, passes: int
 # ---------------------------------------------------------------- search numbers
 
 def search_numbers() -> dict:
+    """hit@5: share of claims with at least one annotated paper among the first 5."""
     from .pipeline import CANDIDATES, Pipeline
     from .tokenize import tokenize
 
@@ -174,8 +196,8 @@ def search_numbers() -> dict:
                 ids = [library.docs[i].doc_id for i, _ in hits]
                 ranks[name].append(next((n for n, d in enumerate(ids, 1) if d in c["evidence"]), 10 ** 6))
         out[split] = {"claims": len(claims), **{name: {
-            "recall@5": round(sum(x <= 5 for x in r) / len(r), 3),
-            "recall@10": round(sum(x <= 10 for x in r) / len(r), 3),
+            "hit@5": round(sum(x <= 5 for x in r) / len(r), 3),
+            "hit@10": round(sum(x <= 10 for x in r) / len(r), 3),
             "mrr@10": round(sum(1 / x for x in r if x <= 10) / len(r), 3)} for name, r in ranks.items()}}
         if split == "train":
             out["missed_ids"] = [c["id"] for c, x in zip(claims, ranks["both"]) if x > 5]
@@ -193,6 +215,9 @@ def main() -> None:
     r.add_argument("--workers", type=int, default=3)
     p = sub.add_parser("report")
     p.add_argument("files", nargs="+")
+    c = sub.add_parser("compare")
+    c.add_argument("a")
+    c.add_argument("b")
     args = ap.parse_args()
 
     if args.cmd == "search":
@@ -211,10 +236,14 @@ def main() -> None:
         run(args.setup, claims, args.out, args.workers)
     else:
         gold = {c["id"]: c for split in ("train", "test") for c in load_claims(split)}
+        if args.cmd == "compare":
+            print(json.dumps(compare(gold, load_run(args.a)[1], load_run(args.b)[1]), indent=1))
+            return
         for path in args.files:
             first, final = load_run(path)
             claims = [gold[i] for i in final]
-            print(path, json.dumps({"before_repeats_not_checked": sum(x["status"] == NOT_CHECKED for x in first.values()),
+            print(path, json.dumps({"before the repeats": {k: v for k, v in metrics(claims, first).items() if k in
+                                    ("source_correct_per_verdict", "source_correct_per_claim", "not_checked")},
                                     **metrics(claims, final)}, indent=1))
 
 

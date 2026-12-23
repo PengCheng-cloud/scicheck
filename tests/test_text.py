@@ -18,6 +18,7 @@ from scicheck.tokenize import tokenize
     ("It fell. p53 is a gene.", ["It fell. p53 is a gene."]),                                                       # unsure: join
     ("Did it work? Yes! (It did.) 40 patients left.", ["Did it work?", "Yes!", "(It did.)", "40 patients left."]),
     ("One\nsentence over\n two lines. Next.", ["One sentence over two lines.", "Next."]),
+    ("The U.S. Preventive Task Force agrees. We gave it i.p. 24 h before.", ["The U.S. Preventive Task Force agrees.", "We gave it i.p. 24 h before."]),
     ("no full stop", ["no full stop"]),
     ("", []),
 ])

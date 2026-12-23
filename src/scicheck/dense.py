@@ -70,7 +70,9 @@ class DenseIndex:
         vectors = self._encode(texts)
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            np.save(path, vectors)
+            temporary = path.with_name(f"{key}.{os.getpid()}.npy")
+            np.save(temporary, vectors)
+            os.replace(temporary, path)              # so a half-written file never has the final name
         except OSError:
             pass                       # read-only disk (for example AWS Lambda): work without a cache
         return vectors

@@ -29,6 +29,9 @@ def service(library, llm, monkeypatch):
     ([500], "problem"),
     (["cut"], "connection"),
     (["broken"], "unusable answer twice"),
+    ([("raw", None)], "unusable answer twice"),
+    ([("raw", [{"type": "text", "text": "{}"}])], "unusable answer twice"),
+    ([{**GOOD, "paper": "P²"}], "unusable answer twice"),
     ([{"action": "answer", "label": "SUPPORT", "paper": "P9", "sentences": [1]}], "unusable answer twice"),
     ([{"action": "search", "query": "a b"}, {"action": "search", "query": "c d"}, {"action": "search", "query": "e f"}, 500], "problem"),
 ])
@@ -40,20 +43,20 @@ def test_no_failure_returns_a_label(service, llm, replies, words):
 
 
 def test_no_key(service, monkeypatch):
-    monkeypatch.setattr(scicheck.api, "load_settings", lambda: Settings("http://x", "m"))
+    service.app.state.settings = Settings("http://x", "m")
     a = service.post("/verify", json=CLAIM).json()
     assert a["status"] == "not_checked" and "no API key" in a["reason"] and a["closest"] and a["calls"] == 0
 
 
-def test_a_slow_model_is_stopped(service, llm, monkeypatch):
-    monkeypatch.setattr(scicheck.agent.check_claim, "__kwdefaults__", None)
+@pytest.mark.parametrize("behaviour", ["slow", "silent"])
+def test_a_slow_or_silent_model_is_stopped(service, llm, monkeypatch, behaviour):
     real = scicheck.agent.check_claim
     monkeypatch.setattr(scicheck.api, "check_claim", lambda c, lib, cl: real(c, lib, cl, time_limit=0.6))
-    llm.replies = ["slow"]
+    llm.replies = [behaviour]
     began = time.monotonic()
     a = service.post("/verify", json=CLAIM).json()
     assert a["status"] == "not_checked" and "time limit" in a["reason"]
-    assert time.monotonic() - began < 2.6
+    assert time.monotonic() - began < 1.5
 
 
 @pytest.mark.parametrize("first", [429, 503, "cut", "broken"])
@@ -70,6 +73,20 @@ def test_the_daily_budget_holds_with_50_parallel_requests(library, llm, monkeypa
             answers = list(pool.map(lambda _: client.post("/verify", json=CLAIM).json(), range(50)))
     assert len(llm.prompts) == 20
     assert sorted(a["status"] for a in answers) == ["checked"] * 20 + ["not_checked"] * 30
+
+
+def test_retries_and_own_papers_also_use_the_daily_budget(library, llm, monkeypatch):
+    monkeypatch.setattr(scicheck.api, "load_settings", lambda: llm.settings)
+    llm.replies = [503]
+    with TestClient(scicheck.api.create_app(library, rate_limit=0, daily_calls=2)) as client:
+        a = client.post("/verify", json={**CLAIM, "papers": [{"text": "Statins lower LDL."}]}).json()
+    assert len(llm.prompts) == 2 and "daily limit" in a["reason"]
+
+
+def test_a_normal_start_has_limits(library, monkeypatch):
+    assert scicheck.api.create_app(library).state.budget.limit == 500
+    monkeypatch.setenv("SCICHECK_LLM_DAILY_BUDGET", "7")
+    assert scicheck.api.create_app(library).state.budget.limit == 7
 
 
 def test_the_key_is_sent_only_in_the_header(service, llm):

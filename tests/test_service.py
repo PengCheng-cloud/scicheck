@@ -58,9 +58,25 @@ def test_nothing_a_visitor_sends_is_logged(service, llm, caplog):
     assert '"event": "check"' in caplog.text
 
 
+def test_a_body_without_an_honest_size_is_refused(service):
+    r = service.post("/verify", content=b"{}", headers={"content-type": "application/json", "transfer-encoding": "chunked", "content-length": "2"})
+    assert r.status_code == 411
+
+
+def test_a_crash_is_logged_without_the_text_of_the_visitor(library, llm, monkeypatch, caplog):
+    def crash(*_, **__):
+        raise RuntimeError("zyxxology")
+    monkeypatch.setattr(scicheck.api, "load_settings", lambda: llm.settings)
+    monkeypatch.setattr(scicheck.api, "check_claim", crash)
+    with TestClient(scicheck.api.create_app(library), raise_server_exceptions=False) as client:
+        r = client.post("/verify", json={"claim": "zyxxology rises"})
+    assert r.status_code == 500 and "zyxxology" not in r.text and "zyxxology" not in caplog.text
+
+
 @pytest.mark.parametrize("body, status", [
     ({}, 422), ({"claim": "ab"}, 422), ({"claim": "   \n  "}, 422), ({"claim": "x" * 1001}, 422),
     ({"claim": "good claim", "papers": []}, 422), ({"claim": "good claim", "papers": [{"text": "x"}] * 13}, 422),
+    ({"claim": "good claim", "papers": [{"title": "Only a title", "text": " \n "}]}, 422),
     ({"claim": "good claim", "papers": [{"text": "x" * 200_000}]}, 413),
 ])
 def test_bad_input_gives_one_plain_sentence(service, llm, body, status):

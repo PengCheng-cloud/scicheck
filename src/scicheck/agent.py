@@ -96,9 +96,9 @@ class Desk:
         return "\n".join(lines), shown
 
     def find(self, name: Any) -> Document:
-        digits = str(name or "").strip().lstrip("Pp")
-        if digits.isdigit() and 1 <= int(digits) <= len(self.papers):
-            return self.papers[int(digits) - 1]
+        for p, doc in enumerate(self.papers, 1):
+            if str(name).strip().upper() in (f"P{p}", str(p)):
+                return doc
         raise NotShown(f"there is no paper {str(name)[:20]!r}")
 
 
@@ -111,7 +111,7 @@ def check_claim(claim: str, library: Pipeline, client: LLMClient, max_rounds: in
     def search(query: str) -> List[Document]:
         return library.retrieve(query, top_k, exclude)
 
-    return _run(claim, first, search if max_rounds > 1 else None, client, max_rounds,
+    return _run(claim, first, search, client, max_rounds,
                 library.bm25.idf, time_limit, select)
 
 
@@ -129,16 +129,17 @@ def _run(claim: str, papers: Sequence[Document], search, client: LLMClient, max_
     desk.add(papers)
     desk.pick(claim, papers)
     steps: List[Dict[str, Any]] = [{"by": "code", "did": "search", "text": claim, "papers": len(desk.papers)}
-                                   if search or idf else
+                                   if search else
                                    {"by": "code", "did": "read your papers", "papers": len(desk.papers)}]
     asked = {_same_words(claim)}
     history: List[str] = []
 
     def done(status: str, label: Optional[str], reason: str, source=None) -> Answer:
         near = [] if source else similar(closest_sentences(claim, desk.papers, idf))
-        return Answer(claim, status, label, reason, source, near,
-                      [{"doc_id": d.doc_id, "title": d.title} for d in desk.papers], steps,
-                      client.calls, client.tokens, round(time.monotonic() - started, 1), client.model)
+        return Answer(claim=claim, status=status, label=label, reason=reason, source=source, closest=near,
+                      papers_read=[{"doc_id": d.doc_id, "title": d.title} for d in desk.papers], steps=steps,
+                      calls=client.calls, tokens=client.tokens, seconds=round(time.monotonic() - started, 1),
+                      model=client.model)
 
     if not desk.papers:
         return done(CHECKED, NOT_ENOUGH, "The search found no paper for this claim.")
@@ -191,7 +192,7 @@ def _decide(claim, text, shown, desk, history, asked, client, deadline, can_sear
             messages = messages + [{"role": "user", "content": f"Your last reply was rejected: {e}. "
                                                                "Reply again with one valid JSON object."}]
             continue
-        steps.append({"by": "model", "did": action["action"], "text": action.get("reason") or action.get("query") or action["doc"].title if action["action"] != "abstain" else action["reason"]})
+        steps.append({"by": "model", "did": action["action"], "text": action.get("query") or action.get("reason") or ""})
         if source:
             steps.append({"by": "code", "did": "confirm source",
                           "text": f"{source['title']}, sentence " + ", ".join(str(s["number"]) for s in source["sentences"])})
@@ -211,8 +212,9 @@ def _read_action(reply: Dict, desk: Desk, shown, asked, can_search: bool):
         if label not in (SUPPORT, CONTRADICT):
             raise BadOutput('"label" must be SUPPORT or CONTRADICT')
         numbers = reply.get("sentences")
+        # We ask for at most 3 sentences and still accept 4 or 5: a longer proof is not a wrong one.
         if not isinstance(numbers, list) or not all(type(n) is int for n in numbers) or len(numbers) > 5:
-            raise BadOutput('"sentences" must be a short list of numbers')
+            raise BadOutput('"sentences" must be a list of 1 to 3 numbers')
         return ({"action": "answer", "label": label, "reason": reason},
                 make_source(desk.find(reply.get("paper")), numbers, shown))
     if name == "search" and can_search:
@@ -220,13 +222,15 @@ def _read_action(reply: Dict, desk: Desk, shown, asked, can_search: bool):
         if not _same_words(query):
             raise BadOutput('"query" is empty')
         if _same_words(query) in asked:
-            raise BadOutput("these search words were already used, use others or finish")
+            raise BadOutput(f'the search words "{query}" were already used, use others or finish')
         return {"action": "search", "query": query}, None
     if name == "expand" and can_search and desk.select:
         doc, n = desk.find(reply.get("paper")), reply.get("sentence")
         if type(n) is not int or (doc.doc_id, n) not in shown:
             raise BadOutput("this sentence was not shown")
         return {"action": "expand", "doc": doc, "number": n}, None
+    if name == "search":
+        raise BadOutput("no more searches are possible, answer or abstain")
     raise BadOutput(f"unknown action {name[:20]!r}")
 
 

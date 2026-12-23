@@ -28,7 +28,6 @@ class Settings:
     base_url: str
     model: str
     api_key: str = ""
-    provider: str = "deepseek"
 
     @property
     def available(self) -> bool:
@@ -49,5 +48,7 @@ def load_settings(env: Optional[Mapping[str, str]] = None) -> Settings:
     if provider not in PRESETS:
         raise ValueError(f"unknown provider '{provider}', use one of {sorted(PRESETS)}")
     base_url, model = PRESETS[provider]
-    return Settings(base_url=pick("base_url", base_url).rstrip("/"), model=pick("model", model),
-                    api_key=pick("api_key"), provider=provider)
+    base_url = pick("base_url", base_url).rstrip("/")
+    if not base_url.startswith(("http://", "https://")):
+        raise ValueError(f"the model address must start with http:// or https://, not '{base_url[:40]}'")
+    return Settings(base_url=base_url, model=pick("model", model), api_key=pick("api_key"))

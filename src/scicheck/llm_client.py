@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import http.client
 import json
+import queue
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -78,28 +80,42 @@ class LLMClient:
             headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (scicheck)",
                      "Authorization": f"Bearer {self.settings.api_key}"})
         wait = max(0.1, deadline - time.monotonic())
-        parts = []
-        with urllib.request.urlopen(request, timeout=wait) as response:
-            while True:                              # read in parts, so a slow answer cannot run for ever
-                if time.monotonic() >= deadline:
-                    raise TimeoutError
-                part = response.read1(65536)
-                if not part:
-                    return b"".join(parts)
-                parts.append(part)
+        result: queue.Queue = queue.Queue(1)
+
+        def call() -> None:
+            try:
+                with urllib.request.urlopen(request, timeout=wait) as response:
+                    result.put(response.read())
+            except http.client.IncompleteRead as e:
+                result.put(e.partial)                # maybe complete anyway; _read will see
+            except Exception as e:
+                result.put(e)
+
+        # The call runs in its own thread and we wait only until the deadline. A timeout on
+        # the connection alone is not enough: it starts again with every piece that arrives.
+        threading.Thread(target=call, daemon=True).start()
+        try:
+            got = result.get(timeout=wait)
+        except queue.Empty:
+            raise TimeoutError from None
+        if isinstance(got, Exception):
+            raise got
+        return got
 
     def _read(self, raw: bytes) -> Dict:
         try:
             data = json.loads(raw)
             text = data["choices"][0]["message"]["content"]
-        except (ValueError, KeyError, IndexError, TypeError) as e:
+            self.model = str(data.get("model") or self.settings.model)
+            self.tokens += int((data.get("usage") or {}).get("total_tokens") or 0)
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
             raise http.client.HTTPException("incomplete answer") from e     # cut off: try again
-        self.model = str(data.get("model") or self.settings.model)
-        self.tokens += int((data.get("usage") or {}).get("total_tokens") or 0)
-        start, end = (text or "").find("{"), (text or "").rfind("}")
+        if not isinstance(text, str):
+            raise BadOutput("the answer was not text")
+        start, end = text.find("{"), text.rfind("}")
         try:
             answer = json.loads(text[start:end + 1])
-        except (ValueError, TypeError) as e:
+        except ValueError as e:
             raise BadOutput("the answer was not a JSON object") from e
         if not isinstance(answer, dict):
             raise BadOutput("the answer was not a JSON object")

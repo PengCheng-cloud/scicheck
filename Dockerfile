@@ -23,7 +23,7 @@ LABEL org.opencontainers.image.title="SciCheck" \
       org.opencontainers.image.source="https://github.com/PengCheng-cloud/scicheck" \
       org.opencontainers.image.licenses="MIT"
 # Lets the same web server run inside AWS Lambda. Does nothing outside Lambda.
-COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1 /lambda-adapter /opt/extensions/lambda-adapter
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 /lambda-adapter /opt/extensions/lambda-adapter
 ENV PATH=/opt/venv/bin:$PATH PYTHONPATH=/app/src PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     HF_HOME=/app/.hf HF_HUB_OFFLINE=1 SCICHECK_CACHE_DIR=/app/.cache/embeddings \
     PORT=8000 AWS_LWA_PORT=8000 AWS_LWA_READINESS_CHECK_PATH=/health AWS_LWA_ASYNC_INIT=true

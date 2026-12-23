@@ -5,6 +5,8 @@
     a number  sent as an HTTP error (401, 429, ...)
     "broken"  an answer that is not JSON
     "slow"    one byte per 0.05 seconds, for ever
+    "silent"  the headers and one byte, then nothing
+    ("raw", x)  x is sent as the "content" of the answer, whatever type it has
     "cut"     the connection ends in the middle of the answer
     a function(prompt) -> one of the above
 """
@@ -38,6 +40,8 @@ class FakeLLM:
                     self.end_headers()
                     return
                 text = "I think it is true." if reply == "broken" else json.dumps(reply)
+                if isinstance(reply, tuple):
+                    text = reply[1]
                 raw = json.dumps({"model": "fake-1", "choices": [{"message": {"content": text}}],
                                   "usage": {"total_tokens": 10}}).encode()
                 self.send_response(200)
@@ -49,6 +53,10 @@ class FakeLLM:
                             self.wfile.write(b" ")
                             self.wfile.flush()
                             time.sleep(0.05)
+                    if reply == "silent":
+                        self.wfile.write(b" ")
+                        self.wfile.flush()
+                        time.sleep(5)
                     self.wfile.write(raw[:len(raw) // 2] if reply == "cut" else raw)
                 except OSError:
                     pass

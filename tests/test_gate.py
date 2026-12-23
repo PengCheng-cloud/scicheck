@@ -42,7 +42,7 @@ def test_wrong_citation_is_corrected_on_the_second_try(library, llm):
     assert "rejected" in llm.prompts[1]
 
 
-@pytest.mark.parametrize("bad", [cite("P9"), cite(sentences=[99]), cite(sentences=[0]), cite(sentences=[]), cite("m1")])
+@pytest.mark.parametrize("bad", [cite("P9"), cite(sentences=[99]), cite(sentences=[0]), cite(sentences=[]), cite(sentences=[1, 99]), cite("m1")])
 def test_a_citation_that_was_not_shown_never_counts(library, llm, bad):
     llm.replies = [bad]
     a = ask(library, llm)
@@ -68,6 +68,14 @@ def test_a_cut_paper_says_so_and_the_rest_is_not_citable():
     make_source(doc, [6], shown)
     with pytest.raises(NotShown):
         make_source(doc, [7], shown)
+    with pytest.raises(NotShown):
+        make_source(doc, [1, 7], shown)          # every number counts, not only the first
+
+
+@pytest.mark.parametrize("reason", ["", None])
+def test_a_verdict_without_a_reason_is_still_a_verdict(library, llm, reason):
+    llm.replies = [cite(reason=reason)]
+    assert ask(library, llm).label == "SUPPORT"
 
 
 def test_a_line_break_in_a_paper_cannot_add_a_fake_paper(library, llm, tmp_path):
@@ -95,6 +103,9 @@ def test_a_second_search_adds_papers_and_keeps_their_names(library, llm):
     first, second = ([m for m in re.findall(r"^\[P(\d+)\] (.*)$", p, re.M)] for p in llm.prompts)
     assert second[:len(first)] == first and len(second) > len(first)
     assert [s["did"] for s in a.steps if s["by"] == "code"] == ["search", "search", "confirm source"]
+    assert 'You searched for "daily walking' in llm.prompts[1]
+    ids = [p["doc_id"] for p in a.papers_read]
+    assert len(ids) == len(set(ids)) == len(second)
 
 
 def test_repeating_a_search_is_rejected(library, llm):
@@ -103,11 +114,24 @@ def test_repeating_a_search_is_rejected(library, llm):
     assert "already used" in llm.prompts[1]
 
 
+def test_repeating_its_own_search_is_rejected_too(library, llm):
+    again = {"action": "search", "query": "garlic blood pressure"}
+    llm.replies = [again, again, cite("P1")]
+    ask(library, llm)
+    assert "already used" in llm.prompts[2]
+
+
 def test_search_is_not_offered_in_the_last_round(library, llm):
     llm.replies = [{"action": "search", "query": f"word{i} other" } for i in range(9)]
     a = ask(library, llm, max_rounds=3)
     assert '"action": "search"' in llm.prompts[0] and '"action": "search"' not in llm.prompts[2]
-    assert a.status == NOT_CHECKED
+    assert a.status == NOT_CHECKED and "no more searches" in a.reason
+
+
+def test_the_loop_ends(library, llm):
+    llm.replies = [lambda _: {"action": "search", "query": f"word{len(llm.prompts)}"}]
+    a = ask(library, llm)
+    assert a.status == NOT_CHECKED and a.calls == 5         # 4 rounds, and a second try in the last one
 
 
 def test_200_random_models_never_get_an_unseen_sentence_through(library, llm):

@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.14" }
       # The tests need no model and no key. torch is not installed here.
-      - run: pip install numpy faiss-cpu fastapi uvicorn httpx pytest -c constraints.txt
+      - run: pip install numpy faiss-cpu fastapi uvicorn httpx2 pytest -c constraints.txt
       - run: python scripts/build_full.py
       - run: python -m pytest -q
 
@@ -45,7 +45,6 @@ jobs:
         with: { python-version: "3.14" }
       - name: Test the running container
         run: |
-          pip install numpy faiss-cpu -c constraints.txt
           bash scripts/container_test.sh scicheck:ci
       - name: Names for the image
         id: meta

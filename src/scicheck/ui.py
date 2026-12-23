@@ -17,7 +17,7 @@ PAGE = r"""<!doctype html>
   .lead { color:var(--soft); margin:0 0 26px; max-width:62ch; }
   .tabs { display:flex; gap:6px; margin-bottom:12px; }
   .tabs button { background:none; border:1px solid var(--line); color:var(--soft); border-radius:8px; padding:8px 14px; }
-  .tabs button[aria-selected=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .tabs button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
   button { font:inherit; cursor:pointer; }
   form.ask { display:flex; gap:10px; }
   input[type=text], textarea { width:100%; font:inherit; color:inherit; padding:12px 14px; border:1px solid #c6ced8;
@@ -58,18 +58,18 @@ PAGE = r"""<!doctype html>
   <p class="lead">Write a claim. SciCheck looks for a sentence that supports or contradicts it and shows you that sentence
   in the paper. If no sentence decides the claim, it says so.</p>
 
-  <div class="tabs" role="tablist">
-    <button type="button" role="tab" id="tab-lib" aria-selected="true">Paper library</button>
-    <button type="button" role="tab" id="tab-own" aria-selected="false">My papers</button>
+  <div class="tabs">
+    <button type="button" id="tab-lib" aria-pressed="true">Paper library</button>
+    <button type="button" id="tab-own" aria-pressed="false">My papers</button>
   </div>
 
   <section id="own" class="own" hidden>
     <ul class="shelf" id="shelf"></ul>
-    <input type="text" id="p-title" maxlength="300" placeholder="Title of the paper">
-    <textarea id="p-text" maxlength="6000" placeholder="Paste the abstract or a short part of the paper (6,000 characters at most)"></textarea>
+    <input type="text" id="p-title" maxlength="300" aria-label="Title of the paper" placeholder="Title of the paper">
+    <textarea id="p-text" aria-label="Text of the paper" placeholder="Paste the abstract or a short part of the paper (6,000 characters at most)"></textarea>
     <div class="row">
       <button type="button" class="plain" id="p-add">Add paper</button>
-      <label class="plain">Open text files<input type="file" id="p-file" accept=".txt,.md" multiple hidden></label>
+      <button type="button" class="plain" id="p-open">Open text files</button><input type="file" id="p-file" accept=".txt,.md" multiple hidden>
       <span class="small" id="p-note"></span>
     </div>
     <p class="small">Your papers are kept in this browser only. When you check a claim, their text is sent to the
@@ -146,7 +146,7 @@ function show(a, recorded) {
 async function check(claim) {
   const go = $("go"), began = Date.now(), wait = el("div", "card small", "");
   const tick = () => { wait.textContent = "Reading papers… " + Math.round((Date.now() - began) / 1000) + " s"; };
-  tick(); $("out").replaceChildren(wait); go.disabled = true;
+  wait.setAttribute("aria-live", "off"); tick(); $("out").replaceChildren(wait); go.disabled = true;
   const timer = setInterval(tick, 1000);
   try {
     const body = { claim: claim };
@@ -160,7 +160,7 @@ async function check(claim) {
 }
 
 function shelf(note) {
-  localStorage.setItem("scicheck-papers", JSON.stringify(papers));
+  try { localStorage.setItem("scicheck-papers", JSON.stringify(papers)); } catch (e) { /* kept until the page is closed */ }
   $("tab-own").textContent = "My papers" + (papers.length ? " (" + papers.length + ")" : "");
   $("shelf").replaceChildren(...papers.map((p, i) => {
     const li = el("li"), b = el("button", "", "Remove");
@@ -182,23 +182,26 @@ function add(title, text) {
 
 function tab(mine) {
   own = mine; $("own").hidden = !mine;
-  $("tab-lib").setAttribute("aria-selected", !mine); $("tab-own").setAttribute("aria-selected", mine);
+  $("tab-lib").setAttribute("aria-pressed", !mine); $("tab-own").setAttribute("aria-pressed", mine);
 }
 
 $("tab-lib").onclick = () => tab(false);
 $("tab-own").onclick = () => tab(true);
 $("p-add").onclick = () => { const n = add($("p-title").value, $("p-text").value); if (n.startsWith("Added")) { $("p-title").value = $("p-text").value = ""; } shelf(n); };
 $("p-file").onchange = async e => {
-  let n = "";
+  const notes = [];
   for (const f of e.target.files) {
     const lines = (await f.text()).split(/\r?\n/).filter(x => x.trim());
-    n = add(lines[0] || f.name, lines.slice(1).join("\n") || lines[0] || "");
+    const title = lines.length > 1 && lines[0].length <= 300 ? lines.shift().replace(/^[# ]+/, "") : f.name;
+    notes.push(f.name + ": " + add(title, lines.join("\n")));
   }
-  e.target.value = ""; shelf(n);
+  e.target.value = ""; shelf(notes.join(" "));
 };
+$("p-open").onclick = () => $("p-file").click();
 $("ask").addEventListener("submit", e => {
   e.preventDefault();
   const claim = $("claim").value.trim();
+  if (own && $("p-text").value.trim()) { $("p-add").click(); if ($("p-text").value) return; }     // text not added yet
   if (own && !papers.length) { shelf("Please add a paper first."); return; }
   if (claim.length > 2) check(claim); else $("claim").focus();
 });

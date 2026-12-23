@@ -13,10 +13,10 @@ import textwrap
 from pathlib import Path
 from typing import List, Optional
 
-from .agent import check_claim, check_papers
+from .agent import MAX_CHARS, MAX_PAPERS, check_claim, check_papers
 from .answer import NOT_CHECKED, NOT_ENOUGH, Answer
 from .config import load_settings
-from .corpus import Document, one_line, split_sentences
+from .corpus import Document, paper_from_text
 from .llm_client import LLMClient
 from .pipeline import Pipeline
 
@@ -24,11 +24,20 @@ WORDS = {"SUPPORT": "SUPPORTED by this sentence", "CONTRADICT": "CONTRADICTED by
          NOT_ENOUGH: "NO PROOF FOUND (this does not mean the claim is false)"}
 
 
-def read_paper(path: Path, number: int) -> Document:
-    lines = [x for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
-    if not lines:
-        raise SystemExit(f"{path} is empty")
-    return Document(f"own-{number}", one_line(lines[0]), tuple(split_sentences(" ".join(lines[1:]) or lines[0])), "own")
+def read_papers(paths: List[Path]) -> List[Document]:
+    """Read text files. Too much text is an error, so nobody thinks a cut-off part was checked."""
+    if len(paths) > MAX_PAPERS:
+        raise SystemExit(f"at most {MAX_PAPERS} papers, please")
+    papers = []
+    for path in paths:
+        try:
+            doc = paper_from_text(path.name, path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            raise SystemExit(str(e)) from None
+        if sum(map(len, doc.sentences)) > MAX_CHARS:
+            raise SystemExit(f"{path.name} is longer than {MAX_CHARS} characters. Please cut it, for example to the abstract.")
+        papers.append(doc)
+    return papers
 
 
 def show(a: Answer) -> str:
@@ -53,7 +62,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = ap.parse_args(argv)
     client = LLMClient(load_settings())
     if args.paper:
-        answer = check_papers(args.claim, [read_paper(p, i) for i, p in enumerate(args.paper, 1)], client)
+        answer = check_papers(args.claim, read_papers(args.paper), client)
     else:
         answer = check_claim(args.claim, Pipeline.load(args.library), client)
     print(json.dumps(answer.to_dict(), ensure_ascii=False, indent=2) if args.json else show(answer))

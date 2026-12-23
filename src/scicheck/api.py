@@ -21,7 +21,7 @@ from typing import List, Optional
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from . import __version__
 from .agent import MAX_PAPERS, check_claim, check_papers
@@ -39,11 +39,13 @@ DEMO_RUNS = Path(__file__).with_name("demo_runs.json")
 
 
 class Paper(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)      # so blank text counts as empty
     title: str = Field("", max_length=300)
     text: str = Field(min_length=1, max_length=6000, description="abstract or a short text")
 
 
 class VerifyRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     claim: str = Field(min_length=3, max_length=1000)
     papers: Optional[List[Paper]] = Field(None, min_length=1, max_length=MAX_PAPERS,
                                           description="your own papers; if given, the library is not used")
@@ -57,6 +59,7 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
     @asynccontextmanager
     async def start(app: FastAPI):
         logging.basicConfig(level=logging.INFO, format="%(message)s")
+        app.state.settings = load_settings()          # a wrong setting stops the start with a clear message
         app.state.library = library or Pipeline.load()
         app.state.library.dense.load_model()          # load now, not during the first request
         yield
@@ -69,7 +72,7 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
     async def every_request(request: Request, call_next):
         started, rid = time.perf_counter(), uuid.uuid4().hex[:12]
         size = request.headers.get("content-length", "")
-        if request.method == "POST" and not size.isdigit():
+        if request.method == "POST" and (not size.isdigit() or "transfer-encoding" in request.headers):
             response = JSONResponse({"detail": "The request needs a content-length."}, 411)
         elif request.method == "POST" and int(size) > MAX_BODY:
             response = JSONResponse({"detail": "The request is too large (128 KB at most)."}, 413)
@@ -96,11 +99,10 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
     @app.post("/verify")
     def verify(req: VerifyRequest, request: Request) -> dict:
         claim = one_line(req.claim)
-        if len(claim) < 3:
-            raise HTTPException(422, "Please write a claim.")
+        # Behind an AWS function address the visitor is the address AWS passes on to the web server.
         if not limiter.allow(request.client.host if request.client else "unknown"):
             raise HTTPException(429, "Too many requests. Please wait a minute.")
-        client = LLMClient(load_settings(), take=budget.take)
+        client = LLMClient(request.app.state.settings, take=budget.take)
         if req.papers:
             answer: Answer = check_papers(claim, own_papers(req.papers), client)
         else:
@@ -112,8 +114,7 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
 
     @app.get("/health")
     async def health(request: Request) -> dict:
-        settings = load_settings()
-        docs = request.app.state.library.docs
+        settings, docs = request.app.state.settings, request.app.state.library.docs
         return {"status": "ok", "version": __version__, "papers": len(docs),
                 "library": docs[0].source or "own library",
                 "model": settings.model if settings.available else None,
@@ -132,7 +133,7 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
 
 def own_papers(papers: List[Paper]) -> List[Document]:
     return [Document(f"own-{i}", one_line(p.title) or f"Paper {i}", tuple(split_sentences(p.text)), "own")
-            for i, p in enumerate(papers, 1) if one_line(p.text)]
+            for i, p in enumerate(papers, 1)]
 
 
 app = create_app()

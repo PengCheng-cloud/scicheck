@@ -9,7 +9,7 @@ import pytest
 
 import scicheck.cli
 from scicheck.config import load_settings
-from scicheck.evaluate import metrics, source_correct
+from scicheck.evaluate import compare, load_run, metrics, run, source_correct
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -41,6 +41,45 @@ def test_command_line_with_own_paper(tmp_path, llm, monkeypatch, capsys):
     assert json.loads(capsys.readouterr().out)["status"] == "not_checked"
 
 
+def test_too_much_own_text_is_an_error_not_a_silent_cut(tmp_path, llm, monkeypatch):
+    f = tmp_path / "long.txt"
+    f.write_text("Title\n" + "One more sentence. " * 400)
+    monkeypatch.setattr(scicheck.cli, "load_settings", lambda: llm.settings)
+    with pytest.raises(SystemExit, match="longer than 6000"):
+        scicheck.cli.main(["Garlic helps", "--paper", str(f)])
+
+
+def test_a_long_first_line_is_text_not_a_title():
+    from scicheck.corpus import paper_from_text
+    long = "This first line is a whole abstract. " * 12
+    assert paper_from_text("x.txt", long + "\nEnd.").title == "x.txt"
+    assert paper_from_text("x.txt", "Only one line.").sentences == ("Only one line.",)
+
+
+def test_a_wrong_address_is_an_error():
+    with pytest.raises(ValueError, match="http"):
+        load_settings({"SCICHECK_BASE_URL": "api.example.com/v1"})
+
+
+def test_a_run_repeats_failures_keeps_answers_and_hides_papers(tmp_path, library, llm, monkeypatch):
+    """First pass: the key is refused. Second pass: the model searches again, then answers. Third run: nothing to do."""
+    from scicheck.pipeline import Pipeline
+    monkeypatch.setattr(Pipeline, "load", classmethod(lambda cls: library))
+    monkeypatch.setattr("scicheck.evaluate.load_settings", lambda: llm.settings)
+    llm.replies = [401, {"action": "search", "query": "statins trial adults"},
+                   {"action": "answer", "label": "SUPPORT", "paper": "P1", "sentences": [1], "reason": "ok"}]
+    out, claims = tmp_path / "run.jsonl", [{"id": "1", "claim": "Statins lower LDL cholesterol"}]
+    hidden = library.docs[0].doc_id
+    for _ in range(2):
+        run("W-loop", claims, out, exclude={"1": [hidden]})
+    first, final = load_run(out)
+    assert len(llm.prompts) == 3
+    assert (first["1"]["status"], final["1"]["label"]) == ("not_checked", "SUPPORT")
+    assert final["1"]["papers"] and hidden not in final["1"]["papers"]
+    with pytest.raises(SystemExit, match="another setup"):
+        run("W-one", claims, out)
+
+
 def test_own_library_from_a_folder(tmp_path):
     (tmp_path / "in").mkdir()
     (tmp_path / "in" / "a.txt").write_text("Title A\n\nWe tried, e.g. twice. It worked.")
@@ -49,7 +88,7 @@ def test_own_library_from_a_folder(tmp_path):
     subprocess.run([sys.executable, ROOT / "scripts/build_corpus.py", tmp_path / "in", "-o", out], check=True, capture_output=True)
     rows = [json.loads(x) for x in out.read_text().splitlines()]
     assert [(r["doc_id"], r["title"], r["sentences"]) for r in rows] == [
-        ("a", "Title A", ["We tried, e.g. twice.", "It worked."]), ("b", "Title B", ["One line."])]
+        ("a.txt", "Title A", ["We tried, e.g. twice.", "It worked."]), ("b.md", "Title B", ["One line."])]
 
 
 GOLD = [{"id": "1", "label": "SUPPORT", "evidence": {"d1": [3, 4]}}, {"id": "2", "label": "CONTRADICT", "evidence": {"d2": [1]}},
@@ -57,7 +96,7 @@ GOLD = [{"id": "1", "label": "SUPPORT", "evidence": {"d1": [3, 4]}}, {"id": "2",
 
 
 def row(label, doc=None, sentences=(), status="checked"):
-    return {"label": label, "doc_id": doc, "sentences": list(sentences), "status": status}
+    return {"label": label, "doc_id": doc, "sentences": list(sentences), "status": status, "papers": [doc] if doc else []}
 
 
 def test_a_verdict_is_only_source_correct_with_the_right_sentence():
@@ -71,7 +110,16 @@ def test_metrics_on_four_claims():
     m = metrics(GOLD, {"1": row("SUPPORT", "d1", [3]), "2": row("CONTRADICT", "d9", [1]),
                        "3": row("NOT_ENOUGH_INFO"), "4": row(None, status="not_checked")})
     assert (m["verdicts"], m["source_correct_verdicts"], m["source_correct_per_claim"], m["accuracy"], m["not_checked"]) == (2, 1, 0.5, 0.75, 1)
-    assert m["verdicts_without_evidence"] == "0/2"
+    assert (m["verdicts_without_evidence"], m["missed_evidence"], m["annotated_paper_read"]) == ("0/2", "0/2", "1/2")
+    assert m["macro_f1"] == round((1 + 1 + 2 / 3) / 3, 3)
+    assert 0 <= m["accuracy_95"][0] < 0.75 < m["accuracy_95"][1] <= 1
+
+
+def test_two_runs_are_compared_only_where_both_answered():
+    gold = {g["id"]: g for g in GOLD}
+    a = {"1": row("SUPPORT", "d1", [3]), "2": row("SUPPORT", "d2", [1]), "3": row("NOT_ENOUGH_INFO"), "4": row(None, status="not_checked")}
+    b = {"1": row("NOT_ENOUGH_INFO"), "2": row("CONTRADICT", "d2", [1]), "3": row("NOT_ENOUGH_INFO"), "4": row("NOT_ENOUGH_INFO")}
+    assert list(compare(gold, a, b).values()) == [3, 2, 2, 1, 1]
 
 
 @pytest.mark.skipif(not (ROOT / "data/full/dev_claims.jsonl").exists(), reason="run 'make data' first")
