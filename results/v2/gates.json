@@ -1,0 +1,419 @@
+{
+ "about": "How many old verdicts would each gate stop? Written by scripts/measure_gates.py.",
+ "rule": "A gate may block only if it stops at least 2 wrong verdicts for each right one, and at least 5 wrong ones, on the tuning runs. Otherwise it is a warning. Added after the first count, stricter: the rule must also hold for the verdicts whose paper was among the first five, because only there v1 and v2 score a sentence the same way.",
+ "right": "label, paper and at least one sentence match the expert annotation. Everything else counts as wrong, also a right label from a sentence nobody marked.",
+ "limits": {
+  "strength": 0.5,
+  "key words": "1 of 3"
+ },
+ "may block": [],
+ "tuning runs, each different verdict once (this decides)": {
+  "verdicts": 253,
+  "right": 175,
+  "wrong": 78,
+  "gates": {
+   "strength": {
+    "wrong stopped": 17,
+    "right stopped": 4,
+    "of the wrong: wrong label": 8,
+    "of the wrong: right label, other sentence": 9,
+    "2 wrong for each right, at least 5": true
+   },
+   "numbers": {
+    "wrong stopped": 2,
+    "right stopped": 5,
+    "of the wrong: wrong label": 2,
+    "of the wrong: right label, other sentence": 0,
+    "2 wrong for each right, at least 5": false
+   },
+   "key words": {
+    "wrong stopped": 14,
+    "right stopped": 9,
+    "of the wrong: wrong label": 9,
+    "of the wrong: right label, other sentence": 5,
+    "2 wrong for each right, at least 5": false
+   },
+   "direction": {
+    "wrong stopped": 0,
+    "right stopped": 0,
+    "of the wrong: wrong label": 0,
+    "of the wrong: right label, other sentence": 0,
+    "2 wrong for each right, at least 5": false
+   }
+  }
+ },
+ "only those whose paper was among the first five (this decides too)": {
+  "verdicts": 239,
+  "right": 174,
+  "wrong": 65,
+  "gates": {
+   "strength": {
+    "wrong stopped": 7,
+    "right stopped": 4,
+    "of the wrong: wrong label": 3,
+    "of the wrong: right label, other sentence": 4,
+    "2 wrong for each right, at least 5": false
+   },
+   "numbers": {
+    "wrong stopped": 2,
+    "right stopped": 5,
+    "of the wrong: wrong label": 2,
+    "of the wrong: right label, other sentence": 0,
+    "2 wrong for each right, at least 5": false
+   },
+   "key words": {
+    "wrong stopped": 10,
+    "right stopped": 9,
+    "of the wrong: wrong label": 8,
+    "of the wrong: right label, other sentence": 2,
+    "2 wrong for each right, at least 5": false
+   },
+   "direction": {
+    "wrong stopped": 0,
+    "right stopped": 0,
+    "of the wrong: wrong label": 0,
+    "of the wrong: right label, other sentence": 0,
+    "2 wrong for each right, at least 5": false
+   }
+  }
+ },
+ "each tuning run alone": {
+  "tuning_S-loop": {
+   "verdicts": 110,
+   "right": 82,
+   "wrong": 28,
+   "gates": {
+    "strength": {
+     "wrong stopped": 2,
+     "right stopped": 2,
+     "of the wrong: wrong label": 0,
+     "of the wrong: right label, other sentence": 2,
+     "2 wrong for each right, at least 5": false
+    },
+    "numbers": {
+     "wrong stopped": 1,
+     "right stopped": 5,
+     "of the wrong: wrong label": 1,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    },
+    "key words": {
+     "wrong stopped": 4,
+     "right stopped": 5,
+     "of the wrong: wrong label": 2,
+     "of the wrong: right label, other sentence": 2,
+     "2 wrong for each right, at least 5": false
+    },
+    "direction": {
+     "wrong stopped": 0,
+     "right stopped": 0,
+     "of the wrong: wrong label": 0,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    }
+   }
+  },
+  "tuning_W-loop": {
+   "verdicts": 132,
+   "right": 98,
+   "wrong": 34,
+   "gates": {
+    "strength": {
+     "wrong stopped": 8,
+     "right stopped": 3,
+     "of the wrong: wrong label": 3,
+     "of the wrong: right label, other sentence": 5,
+     "2 wrong for each right, at least 5": true
+    },
+    "numbers": {
+     "wrong stopped": 1,
+     "right stopped": 3,
+     "of the wrong: wrong label": 1,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    },
+    "key words": {
+     "wrong stopped": 8,
+     "right stopped": 5,
+     "of the wrong: wrong label": 6,
+     "of the wrong: right label, other sentence": 2,
+     "2 wrong for each right, at least 5": false
+    },
+    "direction": {
+     "wrong stopped": 0,
+     "right stopped": 0,
+     "of the wrong: wrong label": 0,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    }
+   }
+  },
+  "tuning_W-one": {
+   "verdicts": 115,
+   "right": 89,
+   "wrong": 26,
+   "gates": {
+    "strength": {
+     "wrong stopped": 3,
+     "right stopped": 2,
+     "of the wrong: wrong label": 1,
+     "of the wrong: right label, other sentence": 2,
+     "2 wrong for each right, at least 5": false
+    },
+    "numbers": {
+     "wrong stopped": 0,
+     "right stopped": 3,
+     "of the wrong: wrong label": 0,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    },
+    "key words": {
+     "wrong stopped": 5,
+     "right stopped": 5,
+     "of the wrong: wrong label": 3,
+     "of the wrong: right label, other sentence": 2,
+     "2 wrong for each right, at least 5": false
+    },
+    "direction": {
+     "wrong stopped": 0,
+     "right stopped": 0,
+     "of the wrong: wrong label": 0,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    }
+   }
+  },
+  "tuning_W-ten": {
+   "verdicts": 122,
+   "right": 90,
+   "wrong": 32,
+   "gates": {
+    "strength": {
+     "wrong stopped": 10,
+     "right stopped": 1,
+     "of the wrong: wrong label": 6,
+     "of the wrong: right label, other sentence": 4,
+     "2 wrong for each right, at least 5": true
+    },
+    "numbers": {
+     "wrong stopped": 0,
+     "right stopped": 3,
+     "of the wrong: wrong label": 0,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    },
+    "key words": {
+     "wrong stopped": 6,
+     "right stopped": 5,
+     "of the wrong: wrong label": 4,
+     "of the wrong: right label, other sentence": 2,
+     "2 wrong for each right, at least 5": false
+    },
+    "direction": {
+     "wrong stopped": 0,
+     "right stopped": 0,
+     "of the wrong: wrong label": 0,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    }
+   }
+  }
+ },
+ "test runs (only to look at, nothing was decided with them)": {
+  "test_W-loop": {
+   "verdicts": 192,
+   "right": 136,
+   "wrong": 56,
+   "gates": {
+    "strength": {
+     "wrong stopped": 9,
+     "right stopped": 2,
+     "of the wrong: wrong label": 4,
+     "of the wrong: right label, other sentence": 5,
+     "2 wrong for each right, at least 5": true
+    },
+    "numbers": {
+     "wrong stopped": 1,
+     "right stopped": 3,
+     "of the wrong: wrong label": 1,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    },
+    "key words": {
+     "wrong stopped": 7,
+     "right stopped": 5,
+     "of the wrong: wrong label": 4,
+     "of the wrong: right label, other sentence": 3,
+     "2 wrong for each right, at least 5": false
+    },
+    "direction": {
+     "wrong stopped": 2,
+     "right stopped": 1,
+     "of the wrong: wrong label": 2,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    }
+   }
+  },
+  "test_W-one": {
+   "verdicts": 170,
+   "right": 129,
+   "wrong": 41,
+   "gates": {
+    "strength": {
+     "wrong stopped": 1,
+     "right stopped": 2,
+     "of the wrong: wrong label": 1,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    },
+    "numbers": {
+     "wrong stopped": 1,
+     "right stopped": 3,
+     "of the wrong: wrong label": 1,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    },
+    "key words": {
+     "wrong stopped": 5,
+     "right stopped": 5,
+     "of the wrong: wrong label": 4,
+     "of the wrong: right label, other sentence": 1,
+     "2 wrong for each right, at least 5": false
+    },
+    "direction": {
+     "wrong stopped": 0,
+     "right stopped": 1,
+     "of the wrong: wrong label": 0,
+     "of the wrong: right label, other sentence": 0,
+     "2 wrong for each right, at least 5": false
+    }
+   }
+  }
+ },
+ "sentences marked by experts": {
+  "verdicts": 564,
+  "meaning": "true label: right verdicts that would be stopped; opposite label: the same sentences with the wrong label, so they should be stopped (strength and key words do not look at the label)",
+  "gates": {
+   "strength": {
+    "had something to check": 564,
+    "stopped with the true label": 56,
+    "stopped with the opposite label": null
+   },
+   "numbers": {
+    "had something to check": 43,
+    "stopped with the true label": 12,
+    "stopped with the opposite label": 14
+   },
+   "key words": {
+    "had something to check": 564,
+    "stopped with the true label": 61,
+    "stopped with the opposite label": null
+   },
+   "direction": {
+    "had something to check": 157,
+    "stopped with the true label": 11,
+    "stopped with the opposite label": 50
+   }
+  }
+ },
+ "other limits, tuning runs": {
+  "strength": {
+   "0.30": {
+    "wrong stopped": 4,
+    "right stopped": 1,
+    "of the wrong: wrong label": 1,
+    "of the wrong: right label, other sentence": 3,
+    "2 wrong for each right, at least 5": false
+   },
+   "0.40": {
+    "wrong stopped": 8,
+    "right stopped": 1,
+    "of the wrong: wrong label": 2,
+    "of the wrong: right label, other sentence": 6,
+    "2 wrong for each right, at least 5": true
+   },
+   "0.50": {
+    "wrong stopped": 17,
+    "right stopped": 4,
+    "of the wrong: wrong label": 8,
+    "of the wrong: right label, other sentence": 9,
+    "2 wrong for each right, at least 5": true
+   },
+   "0.60": {
+    "wrong stopped": 32,
+    "right stopped": 12,
+    "of the wrong: wrong label": 17,
+    "of the wrong: right label, other sentence": 15,
+    "2 wrong for each right, at least 5": true
+   },
+   "0.70": {
+    "wrong stopped": 51,
+    "right stopped": 55,
+    "of the wrong: wrong label": 28,
+    "of the wrong: right label, other sentence": 23,
+    "2 wrong for each right, at least 5": false
+   },
+   "0.80": {
+    "wrong stopped": 69,
+    "right stopped": 110,
+    "of the wrong: wrong label": 41,
+    "of the wrong: right label, other sentence": 28,
+    "2 wrong for each right, at least 5": false
+   },
+   "0.90": {
+    "wrong stopped": 77,
+    "right stopped": 161,
+    "of the wrong: wrong label": 44,
+    "of the wrong: right label, other sentence": 33,
+    "2 wrong for each right, at least 5": false
+   }
+  },
+  "key words": {
+   "1 of 3": {
+    "wrong stopped": 14,
+    "right stopped": 9,
+    "of the wrong: wrong label": 9,
+    "of the wrong: right label, other sentence": 5,
+    "2 wrong for each right, at least 5": false
+   },
+   "2 of 3": {
+    "wrong stopped": 41,
+    "right stopped": 58,
+    "of the wrong: wrong label": 25,
+    "of the wrong: right label, other sentence": 16,
+    "2 wrong for each right, at least 5": false
+   },
+   "3 of 3": {
+    "wrong stopped": 71,
+    "right stopped": 114,
+    "of the wrong: wrong label": 43,
+    "of the wrong: right label, other sentence": 28,
+    "2 wrong for each right, at least 5": false
+   }
+  }
+ },
+ "share of marked sentences below this strength": {
+  "0.30": 0.014,
+  "0.40": 0.037,
+  "0.50": 0.099,
+  "0.60": 0.202,
+  "0.70": 0.387,
+  "0.80": 0.663
+ },
+ "tried and left out": {
+  "same direction, but CONTRADICT": {
+   "tuning runs": {
+    "wrong stopped": 4,
+    "right stopped": 5,
+    "of the wrong: wrong label": 3,
+    "of the wrong: right label, other sentence": 1,
+    "2 wrong for each right, at least 5": false
+   },
+   "marked sentences": {
+    "true label": 22,
+    "opposite label": 58
+   }
+  }
+ }
+}

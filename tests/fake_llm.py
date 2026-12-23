@@ -90,8 +90,10 @@ class FakeLLM:
 def container_reply(prompt: str):
     """For scripts/container_test.sh: one good answer, one citation of a paper that was not shown."""
     if "UNSEEN" in prompt:
-        return {"action": "answer", "label": "SUPPORT", "paper": "P99", "sentences": [1], "reason": "x"}
-    return {"action": "answer", "label": "SUPPORT", "paper": "P1", "sentences": [1], "reason": "The first sentence says so."}
+        return {"grades": [{"id": "S99", "says": "supports", "why": "x"}],
+                "next": {"action": "answer", "label": "SUPPORT", "ids": ["S99"]}}
+    return {"grades": [{"id": "S1", "says": "supports", "why": "It says so."}],
+            "next": {"action": "answer", "label": "SUPPORT", "ids": ["S1"]}}
 
 
 if __name__ == "__main__":

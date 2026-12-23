@@ -1,6 +1,6 @@
 [project]
 name = "scicheck"
-version = "1.0.0"
+version = "2.0.0"
 description = "Check a scientific claim against papers. Every verdict shows its source sentence."
 requires-python = ">=3.12"
 dependencies = ["numpy", "sentence-transformers", "faiss-cpu", "fastapi", "uvicorn"]
@@ -16,7 +16,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-scicheck = ["demo_runs.json"]
+scicheck = ["demo_runs.json", "core_weights.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

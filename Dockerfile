@@ -15,7 +15,7 @@ RUN pip install -r requirements.txt -c constraints.txt --extra-index-url https:/
 COPY scripts ./scripts
 COPY src ./src
 RUN python scripts/build_full.py \
- && python -c "from scicheck.pipeline import Pipeline; print(len(Pipeline.load().docs), 'papers indexed')"
+ && python -c "from scicheck.pipeline import Pipeline; Pipeline.load().prepare_sentences()"
 
 # ---- stage 2: only what is needed to run ----
 FROM python:3.14-slim

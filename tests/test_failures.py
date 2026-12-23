@@ -11,7 +11,14 @@ import scicheck.api
 from scicheck.config import Settings
 
 CLAIM = {"claim": "Statins lower LDL cholesterol"}
-GOOD = {"action": "answer", "label": "SUPPORT", "paper": "P1", "sentences": [2], "reason": "ok"}
+GRADES = [{"id": "S1", "says": "supports", "why": "ok"}]
+GOOD = {"grades": GRADES, "next": {"action": "answer", "label": "SUPPORT", "ids": ["S1"], "opposite": "Garlic prevents infections"}}
+LOOK = {"grades": [], "next": {"action": "look_around", "id": "S1"}}
+ONE_PAPER = {**CLAIM, "papers": [{"text": "Statins lower LDL."}]}         # no other paper, so no counter-check: one call
+
+
+def search(query):
+    return {"grades": [], "next": {"action": "search", "query": query}}
 
 
 @pytest.fixture()
@@ -33,9 +40,15 @@ def service(library, llm, monkeypatch):
     ([("body", {"error": {"message": "no credit"}})], "incomplete answer"),
     ([("lost", GOOD)], "did not pass on the whole question"),
     ([("raw", [{"type": "text", "text": "{}"}])], "unusable answer twice"),
-    ([{**GOOD, "paper": "P²"}], "unusable answer twice"),
-    ([{"action": "answer", "label": "SUPPORT", "paper": "P9", "sentences": [1]}], "unusable answer twice"),
-    ([{"action": "search", "query": "a b"}, {"action": "search", "query": "c d"}, {"action": "search", "query": "e f"}, 500], "problem"),
+    ([{"grades": GRADES}], "unusable answer twice"),
+    ([{"grades": GRADES, "next": {"action": "answer", "label": "SUPPORT", "ids": ["S²"]}}], "unusable answer twice"),
+    ([{"grades": [], "next": {"action": "answer", "label": "SUPPORT", "ids": ["S1"]}}], "unusable answer twice"),
+    ([{"action": "answer", "label": "SUPPORT", "paper": "P1", "sentences": [1]}], "unusable answer twice"),
+    ([LOOK, search("green tea weight"), 500], "problem"),
+    ([LOOK, LOOK], "already looked around S1"),
+    ([GOOD, 500], "problem (HTTP 500) while looking for the other side"),
+    ([GOOD, "broken"], "unusable answer twice"),
+    ([GOOD, ("lost", GOOD)], "did not pass on the whole question while looking for the other side"),
 ])
 def test_no_failure_returns_a_label(service, llm, replies, words):
     llm.replies = replies
@@ -47,13 +60,14 @@ def test_no_failure_returns_a_label(service, llm, replies, words):
 def test_no_key(service, monkeypatch):
     service.app.state.settings = Settings("http://x", "m")
     a = service.post("/verify", json=CLAIM).json()
-    assert a["status"] == "not_checked" and "no API key" in a["reason"] and a["closest"] and a["calls"] == 0
+    assert a["status"] == "not_checked" and "no API key" in a["reason"] and a["calls"] == 0
+    assert a["board"] and a["funnel"]["shown"] == len(a["board"])         # what the search found is still there
 
 
 @pytest.mark.parametrize("behaviour", ["slow", "silent"])
 def test_a_slow_or_silent_model_is_stopped(service, llm, monkeypatch, behaviour):
     real = scicheck.agent.check_claim
-    monkeypatch.setattr(scicheck.api, "check_claim", lambda c, lib, cl: real(c, lib, cl, time_limit=0.6))
+    monkeypatch.setattr(scicheck.api, "check_claim", lambda *a, **kw: real(*a, **{**kw, "time_limit": 0.6}))
     llm.replies = [behaviour]
     began = time.monotonic()
     a = service.post("/verify", json=CLAIM).json()
@@ -64,7 +78,22 @@ def test_a_slow_or_silent_model_is_stopped(service, llm, monkeypatch, behaviour)
 @pytest.mark.parametrize("first", [429, 503, "cut", "broken", ("lost", GOOD)])
 def test_one_hiccup_is_not_a_failure(service, llm, first):
     llm.replies = [first, GOOD]
-    assert service.post("/verify", json=CLAIM).json()["label"] == "SUPPORT"
+    a = service.post("/verify", json=CLAIM).json()
+    assert (a["label"], a["calls"]) == ("SUPPORT", 3)             # the hiccup, the answer, the counter-check
+
+
+@pytest.mark.parametrize("second", [429, "broken", ("lost", GOOD)])
+def test_one_hiccup_in_the_counter_check_is_not_a_failure(service, llm, second):
+    llm.replies = [GOOD, second, {"grades": []}]
+    a = service.post("/verify", json=CLAIM).json()
+    assert (a["label"], a["calls"]) == ("SUPPORT", 3)
+
+
+def test_a_failed_check_still_says_where_it_failed(service, llm):
+    llm.replies = [LOOK, 401]
+    a = service.post("/verify", json=CLAIM).json()
+    assert [s["did"] for s in a["steps"]][-3:] == ["look_around", "look_around", "failed"]
+    assert a["steps"][-1]["round"] == 2 and "refused the key" in a["steps"][-1]["text"]
 
 
 def test_the_daily_budget_holds_with_50_parallel_requests(library, llm, monkeypatch):
@@ -72,7 +101,7 @@ def test_the_daily_budget_holds_with_50_parallel_requests(library, llm, monkeypa
     llm.replies = [GOOD]
     with TestClient(scicheck.api.create_app(library, rate_limit=0, daily_calls=20)) as client:
         with ThreadPoolExecutor(50) as pool:
-            answers = list(pool.map(lambda _: client.post("/verify", json=CLAIM).json(), range(50)))
+            answers = list(pool.map(lambda _: client.post("/verify", json=ONE_PAPER).json(), range(50)))
     assert len(llm.prompts) == 20
     assert sorted(a["status"] for a in answers) == ["checked"] * 20 + ["not_checked"] * 30
 
@@ -98,8 +127,16 @@ def test_retries_and_own_papers_also_use_the_daily_budget(library, llm, monkeypa
     monkeypatch.setattr(scicheck.api, "load_settings", lambda: llm.settings)
     llm.replies = [503]
     with TestClient(scicheck.api.create_app(library, rate_limit=0, daily_calls=2)) as client:
-        a = client.post("/verify", json={**CLAIM, "papers": [{"text": "Statins lower LDL."}]}).json()
+        a = client.post("/verify", json=ONE_PAPER).json()
     assert len(llm.prompts) == 2 and "daily limit" in a["reason"]
+
+
+def test_a_budget_that_ends_before_the_counter_check_gives_no_verdict(library, llm, monkeypatch):
+    monkeypatch.setattr(scicheck.api, "load_settings", lambda: llm.settings)
+    llm.replies = [GOOD]
+    with TestClient(scicheck.api.create_app(library, rate_limit=0, daily_calls=1)) as client:
+        a = client.post("/verify", json=CLAIM).json()
+    assert a["label"] is None and "daily limit of model calls is used up while looking for the other side" in a["reason"]
 
 
 def test_a_normal_start_has_limits(library, monkeypatch):
@@ -114,5 +151,5 @@ def test_a_normal_start_has_limits(library, monkeypatch):
 def test_the_key_is_sent_only_in_the_header(service, llm):
     llm.replies = [GOOD]
     r = service.post("/verify", json=CLAIM)
-    assert llm.keys == ["Bearer test-key"]
-    assert "test-key" not in r.text and "test-key" not in service.get("/health").text and "test-key" not in llm.prompts[0]
+    assert set(llm.keys) == {"Bearer test-key"}
+    assert "test-key" not in r.text and "test-key" not in service.get("/health").text and "test-key" not in str(llm.prompts)
