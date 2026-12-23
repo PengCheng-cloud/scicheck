@@ -292,7 +292,7 @@ The default model service is DeepSeek. Any service with the OpenAI chat format w
 | Cut per paper, or let all compete | compete | 87.2% against 82.4% on dev, with the same score | one strong paper can take 4 of the 8 places |
 | Fixed or learned weights | learned | marked sentence first: 61.6% against 46.9% in training, on dev not confirmed | "late in the abstract" may not help for other texts |
 | The model gives quotes or sentence ids | ids | code can check an id, the text comes from the paper | it cannot join half sentences |
-| One look or a hunt | hunt | it can repair a missed sentence and show a conflict. It did **not** give more right claims: 150 of 200 with it and without it | 1.82 calls per claim against 1.03, with the counter-check 2.35 |
+| One look or a hunt | hunt | it can repair a missed sentence and look for the other side. It did **not** give more right claims: 150 of 200 with it and without it | 1.82 calls per claim against 1.03, with the counter-check 2.35 |
 | Judge the same sentence twice, or look for the other side | other side | in v1 a second look would have stopped 12 wrong and 19 right verdicts | one more call |
 | Checks of the content block or warn | warn | the key words gate would stop 14 wrong and 9 right | a wrong verdict can pass with a warning |
 | Keyword rules when the model fails, or no answer | no answer | the rules were right in only 56% of their verdicts (809 training claims) | no model, no verdict |
