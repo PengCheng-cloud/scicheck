@@ -107,7 +107,7 @@ The claims were ones the agent had answered correctly. With the annotated paper 
 hit@5 means: at least one annotated paper is among the first five.
 
 ### Read these numbers with care
-- The runs were made with commit `473dd8f`. After that, only checks and error messages were changed: lost questions are noticed, the key never follows a redirect, wrong input is refused. The prompts are identical.
+- The runs were made with commit `473dd8f`, the 15 repeated claims with `22ae3f0`. After that, only checks and error messages were changed: lost questions are noticed, the key never follows a redirect, wrong input is refused. The prompts are identical.
 - **Not a blind test.** Search weights and the design were chosen on training claims. But three earlier ideas came from looking at results on these same 300 test claims: an agent instead of a fixed flow, no keyword rules as a fallback, and showing whole abstracts.
 - "Nothing is annotated" does not always mean that the verdict is wrong. Another of the 5,183 abstracts may support the claim.
 - The model may have seen SciFact during its training. The test with hidden papers looks at this.
@@ -135,7 +135,7 @@ make serve
 The default model service is DeepSeek. Any service with the OpenAI chat format works: set `SCICHECK_BASE_URL` and `SCICHECK_MODEL` ([env.example](env.example)).
 
 ### Your own papers
-- **On the page:** choose "My papers" and paste a text or open `.txt` files. The papers stay in your browser. They are sent with each check, and the server does not store or log them.
+- **On the page:** choose "My papers" and paste a text or open `.txt` files. The papers stay in your browser. With each check they go to the server and from there to the model service. The server does not store or log them. Do not use confidential texts.
 - **In the terminal:** `.venv/bin/scicheck "a claim" --paper paper.txt`
 - **A whole library:** put text files into a folder, then
   ```bash
