@@ -133,3 +133,7 @@ def test_signal_same_numbers():
     both, one, none = signals_of("It fell by 5% in 12 days.", "It fell by 5%.", "It fell.", claim="Zinc cuts colds by 5% in 12 days")
     assert (both["numbers"], one["numbers"], none["numbers"]) == (1, 0.5, 0)
     assert signals_of("It fell by 5%.")[0]["numbers"] == 0           # the claim has no number: nothing to win
+
+
+def test_signal_last_sentence():
+    assert [s["last"] for s in signals_of("One.", "Two.", "Three.")] == [0, 0, 1]
