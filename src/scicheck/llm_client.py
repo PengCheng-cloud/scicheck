@@ -19,6 +19,7 @@ from typing import Callable, Dict, List, Optional
 from .config import Settings
 
 BUSY = (429, 500, 502, 503, 504)     # worth trying again
+MAX_CHARS_PER_TOKEN = 6              # English has about 4 characters per token, measured 3.8 to 4.6 here
 
 
 class Unavailable(Exception):
@@ -27,6 +28,10 @@ class Unavailable(Exception):
 
 class BadOutput(Exception):
     """The model answered in a form we cannot use."""
+
+
+class _Incomplete(Exception):
+    """The question or the answer was lost on the way. Worth trying again."""
 
 
 class LLMClient:
@@ -60,7 +65,7 @@ class LLMClient:
                 raise Unavailable("the daily limit of model calls is used up")
             self.calls += 1
             try:
-                return self._read(self._post(body, deadline))
+                return self._read(self._post(body, deadline), sum(len(m["content"]) for m in messages))
             except urllib.error.HTTPError as e:
                 if e.code not in BUSY:
                     raise Unavailable("the model refused the key" if e.code in (401, 403)
@@ -70,10 +75,10 @@ class LLMClient:
                 if time.monotonic() >= deadline:
                     raise Unavailable("the time limit was reached") from e
                 reason = "the model did not answer in time"
-            except OSError:
+            except _Incomplete as e:
+                reason = str(e)
+            except (OSError, http.client.HTTPException):
                 reason = "the connection to the model failed"
-            except http.client.HTTPException:
-                reason = "the model service sent an incomplete answer"
         raise Unavailable(reason)
 
     def _post(self, body: Dict, deadline: float) -> bytes:
@@ -104,14 +109,20 @@ class LLMClient:
             raise got
         return got
 
-    def _read(self, raw: bytes) -> Dict:
+    def _read(self, raw: bytes, sent: int) -> Dict:
+        """sent: number of characters we sent, to notice when the service passed on only a part."""
         try:
             data = json.loads(raw)
             text = data["choices"][0]["message"]["content"]
             self.model = str(data.get("model") or self.settings.model)
-            self.tokens += int((data.get("usage") or {}).get("total_tokens") or 0)
+            usage = data.get("usage") or {}
+            self.tokens += int(usage.get("total_tokens") or 0)
+            received = int(usage.get("prompt_tokens") or 0)
         except (ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
-            raise http.client.HTTPException("incomplete answer") from e     # cut off: try again
+            raise _Incomplete("the model service sent an incomplete answer") from e
+        # This happened in a real run: the papers got lost, and the model invented some of its own.
+        if 0 < received < sent / MAX_CHARS_PER_TOKEN:
+            raise _Incomplete("the model service did not pass on the whole question")
         if not isinstance(text, str):
             raise BadOutput("the answer was not text")
         start, end = text.find("{"), text.rfind("}")

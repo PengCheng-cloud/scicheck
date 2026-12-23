@@ -88,3 +88,16 @@ Four versions with the same rules, model and search. Only the text shown and the
 - **Removal test:** 50 claims, annotated papers hidden: 42 no evidence, 7 the same verdict from another paper, 1 the opposite verdict.
 - **Recorded examples:** seven claims, each recorded once. For two of them the answer was different from an earlier run with the same prompt and model. The page says so.
 - **Hand check:** not done yet.
+
+# A fault in the final run, found afterwards (written before the affected claims were asked again)
+
+While reading the wrong answers of the final run, some explanations did not fit their claims at all: a claim about breast cancer was "supported" with a text about a virus outbreak. The cause: for 15 of the 300 claims the gateway passed on only the rules, without the claim and the papers. The model then invented both. Two proofs:
+- The service reports how many tokens it received. For these 15 claims it is 9% to 54% of what the prompt needs. For all other answers in all runs it is 84% or more (`scripts/find_lost_questions.py`).
+- Sending only the rules on purpose gives the same behaviour: in 2 of 4 tries the model invented a paper and "supported" a claim about it.
+
+The gate did not notice, because it checks which sentences were **sent**, not which ones **arrived**. New: `llm_client.py` compares the reported prompt length with the length of the text it sent and treats a lost question as a failed call. The prompts are unchanged.
+
+What happens now:
+- The first answers stay in the file. The 15 claims are marked "not checked" and asked again under the rule for repeats above. The other 285 answers are not touched.
+- They were chosen only by the token count, not by right or wrong. But 14 of the 15 lost answers were wrong, so the numbers will go up. Therefore both numbers are published: as measured first, and after the repeats.
+- `W-one`, the tuning runs and the removal test have no lost question.

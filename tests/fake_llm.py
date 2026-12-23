@@ -8,6 +8,7 @@
     "silent"  the headers and one byte, then nothing
     ("raw", x)  x is sent as the "content" of the answer, whatever type it has
     ("body", x) x is sent as the whole body
+    ("lost", x) x is the answer, but the reported prompt length shows that the papers got lost
     "cut"     the connection ends in the middle of the answer
     a function(prompt) -> one of the above
 """
@@ -41,10 +42,13 @@ class FakeLLM:
                     self.end_headers()
                     return
                 text = "I think it is true." if reply == "broken" else json.dumps(reply)
+                usage = {"total_tokens": 10}
+                if isinstance(reply, tuple) and reply[0] == "lost":
+                    text, usage = json.dumps(reply[1]), {"total_tokens": 300, "prompt_tokens": 100}
                 if isinstance(reply, tuple) and reply[0] == "raw":
                     text = reply[1]
                 raw = json.dumps({"model": "fake-1", "choices": [{"message": {"content": text}}],
-                                  "usage": {"total_tokens": 10}}).encode()
+                                  "usage": usage}).encode()
                 if isinstance(reply, tuple) and reply[0] == "body":
                     raw = json.dumps(reply[1]).encode()
                 self.send_response(200)

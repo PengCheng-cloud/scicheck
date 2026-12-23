@@ -31,6 +31,7 @@ def service(library, llm, monkeypatch):
     (["broken"], "unusable answer twice"),
     ([("raw", None)], "unusable answer twice"),
     ([("body", {"error": {"message": "no credit"}})], "incomplete answer"),
+    ([("lost", GOOD)], "did not pass on the whole question"),
     ([("raw", [{"type": "text", "text": "{}"}])], "unusable answer twice"),
     ([{**GOOD, "paper": "P²"}], "unusable answer twice"),
     ([{"action": "answer", "label": "SUPPORT", "paper": "P9", "sentences": [1]}], "unusable answer twice"),
@@ -60,7 +61,7 @@ def test_a_slow_or_silent_model_is_stopped(service, llm, monkeypatch, behaviour)
     assert time.monotonic() - began < 1.5
 
 
-@pytest.mark.parametrize("first", [429, 503, "cut", "broken"])
+@pytest.mark.parametrize("first", [429, 503, "cut", "broken", ("lost", GOOD)])
 def test_one_hiccup_is_not_a_failure(service, llm, first):
     llm.replies = [first, GOOD]
     assert service.post("/verify", json=CLAIM).json()["label"] == "SUPPORT"
