@@ -34,6 +34,13 @@ class _Incomplete(Exception):
     """The question or the answer was lost on the way. Worth trying again."""
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow a redirect: the key would be sent to the new address too."""
+
+    def redirect_request(self, *_):
+        return None
+
+
 class LLMClient:
     """take: called before every HTTP call; returns False when the daily budget is used up."""
 
@@ -77,7 +84,7 @@ class LLMClient:
                 reason = "the model did not answer in time"
             except _Incomplete as e:
                 reason = str(e)
-            except (OSError, http.client.HTTPException):
+            except (OSError, http.client.HTTPException, ValueError):     # ValueError: a broken address
                 reason = "the connection to the model failed"
         raise Unavailable(reason)
 
@@ -91,7 +98,7 @@ class LLMClient:
 
         def call() -> None:
             try:
-                with urllib.request.urlopen(request, timeout=wait) as response:
+                with urllib.request.build_opener(_NoRedirect).open(request, timeout=wait) as response:
                     result.put(response.read())
             except http.client.IncompleteRead as e:
                 result.put(e.partial)                # maybe complete anyway; _read will see

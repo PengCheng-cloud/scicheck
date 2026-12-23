@@ -101,3 +101,16 @@ What happens now:
 - The first answers stay in the file. The 15 claims are marked "not checked" and asked again under the rule for repeats above. The other 285 answers are not touched.
 - They were chosen only by the token count, not by right or wrong. But 14 of the 15 lost answers were wrong, so the numbers will go up. Therefore both numbers are published: as measured first, and after the repeats.
 - `W-one`, the tuning runs and the removal test have no lost question.
+
+## After the repair
+
+| 300 test claims | `W-loop` as measured first | `W-loop` after the 15 claims were asked again | `W-one` |
+|---|---|---|---|
+| Source-correct verdicts | 131 of 199 (66%) | 136 of 192 (71%) | 129 of 170 (76%) |
+| Verdict although nothing is annotated | 30 of 112 | 26 of 112 | 19 of 112 |
+| Annotated evidence missed | 18 of 188 | 21 of 188 | 37 of 188 |
+| Source-correct claims | 213 | 222 | 222 |
+| Accuracy / macro-F1 | 0.797 / 0.799 | 0.813 / 0.817 | 0.793 / 0.792 |
+| Not checked | 1 | 1 | 0 |
+
+On the 299 claims both answered, each version is the only one that is right on 14. The conclusion does not change: the loop is not better than one call. The removal test used 50 claims that were right in the first measurement; none of them was affected. The v0.4 runs did not save the tokens per claim, so the same fault cannot be ruled out there.

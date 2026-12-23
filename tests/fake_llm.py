@@ -2,7 +2,7 @@
 
 `replies` is a list, used in order; the last one is repeated. Each entry is
     a dict    sent as the model's JSON answer
-    a number  sent as an HTTP error (401, 429, ...)
+    a number  sent as an HTTP error (401, 429, ...); 302 redirects to the address in `redirect_to`
     "broken"  an answer that is not JSON
     "slow"    one byte per 0.05 seconds, for ever
     "silent"  the headers and one byte, then nothing
@@ -38,6 +38,8 @@ class FakeLLM:
                     reply = reply(prompt)
                 if isinstance(reply, int):
                     self.send_response(reply)
+                    if reply == 302:
+                        self.send_header("location", fake.redirect_to)
                     self.send_header("content-length", "0")
                     self.end_headers()
                     return

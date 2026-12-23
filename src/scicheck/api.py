@@ -95,6 +95,8 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
     async def bad_input(_: Request, error: RequestValidationError):
         """One plain sentence. It never repeats what the visitor sent."""
         first = error.errors()[0]
+        if first["type"] == "extra_forbidden":
+            return JSONResponse({"detail": "The request has an unknown field. Use 'claim' and 'papers' with 'title' and 'text'."}, 422)
         where = " ".join(str(x) for x in first["loc"] if x != "body")
         return JSONResponse({"detail": f"Please check '{where or 'request'}': {first['msg']}."}, 422)
 

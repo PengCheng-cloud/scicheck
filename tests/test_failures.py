@@ -77,6 +77,23 @@ def test_the_daily_budget_holds_with_50_parallel_requests(library, llm, monkeypa
     assert sorted(a["status"] for a in answers) == ["checked"] * 20 + ["not_checked"] * 30
 
 
+def test_the_key_never_follows_a_redirect(service, llm):
+    from fake_llm import FakeLLM
+    other = FakeLLM()
+    llm.replies, llm.redirect_to = [302], other.settings.base_url + "/chat/completions"
+    a = service.post("/verify", json=CLAIM).json()
+    other.close()
+    assert a["status"] == "not_checked" and "HTTP 302" in a["reason"]
+    assert other.prompts == [] and other.keys == []
+
+
+@pytest.mark.parametrize("address", ["http://127.0.0.1:9/v1", "http://[abc/v1"])
+def test_nobody_answers_at_the_address(service, address):
+    service.app.state.settings = Settings(address, "m", "key")
+    a = service.post("/verify", json=CLAIM).json()
+    assert a["status"] == "not_checked" and "connection to the model failed" in a["reason"]
+
+
 def test_retries_and_own_papers_also_use_the_daily_budget(library, llm, monkeypatch):
     monkeypatch.setattr(scicheck.api, "load_settings", lambda: llm.settings)
     llm.replies = [503]

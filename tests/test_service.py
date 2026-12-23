@@ -78,6 +78,7 @@ def test_a_crash_is_logged_without_the_text_of_the_visitor(library, llm, monkeyp
     ({}, 422), ({"claim": "ab"}, 422), ({"claim": "   \n  "}, 422), ({"claim": "x" * 1001}, 422),
     ({"claim": "good claim", "papers": []}, 422), ({"claim": "good claim", "papers": [{"text": "x"}] * 13}, 422),
     ({"claim": "good claim", "paper": [{"text": "x"}]}, 422),
+    ({"claim": "good claim", "papers": [{"text": "x", "titel": "x"}]}, 422),
     ({"claim": "good claim", "papers": [{"title": "Only a title", "text": " \n "}]}, 422),
     ({"claim": "good claim", "papers": [{"text": "x" * 200_000}]}, 413),
 ])

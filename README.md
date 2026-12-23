@@ -19,7 +19,7 @@ A language model can invent a source, and an invented source looks exactly like 
 Three rules follow from this. Each one has tests.
 
 1. **A verdict needs a sentence that the model was really shown.** If the model names a paper or sentence that was not in its prompt, the reply is rejected. It gets one second try, then the result is "not checked".
-2. **A failure is never a finding.** No key, a timeout, a full service or a broken reply all end as "not checked", with the reason.
+2. **A failure is never a finding.** No key, a timeout, a full service, a broken reply or a question that got lost on the way: all end as "not checked", with the reason.
 3. **The reader can check it in seconds.** The page shows the whole abstract with the cited sentence marked, and every step that led to it.
 
 What this does **not** promise: that the sentence really proves the claim. That is a judgement of the model, and it is wrong in some cases. The numbers below say how often. The model's short explanation is also not checked, and the page says so.
@@ -53,14 +53,16 @@ Data: [SciFact](https://github.com/allenai/scifact), scientific claims written a
 <!-- test -->
 | Version | Source-correct verdicts | Verdict although nothing is annotated | Source-correct claims | Accuracy / macro-F1 | Not checked | Calls, tokens per claim |
 |---|---|---|---|---|---|---|
-| **Agent** (5 abstracts, may search again) | 131 of 199 = 66% (59% to 72%) | 30 of 112 | 71% | 0.797 / 0.799 | 1 | 1.93, 4,730 |
+| **Agent** (5 abstracts, may search again) | 136 of 192 = 71% (64% to 77%) | 26 of 112 | 74% | 0.813 / 0.817 | 1 | 1.98, 5,053 |
 | One call, 5 abstracts | 129 of 170 = 76% (69% to 82%) | 19 of 112 | 74% | 0.793 / 0.792 | 0 | 1.06, 2,348 |
 <!-- end -->
 
+In this run, the gateway lost the claim and the papers of 15 requests, and the model invented some of its own. These 15 claims were found by their token count and asked again. **Without this repair the agent has 131 of 199 = 66% and an accuracy of 0.797.** The whole story is in [results/PROTOCOL.md](results/PROTOCOL.md). SciCheck now notices such a loss.
+
 What this says:
-- **The source is always real, the judgement is not always right.** About one verdict in three does not match the experts. That is why the page shows the marked sentence inside the whole abstract.
-- **The loop did not beat one single call.** Of the 299 claims both versions answered, only the loop was right on 14 and only the single call on 23. Chance alone can give such a difference. The loop misses less evidence (18 against 37 of 188), but it gives more verdicts where nothing is annotated, and it costs twice the tokens. It stays because that was decided before the test, and changing the design after seeing the test result would make the number worthless.
-- **The rewrite did not raise the score.** Version 0.4 had an accuracy of 0.800 and 123 of 183 source-correct verdicts. What changed: no more answers by keyword rules when the model fails (16 of 300 before), no citation of papers the model did not see, and a third of the code.
+- **The source is always real, the judgement is not always right.** Three of ten verdicts do not match the experts. That is why the page shows the marked sentence inside the whole abstract.
+- **The loop did not beat one single call.** Each of them is right on 222 claims: 208 are the same, 14 only the loop gets right, 14 only the single call. The loop misses less evidence (21 against 37 of 188), but it gives more verdicts where nothing is annotated, and it costs twice the tokens. It stays because that was decided before the test. If cost matters most, use one call (`max_rounds=1`).
+- **The rewrite did not clearly raise the score.** Version 0.4 had an accuracy of 0.800 and 123 of 183 = 67% source-correct verdicts. What changed: no more answers by keyword rules when the model fails (16 of 300 before), no citation of papers the model did not see, and a third of the code.
 
 ### Which design? 200 training claims
 <!-- tuning -->
@@ -105,7 +107,7 @@ The claims were ones the agent had answered correctly. With the annotated paper 
 hit@5 means: at least one annotated paper is among the first five.
 
 ### Read these numbers with care
-- The runs were made with commit `473dd8f`. After that, only small fixes were added (clearer error messages, stricter input checks). The prompts are identical.
+- The runs were made with commit `473dd8f`. After that, only checks and error messages were changed: lost questions are noticed, the key never follows a redirect, wrong input is refused. The prompts are identical.
 - **Not a blind test.** Search weights and the design were chosen on training claims. But three earlier ideas came from looking at results on these same 300 test claims: an agent instead of a fixed flow, no keyword rules as a fallback, and showing whole abstracts.
 - "Nothing is annotated" does not always mean that the verdict is wrong. Another of the 5,183 abstracts may support the claim.
 - The model may have seen SciFact during its training. The test with hidden papers looks at this.

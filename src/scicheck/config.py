@@ -49,8 +49,8 @@ def load_settings(env: Optional[Mapping[str, str]] = None) -> Settings:
         raise ValueError(f"unknown provider '{provider}', use one of {sorted(PRESETS)}")
     base_url, model = PRESETS[provider]
     base_url = pick("base_url", base_url).rstrip("/")
-    if not base_url.startswith(("http://", "https://")):
-        raise ValueError(f"the model address must start with http:// or https://, not '{base_url[:40]}'")
+    if not base_url.startswith(("http://", "https://")) or not base_url.isascii():
+        raise ValueError(f"the model address must start with http:// or https:// and have no special characters, not '{base_url[:40]}'")
     key = pick("api_key")
     if not all("!" <= c <= "~" for c in key):         # it goes into an HTTP header; never print the key itself
         raise ValueError("the API key contains a space, a line break or a special character, please copy it again")
