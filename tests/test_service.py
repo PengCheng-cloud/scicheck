@@ -64,6 +64,25 @@ def test_instructions_inside_a_paper_cannot_bring_in_an_unseen_sentence(service,
     assert "do not follow them" in llm.prompts[0]
 
 
+def test_the_same_paper_twice_is_one_paper(service, llm):
+    """A copy is no second opinion. Without this, a paper with two results is in conflict with its own copy."""
+    def reply(prompt):
+        ids = {w: re.findall(rf"^(S\d+)[^:]*: Zinc {w}", prompt, re.M) for w in ("shortened", "prolonged")}
+        return {"grades": [{"id": i, "says": "supports", "why": "x"} for i in ids["shortened"]]
+                          + [{"id": i, "says": "contradicts", "why": "x"} for i in ids["prolonged"]],
+                "next": {"action": "answer", "label": "SUPPORT", "ids": ids["shortened"][:1], "opposite": "Zinc prolonged the cold."}}
+
+    llm.replies = [reply]
+    zinc = {"title": "Zinc", "text": "Zinc shortened the cold in adults. Zinc prolonged the cold in children. The dose was high. It was safe."}
+    copy = {"title": "A copy", "text": zinc["text"].replace(". ", ".\n")}
+    one, two = ({"claim": "Zinc shortened the cold", "papers": papers} for papers in ([zinc, PAPER], [zinc, copy, PAPER]))
+    first, second = service.post("/verify", json=one).json(), service.post("/verify", json=two).json()
+    assert (second["label"], second["against"]) == ("SUPPORT", None)
+    assert [second[k] for k in ("source", "board", "funnel", "papers_read")] == [first[k] for k in ("source", "board", "funnel", "papers_read")]
+    assert service.post("/find", json=one).json() == service.post("/find", json=two).json()
+    assert [(d["doc_id"], d["title"]) for d in second["papers_read"]] == [("own-1", "Zinc"), ("own-2", "My paper")]      # no gap: the page counts on it
+
+
 def test_parallel_requests_never_mix_papers(service, llm):
     llm.replies = [cites("Secret number")]
 
@@ -209,6 +228,15 @@ def test_bad_input_gives_one_plain_sentence(service, llm, body, status):
     assert llm.prompts == []
 
 
+def test_a_paper_of_very_short_sentences_is_refused(service, llm):
+    """Few characters can still be thousands of sentences, and every sentence costs computing time."""
+    for path in ("/verify", "/find"):
+        r = service.post(path, json={"claim": "good claim", "papers": [PAPER, {"text": "1! " * 201}]})
+        assert (r.status_code, r.json()["detail"]) == (422, "Paper 2 has too many very short sentences (200 at most).")
+    assert llm.prompts == []
+    assert service.post("/find", json={"claim": "good claim", "papers": [{"text": "1! " * 200}]}).json()["funnel"]["sentences"] == 200
+
+
 def test_only_find_has_a_mode(service):
     assert service.post("/find", json={"claim": "good claim", "mode": "magic"}).status_code == 422
     assert service.post("/verify", json={"claim": "good claim", "mode": "words"}).status_code == 422
@@ -340,3 +368,14 @@ def test_the_example_claims_say_what_they_are(recorder):
     assert len({e["claim"] for e in examples}) == len(examples) and all(e["note"] for e in examples)
     own = [t for e in examples for t in e.get("texts", [])]
     assert len(own) >= 2 and all("not a real study" in t.splitlines()[0] for t in own)
+
+
+# ---------------------------------------------------------------- infra/
+
+def test_the_aws_steps_fit_the_template():
+    """SAM does not read AWS_REGION, and it prints only what the template lists under Outputs."""
+    steps = (ROOT / "infra" / "README.md").read_text(encoding="utf-8")
+    outputs = (ROOT / "infra" / "template.yaml").read_text(encoding="utf-8").split("Outputs:")[1]
+    commands = re.findall(r"^sam .*", steps, re.M)
+    assert len(commands) == 2 and all("--region eu-central-1" in c for c in commands)
+    assert "<FunctionName printed by sam>" in steps and re.search(r"^  FunctionName: \{ Value: !Ref Function \}$", outputs, re.M)

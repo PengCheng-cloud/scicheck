@@ -128,7 +128,7 @@ The gates were measured again after that (`gates.json`): strength stops 17 wrong
 
 **No prompt change was used.** Six of the 100 old claims were tried once with the real model. The prompt stayed as it was.
 
-**Commit names.** The runs started at commit 5372e7d. Page, documents and packaging were changed while they ran, so some rows say "5372e7d-dirty" or have a later commit. The version hash in every row covers all files that decide an answer. It is the same in all runs of this page.
+**Commit names.** The runs started at commit 5372e7d. Page, documents and packaging were changed while they ran, so some rows say "5372e7d-dirty" or have a later commit. The version hash in every row is the same in all runs of this page. It covers `pipeline.py`, `core.py`, `core_weights.json`, `board.py`, `agent.py`, `gates.py` and `answer.py`. It does not cover the search files, the model client, `config.py` and `evaluate.py`. Git shows no change to the search files, the model client and `evaluate.py` since 5372e7d; in `config.py` only the rule for a provider named in the environment changed, which the runs do not use.
 
 **W-one of v1.0.0 on the fresh claims** is run directly after the tuning runs, before any answer of v2 on these claims exists.
 

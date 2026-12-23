@@ -1,6 +1,7 @@
 """Where the model settings come from.
 
 Order: environment variables (SCICHECK_*), then config.local.json, then the preset.
+If SCICHECK_PROVIDER is set, the file is not used at all: a new key must never go to the old saved address.
 The key is never written into code. config.local.json is ignored by git.
 """
 
@@ -39,6 +40,8 @@ def load_settings(env: Optional[Mapping[str, str]] = None) -> Settings:
     try:
         saved = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
+        saved = {}
+    if env.get("SCICHECK_PROVIDER"):
         saved = {}
 
     def pick(name: str, default: str = "") -> str:

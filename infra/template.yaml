@@ -43,3 +43,4 @@ Resources:
 
 Outputs:
   Url: { Value: !GetAtt FunctionUrl.FunctionUrl }
+  FunctionName: { Value: !Ref Function }

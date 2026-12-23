@@ -12,7 +12,8 @@ One folder per version. The rules were written before the runs: [v2/PROTOCOL.md]
 | `gates.json` | how many right and wrong old verdicts each gate would stop | `scripts/measure_gates.py` |
 | `fresh_ids.txt` | 200 training claims that no run with a model has used before | `scripts/pick_fresh_claims.py` |
 | `tuning_<version>.jsonl` | 200 tuning claims, one file per version (`v2`, `v2-hunt`, `v2-one`, `v2-more`) | `python -m scicheck.evaluate run` |
-| `fresh_<version>.jsonl` | the chosen version on the 200 fresh claims | the same |
+| `fresh_v2.jsonl` | the chosen version on the 200 fresh claims | the same |
+| `fresh_W-one.jsonl` | v1 on the same claims: one call, 5 whole abstracts | the same command with the code of the tag `v1.0.0` |
 | `test_<version>.jsonl` | the chosen version on the 300 dev claims | the same |
 | `removal_papers_50.jsonl`, `removal_sentences_50.jsonl` | 50 right claims again, with the marked papers or only the marked sentences hidden | `scripts/removal_test.py` |
 

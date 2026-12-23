@@ -50,7 +50,7 @@ def load_library(path: Optional[Path], papers: List[Document]) -> Pipeline:
         return Pipeline.load(path)
     except FileNotFoundError as e:
         if papers and path is None:
-            return Pipeline(papers)
+            return Pipeline(list({d.doc_id: d for d in papers}.values()))      # the same file twice is one paper
         raise SystemExit(str(e)) from None
 
 

@@ -169,7 +169,7 @@ TABLES = {
     "design": lambda: run_table(runs("tuning", SETUPS) + runs("tuning", OLD_RUNS, OLD_RESULTS), "train", new=True),
     "hunt": hunt_table,
     "fresh": lambda: run_table(runs("fresh", [*SETUPS, "W-one"]), "train", new=True),
-    "dev": lambda: run_table(runs("test", SETUPS) + runs("test", OLD_RUNS, OLD_RESULTS) + [("v0.4: agent", V04)], "test", new=True),
+    "dev": lambda: run_table(runs("test", SETUPS) + runs("test", OLD_RUNS, OLD_RESULTS) + [("v0.4: agent (16 of 300 answered by its keyword rules)", V04)], "test", new=True),
     "errors": error_table,
     "removal-v2": lambda: removal_table([("the marked papers", RESULTS / "removal_papers_50.jsonl"),
                                          ("only the marked sentences", RESULTS / "removal_sentences_50.jsonl")]),

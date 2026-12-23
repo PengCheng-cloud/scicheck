@@ -1,5 +1,6 @@
 """If the model cannot be used, the answer is "not checked". Every case goes through POST /verify."""
 
+import json
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -8,7 +9,7 @@ from fastapi.testclient import TestClient
 
 import scicheck.agent
 import scicheck.api
-from scicheck.config import Settings
+from scicheck.config import PRESETS, Settings, load_settings
 
 CLAIM = {"claim": "Statins lower LDL cholesterol"}
 GRADES = [{"id": "S1", "says": "supports", "why": "ok"}]
@@ -114,6 +115,16 @@ def test_the_key_never_follows_a_redirect(service, llm):
     other.close()
     assert a["status"] == "not_checked" and "HTTP 302" in a["reason"]
     assert other.prompts == [] and other.keys == []
+
+
+@pytest.mark.parametrize("provider", ["openai", "deepseek"])            # the saved file has the name "deepseek" with another address
+def test_a_new_key_never_goes_to_the_old_saved_address(tmp_path, monkeypatch, provider):
+    f = tmp_path / "config.local.json"
+    f.write_text(json.dumps({"provider": "deepseek", "base_url": "https://relay.example/v1", "model": "relay-model", "api_key": "OLD-KEY"}))
+    monkeypatch.setattr("scicheck.config.CONFIG_FILE", f)
+    assert load_settings({"SCICHECK_PROVIDER": provider, "SCICHECK_API_KEY": "NEW-KEY"}) == Settings(*PRESETS[provider], "NEW-KEY")
+    assert load_settings({"SCICHECK_PROVIDER": provider}) == Settings(*PRESETS[provider], "")          # the old key stays at home, too
+    assert load_settings({}) == Settings("https://relay.example/v1", "relay-model", "OLD-KEY")
 
 
 @pytest.mark.parametrize("address", ["http://127.0.0.1:9/v1", "http://[abc/v1"])

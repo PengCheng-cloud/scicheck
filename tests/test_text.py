@@ -1,9 +1,15 @@
 import json
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
+import scicheck.cli
 from scicheck.corpus import load_corpus, split_sentences
 from scicheck.tokenize import tokenize
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.mark.parametrize("text, wanted", [
@@ -51,3 +57,24 @@ def test_empty_library_is_an_error(tmp_path):
     (tmp_path / "x.jsonl").write_text("\n")
     with pytest.raises(ValueError):
         load_corpus(tmp_path / "x.jsonl")
+
+
+def test_the_same_file_twice_is_one_paper_also_without_a_library(tmp_path, llm, monkeypatch, capsys):
+    f = tmp_path / "p.txt"
+    f.write_text("A title\nZinc is a metal. Garlic does not help. We used mice.")
+    monkeypatch.setattr(scicheck.cli, "load_settings", lambda: llm.settings)
+    monkeypatch.setenv("SCICHECK_CORPUS", str(tmp_path / "no-library.jsonl"))
+    results = []
+    for files in ([f], [f, f]):
+        assert scicheck.cli.main(["Garlic helps", "--json", *(x for p in files for x in ("--paper", str(p)))]) == 0
+        results.append(json.loads(capsys.readouterr().out))
+    assert results[0]["board"] == results[1]["board"] and results[1]["funnel"]["papers"] == 1
+
+
+def test_a_long_paper_in_an_own_library_gives_no_wrong_warning(tmp_path):
+    """Every sentence of a long paper can be chosen, so there is no limit to report."""
+    (tmp_path / "in").mkdir()
+    (tmp_path / "in" / "long.txt").write_text("Title\n" + "One more sentence. " * 400)
+    done = subprocess.run([sys.executable, ROOT / "scripts/build_corpus.py", tmp_path / "in", "-o", tmp_path / "lib.jsonl"],
+                          check=True, capture_output=True, text=True)
+    assert done.stdout.strip() == f"1 papers, 400 sentences -> {tmp_path / 'lib.jsonl'}" and not done.stderr

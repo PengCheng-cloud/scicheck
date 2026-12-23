@@ -36,6 +36,7 @@ from .pipeline import CANDIDATES, Pipeline
 from .ui import PAGE
 
 MAX_BODY = 128 * 1024
+MAX_SENTENCES = 200          # in one own paper; every sentence costs computing time. Normal text of 6,000 characters has about 50
 log = logging.getLogger("scicheck")
 DEMO_RUNS = Path(__file__).with_name("demo_runs.json")
 
@@ -185,8 +186,14 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
 
 
 def own_papers(papers: List[Paper]) -> List[Document]:
-    return [Document(f"own-{i}", one_line(p.title) or f"Paper {i}", tuple(split_sentences(p.text)), "own")
-            for i, p in enumerate(papers, 1)]
+    """The same text twice is one paper: a copy is no second opinion. The first title stays, and the ids have no gaps."""
+    titles: Dict[Tuple[str, ...], str] = {}
+    for i, p in enumerate(papers, 1):
+        sentences = tuple(split_sentences(p.text))
+        if len(sentences) > MAX_SENTENCES:
+            raise HTTPException(422, f"Paper {i} has too many very short sentences ({MAX_SENTENCES} at most).")
+        titles.setdefault(sentences, one_line(p.title) or f"Paper {i}")
+    return [Document(f"own-{k}", title, sentences, "own") for k, (sentences, title) in enumerate(titles.items(), 1)]
 
 
 def find_core(claim: str, library: Pipeline, finder: CoreFinder, papers: Optional[List[Document]] = None,

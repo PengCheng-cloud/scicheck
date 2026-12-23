@@ -242,7 +242,11 @@ const say = text => { $("say").textContent = text; };
 
 async function post(path, body, signal) {
   const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });
-  const d = await r.json().catch(() => ({}));
+  const d = await r.json().catch(e => {
+    if (e.name === "AbortError") throw e;
+    if (r.ok) throw new Error("The answer of the service did not arrive complete.");      // half an answer is no result
+    return {};
+  });
   if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Something went wrong.");
   return d;
 }
@@ -352,7 +356,9 @@ function result(v) {
   }
   if (a.status === "not_checked") {
     card.append(el("span", "verdict not_checked", "Not checked"), el("p", "words", "Reason: " + a.reason.replace(/^Not checked: /, "") + " This says nothing about the claim."));
-    if (best) card.append(el("div", "related", el("h3", "", "The search still found this core sentence. Nobody has judged it."),
+    const seen = best && board(v).find(b => same(b, best));
+    if (best) card.append(el("div", "related", el("h3", "", "The search still found this core sentence. "
+        + (seen && seen.grade ? "The model graded it, but the check was not finished, so there is no verdict." : "Nobody has judged it.")),
       quote(v, best, [best.number], false), from(v, best, [best.number]), el("p", "small", COPIED)));
     return card;
   }
@@ -588,7 +594,9 @@ function hunt(v) {
 
 function render(v) {
   if (v !== view) return;                                // an older check came back late
+  const held = $("out").contains(document.activeElement) && document.activeElement;      // keep the place of a keyboard user
   $("out").replaceChildren(...[(sentences(v).length || v.answer) && funnel(v), result(v), why(v), checks(v), core(v), saw(v), hunt(v)].filter(Boolean));
+  if (held) (held.name === "mode" && $("out").querySelector("[name=mode]:checked") || $("out")).focus({ preventScroll: true });
 }
 
 function start(body, more) {
@@ -653,12 +661,15 @@ function shelf(note) {
   $("p-note").textContent = note || "";
 }
 
+// Some characters are stored as two halves. A cut must not leave one half, the service refuses it.
+const clip = (s, n) => s.slice(0, n).replace(/[\uD800-\uDBFF]$/, "");
+
 function add(title, text) {
-  title = title.trim().slice(0, 300); text = text.trim();
+  title = clip(title.trim(), 300); text = text.trim();
   if (!text) return "Please paste some text first.";
   if (papers.length >= MAX_OWN) return "You can keep " + MAX_OWN + " papers. Remove one first.";
   const cut = text.length > 6000;
-  papers.push({ title: title || "Paper " + (papers.length + 1), text: text.slice(0, 6000) });
+  papers.push({ title: title || "Paper " + (papers.length + 1), text: clip(text, 6000) });
   return cut ? "Added. Only the first 6,000 characters are used." : "Added.";
 }
 
