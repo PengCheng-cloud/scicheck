@@ -3,17 +3,22 @@
 import importlib.util
 import json
 import re
+import signal
 import subprocess
 import sys
+import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 import scicheck.cli
 from scicheck import evaluate
 from scicheck.config import load_settings
-from scicheck.evaluate import (Finders, compare, core_table, errors, first_failure, load_claims, load_run, metrics, per_paper,
-                               read_jsonl, run, sign_test, source_correct, verdict)
+from scicheck.core import Core
+from scicheck.corpus import Document
+from scicheck.evaluate import (Finders, compare, core_table, errors, first_failure, floor_table, load_claims, load_run, metrics,
+                               per_paper, read_jsonl, run, sign_test, source_correct, verdict)
 from scicheck.pipeline import Pipeline
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -134,6 +139,65 @@ def test_a_run_repeats_failures_keeps_answers_and_hides_papers(lab, llm):
         run("v2-one", CLAIMS[:1], out)
 
 
+def test_after_ctrl_c_no_new_claim_is_asked_and_every_answer_is_saved(lab, llm):
+    ctrl_c = iter([signal.SIGINT])                   # pressed once
+
+    def stop_at_the_third(prompt):
+        if len(llm.prompts) >= 3 and next(ctrl_c, None):
+            signal.pthread_kill(threading.main_thread().ident, signal.SIGINT)
+        return {"grades": [], "next": {"action": "stop", "missing": "x"}}
+
+    llm.replies, out = [stop_at_the_third], lab / "run.jsonl"
+    claims = [{**CLAIMS[0], "id": str(i)} for i in range(30)]
+    before = signal.signal(signal.SIGINT, signal.default_int_handler)      # a shell ignores Ctrl-C in background jobs
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            run("v2-one", claims, out)
+    finally:
+        signal.signal(signal.SIGINT, before)
+    asked = len(llm.prompts)
+    assert 3 <= asked < 30 and len(read_jsonl(out)) == asked
+    run("v2-one", claims, out)                       # the same command goes on with the others
+    assert len(llm.prompts) == len(read_jsonl(out)) == len(load_run(out)[1]) == 30
+
+
+def test_a_broken_character_in_a_reply_does_not_stop_a_run(lab, llm):
+    llm.replies = [{"grades": [{"id": "S1", "says": "supports", "why": "half an emoji \ud83d"}],
+                    "next": {"action": "answer", "label": "SUPPORT", "ids": ["S1"]}}]
+    run("v2-one", CLAIMS, lab / "run.jsonl")
+    assert len(llm.prompts) == len(load_run(lab / "run.jsonl")[1]) == 3
+
+
+def test_the_note_about_a_lost_question_is_not_a_try(lab, llm):
+    """Asked twice, the second question was lost: the third pass is still allowed, a fourth is not."""
+    out, same = lab / "run.jsonl", {"id": "1", "setup": "v2-one", "version": evaluate.version()}
+    rows = [{**same, "status": "not_checked"}, {**same, "status": "checked"}, {**same, "status": "not_checked", "lost": True}]
+    out.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    llm.replies = [401]
+    for _ in range(2):
+        run("v2-one", CLAIMS[:1], out)
+    assert len(llm.prompts) == 1 and len(read_jsonl(out)) == 4
+
+
+def test_papers_of_the_counter_check_do_not_count_as_read(lab, llm):
+    """They came after the model had chosen. The same replies without the counter-check show which papers it had."""
+    again = {"grades": [], "next": {"action": "search", "query": "heparin placebo trial"}}
+    answer = {"grades": [{"id": "S1", "says": "supports", "why": ""}],
+              "next": {"action": "answer", "label": "SUPPORT", "ids": ["S1"], "opposite": "Zinc raised cholesterol"}}
+    rows = {}
+    for setup in ("v2", "v2-hunt"):
+        llm.prompts.clear()
+        llm.replies = [again, answer, {"grades": []}]
+        run(setup, CLAIMS[:1], lab / f"{setup}.jsonl")
+        rows[setup] = load_run(lab / f"{setup}.jsonl")[1]["1"]
+    late = [p for p in rows["v2"]["papers"] if p not in rows["v2-hunt"]["papers"]]
+    assert late and len(rows["v2-hunt"]["papers"]) > 5
+    for marked, wanted in ((late[0], "paper not found"), (rows["v2-hunt"]["papers"][-1], "sentence not on the board")):
+        gold = {"id": "1", "claim": "x", "label": "CONTRADICT", "evidence": {marked: [99]}}
+        assert [first_failure(gold, r) for r in rows.values()] == [wanted] * 2
+        assert {metrics([gold], {"1": r})["annotated_paper_read"] for r in rows.values()} == {"0/1" if marked == late[0] else "1/1"}
+
+
 def test_one_look_never_offers_another_step_and_more_shows_more(lab, llm):
     llm.replies = [{"grades": [], "next": {"action": "stop", "missing": "x"}}]
     for setup in ("v2-one", "v2-more"):
@@ -230,6 +294,15 @@ def test_core_table_counts_marked_sentences_and_text(long_library, tmp_path, mon
     assert 0.1 < shares["8 together"] < shares["10 together"] < 0.3             # 8 and 10 of 50 sentences
     ranked = Finders(long_library).final.rank("Aspirin lowered cholesterol", long_library.docs[:5])
     assert len(per_paper(ranked, 2)) == 10 and {c.doc.doc_id for c in per_paper(ranked, 2)} == {f"long{i}" for i in range(5)}
+
+
+def test_the_floor_table_looks_only_at_the_shown_sentences():
+    """The nearest sentence is the 9th of the ranking. Nobody would see it, so the claim is stopped, as in the agent."""
+    doc = Document("d", "T", tuple(f"Sentence {n}." for n in range(1, 21)))
+    ranked = [Core(doc, n, 1 - n / 100, {"closeness": 0.9 if n == 9 else 0.1}, {}) for n in range(1, 21)]
+    finders = SimpleNamespace(get=lambda claim: (SimpleNamespace(floor=0.5, rank=lambda text, docs: ranked), "final"))
+    table = floor_table([CLAIMS[0], CLAIMS[2]], SimpleNamespace(retrieve=lambda text, n: [doc]), finders)
+    assert table == {"stopped although a sentence is marked": "1/1", "stopped and nothing is marked": "1/1"}
 
 
 @needs_data

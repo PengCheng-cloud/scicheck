@@ -1,21 +1,1308 @@
 [
  {
   "date": "2026-12-23",
-  "note": "The library has a paper that says the opposite.",
+  "note": "Picked as an example of why the ranking matters; it is one of the claims the weights were learned from. Ranked by the same words alone, the sentence that the experts marked is number 19 of 49. The learned score puts it first. Similar meaning alone does that too.",
+  "answer": {
+   "claim": "Having a main partner improves HIV outcomes.",
+   "status": "checked",
+   "label": "SUPPORT",
+   "reason": "Stable partnership associated with slower progression to AIDS or death.",
+   "source": {
+    "doc_id": "17077004",
+    "title": "Stable partnership and progression to AIDS or death in HIV infected patients receiving highly active antiretroviral therapy: Swiss HIV cohort study.",
+    "says": "SUPPORT",
+    "sentences": [
+     {
+      "number": 8,
+      "text": "In an analysis stratified by previous antiretroviral therapy and clinical stage when starting HAART (US Centers for Disease Control and Prevention group A, B, or C), the adjusted hazard ratio for progression to AIDS or death was 0.79 (95% confidence interval 0.63 to 0.98) for participants with a stable partnership compared with those without."
+     },
+     {
+      "number": 10,
+      "text": "CONCLUSIONS A stable partnership is associated with a slower rate of progression to AIDS or death in HIV infected patients receiving HAART."
+     }
+    ],
+    "score": 0.7341,
+    "signals": {
+     "words": 0.2976,
+     "coverage": 0.1884,
+     "meaning": 1.0,
+     "meaning_title": 1.0,
+     "closeness": 0.7519,
+     "paper_rank": 1.0,
+     "position": 1.0,
+     "last": 1.0,
+     "result_words": 1.0,
+     "method_words": 0.0,
+     "length": 0.3667,
+     "numbers": 0.0,
+     "neighbour": 0.6468
+    },
+    "abstract": [
+     "OBJECTIVES To explore the association between a stable partnership and clinical outcome in HIV infected patients receiving highly active antiretroviral therapy (HAART).",
+     "DESIGN Prospective cohort study of adults with HIV (Swiss HIV cohort study).",
+     "SETTING Seven outpatient clinics throughout Switzerland.",
+     "PARTICIPANTS The 3736 patients in the cohort who started HAART before 2002 (median age 36 years, 29% female, median follow up 3.6 years).",
+     "MAIN OUTCOME MEASURES Time to AIDS or death (primary endpoint), death alone, increases in CD4 cell count of at least 50 and 100 above baseline, optimal viral suppression (a viral load below 400 copies/ml), and viral rebound.",
+     "RESULTS During follow up 2985 (80%) participants reported a stable partnership on at least one occasion.",
+     "When starting HAART, 52% (545/1042) of participants reported a stable partnership; after five years of follow up 46% (190/412) of participants reported a stable partnership.",
+     "In an analysis stratified by previous antiretroviral therapy and clinical stage when starting HAART (US Centers for Disease Control and Prevention group A, B, or C), the adjusted hazard ratio for progression to AIDS or death was 0.79 (95% confidence interval 0.63 to 0.98) for participants with a stable partnership compared with those without.",
+     "Adjusted hazards ratios for other endpoints were 0.59 (0.44 to 0.79) for progression to death, 1.15 (1.06 to 1.24) for an increase in CD4 cells of 100 counts/microl or more, and 1.06 (0.98 to 1.14) for optimal viral suppression.",
+     "CONCLUSIONS A stable partnership is associated with a slower rate of progression to AIDS or death in HIV infected patients receiving HAART."
+    ]
+   },
+   "against": null,
+   "missing": "",
+   "board": [
+    {
+     "id": "S1",
+     "doc_id": "17077004",
+     "title": "Stable partnership and progression to AIDS or death in HIV infected patients receiving highly active antiretroviral therapy: Swiss HIV cohort study.",
+     "number": 10,
+     "text": "CONCLUSIONS A stable partnership is associated with a slower rate of progression to AIDS or death in HIV infected patients receiving HAART.",
+     "score": 0.7341,
+     "parts": {
+      "words": 0.2935,
+      "coverage": 1.0179,
+      "meaning": 5.1855,
+      "meaning_title": 6.9004,
+      "closeness": 1.8475,
+      "paper_rank": 4.9937,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.905,
+      "numbers": 0.0,
+      "neighbour": 1.0527
+     },
+     "grade": "supports",
+     "why": "Stable partnership associated with slower progression to AIDS or death.",
+     "how": "found"
+    },
+    {
+     "id": "S2",
+     "doc_id": "22227889",
+     "title": "Caregiver burden in HIV-positive and HIV-negative partners of men with AIDS.",
+     "number": 4,
+     "text": "Comparisons of HIV+ caregivers with 61 HIV+ partners of healthy men indicated that most differences between HIV+ and HIV- caregivers were associated with HIV seropositivity rather than caregiving.",
+     "score": 0.7254,
+     "parts": {
+      "words": 0.847,
+      "coverage": 2.2239,
+      "meaning": 4.6224,
+      "meaning_title": 5.7494,
+      "closeness": 1.778,
+      "paper_rank": 3.7453,
+      "position": 4.998,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 2.4245,
+      "numbers": 0.0,
+      "neighbour": 1.239
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S3",
+     "doc_id": "17077004",
+     "title": "Stable partnership and progression to AIDS or death in HIV infected patients receiving highly active antiretroviral therapy: Swiss HIV cohort study.",
+     "number": 8,
+     "text": "In an analysis stratified by previous antiretroviral therapy and clinical stage when starting HAART (US Centers for Disease Control and Prevention group A, B, or C), the adjusted hazard ratio for progression to AIDS or death was 0.79 (95% confidence interval 0.63 to 0.98) for participants with a stable partnership compared with those without.",
+     "score": 0.7177,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 3.942,
+      "meaning_title": 5.2636,
+      "closeness": 1.7485,
+      "paper_rank": 4.9937,
+      "position": 5.9973,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 4.6754,
+      "numbers": 0.0,
+      "neighbour": 1.3287
+     },
+     "grade": "supports",
+     "why": "Stable partnership had lower adjusted hazard ratio for progression.",
+     "how": "found"
+    },
+    {
+     "id": "S4",
+     "doc_id": "17077004",
+     "title": "Stable partnership and progression to AIDS or death in HIV infected patients receiving highly active antiretroviral therapy: Swiss HIV cohort study.",
+     "number": 5,
+     "text": "MAIN OUTCOME MEASURES Time to AIDS or death (primary endpoint), death alone, increases in CD4 cell count of at least 50 and 100 above baseline, optimal viral suppression (a viral load below 400 copies/ml), and viral rebound.",
+     "score": 0.7087,
+     "parts": {
+      "words": 0.3922,
+      "coverage": 1.368,
+      "meaning": 4.3112,
+      "meaning_title": 6.3677,
+      "closeness": 1.8153,
+      "paper_rank": 4.9937,
+      "position": 3.7483,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 3.2037,
+      "numbers": 0.0,
+      "neighbour": 1.4846
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S5",
+     "doc_id": "22227889",
+     "title": "Caregiver burden in HIV-positive and HIV-negative partners of men with AIDS.",
+     "number": 5,
+     "text": "However, of the variables associated with HIV seropositivity, only religiosity or spirituality contributed independently to burden in HIV+ caregivers, suggesting a relatively weak link between HIV seropositivity and caregiver burden.",
+     "score": 0.6403,
+     "parts": {
+      "words": 0.415,
+      "coverage": 1.0179,
+      "meaning": 3.7579,
+      "meaning_title": 4.281,
+      "closeness": 1.689,
+      "paper_rank": 3.7453,
+      "position": 6.2469,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 2.5974,
+      "numbers": 0.0,
+      "neighbour": 1.356
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S6",
+     "doc_id": "5835149",
+     "title": "Hepatitis C virus infection in a large cohort of homosexually active men: independent associations with HIV-1 infection and injecting drug use but not sexual behaviour.",
+     "number": 8,
+     "text": "In case control analysis, similar sexual behaviours (partner numbers and practices) were reported by HCV positive and HCV negative subjects except that HCV negative subjects more frequently reported engaging than HCV positive subject in unprotected receptive anal intercourse without ejaculation (OR = 0.61, p = 0.034), unprotected insertive (OR = 0.59, p = 0.039) and receptive (OR = 0.56, p = 0.016) oro-anal intercourse (rimming) and insertive fisting (OR = 0.48, p = 0.034).",
+     "score": 0.5711,
+     "parts": {
+      "words": 0.1798,
+      "coverage": 1.2059,
+      "meaning": 3.5158,
+      "meaning_title": 3.426,
+      "closeness": 1.6372,
+      "paper_rank": 2.4968,
+      "position": 5.4523,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 5.1949,
+      "numbers": 0.0,
+      "neighbour": 0.4982
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S7",
+     "doc_id": "5548081",
+     "title": "Prevalence of Kaposi sarcoma-associated herpesvirus infection in homosexual men at beginning of and during the HIV epidemic.",
+     "number": 7,
+     "text": "The proportion of men practicing unprotected receptive anal intercourse with 1 or more partners declined from 54% to 11% during the 1984 through 1993 period (MHS) with similar though slightly higher values in the YMHS in 1992 and 1993; whereas for unprotected oral intercourse it ranged between 60% and 90% in the 1984 through 1996 period (MHS and YMHS).",
+     "score": 0.4733,
+     "parts": {
+      "words": 0.2403,
+      "coverage": 1.2059,
+      "meaning": 2.417,
+      "meaning_title": 2.7947,
+      "closeness": 1.5991,
+      "paper_rank": 1.2484,
+      "position": 5.8309,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 5.1081,
+      "numbers": 0.0,
+      "neighbour": 0.2638
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S8",
+     "doc_id": "1986482",
+     "title": "The Impact of the New WHO Antiretroviral Treatment Guidelines on HIV Epidemic Dynamics and Cost in South Africa",
+     "number": 10,
+     "text": "CONCLUSIONS Our study strengthens the WHO recommendation of starting ART at ≤350 cells/µl for all HIV-infected patients.",
+     "score": 0.4616,
+     "parts": {
+      "words": 0.3101,
+      "coverage": 1.0179,
+      "meaning": 4.0099,
+      "meaning_title": 4.4059,
+      "closeness": 1.6966,
+      "paper_rank": 0.0,
+      "position": 5.7664,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.4717,
+      "numbers": 0.0,
+      "neighbour": 1.1337
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S9",
+     "doc_id": "22227889",
+     "title": "Caregiver burden in HIV-positive and HIV-negative partners of men with AIDS.",
+     "number": 3,
+     "text": "HIV+ caregivers did report more burden and, compared with the HIV- caregivers, they were more religious or spiritual, had less income, and coped by using more positive reappraisal and cognitive escape-avoidance and by seeking social support.",
+     "score": 0.5828,
+     "parts": {
+      "words": 0.3518,
+      "coverage": 1.0179,
+      "meaning": 3.6143,
+      "meaning_title": 5.2533,
+      "closeness": 1.7477,
+      "paper_rank": 3.7453,
+      "position": 3.7483,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 3.1169,
+      "numbers": 0.0,
+      "neighbour": 1.356
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "counter-check"
+    },
+    {
+     "id": "S10",
+     "doc_id": "5835149",
+     "title": "Hepatitis C virus infection in a large cohort of homosexually active men: independent associations with HIV-1 infection and injecting drug use but not sexual behaviour.",
+     "number": 5,
+     "text": "MAIN OUTCOME MEASURES Prevalence of HCV antibody and its association with human immunodeficiency virus type 1 (HIV-1) infection and other STDs, number of sexual partners, sexual practices and recreational drug use.",
+     "score": 0.5552,
+     "parts": {
+      "words": 0.9693,
+      "coverage": 3.5919,
+      "meaning": 4.0929,
+      "meaning_title": 3.6807,
+      "closeness": 1.6526,
+      "paper_rank": 2.4968,
+      "position": 3.4072,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.6842,
+      "numbers": 0.0,
+      "neighbour": 0.5603
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "counter-check"
+    },
+    {
+     "id": "S11",
+     "doc_id": "5835149",
+     "title": "Hepatitis C virus infection in a large cohort of homosexually active men: independent associations with HIV-1 infection and injecting drug use but not sexual behaviour.",
+     "number": 7,
+     "text": "In univariate analysis, HCV infection was significantly associated with injecting drug use (IDU) (OR = 8.18, p < 0.0001) and HIV infection (OR = 3.14, p < 0.0001) and with self reported history of syphilis (OR = 1.88, p = 0.016), anogenital herpes (OR = 1.93, p = 0.017), gonorrhoea (OR = 2.43, p = 0.009) and hepatitis B (OR = 1.92, p = 0.010).",
+     "score": 0.5136,
+     "parts": {
+      "words": 0.1473,
+      "coverage": 1.0179,
+      "meaning": 3.2477,
+      "meaning_title": 2.1122,
+      "closeness": 1.5578,
+      "paper_rank": 2.4968,
+      "position": 4.7708,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 5.1949,
+      "numbers": 0.0,
+      "neighbour": 0.8081
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "counter-check"
+    },
+    {
+     "id": "S12",
+     "doc_id": "13899137",
+     "title": "HIV Treatment as Prevention: Systematic Comparison of Mathematical Models of the Potential Impact of Antiretroviral Therapy on HIV Incidence in South Africa",
+     "number": 12,
+     "text": "CONCLUSIONS Mathematical models evaluating the impact of ART vary substantially in structure, complexity, and parameter choices, but all suggest that ART, at high levels of access and with high adherence, has the potential to substantially reduce new HIV infections.",
+     "score": 0.501,
+     "parts": {
+      "words": 0.2266,
+      "coverage": 1.0179,
+      "meaning": 3.5324,
+      "meaning_title": 3.8753,
+      "closeness": 1.6644,
+      "paper_rank": 0.0,
+      "position": 6.4253,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 3.3767,
+      "numbers": 0.0,
+      "neighbour": 0.8614
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "counter-check"
+    }
+   ],
+   "gates": [
+    {
+     "name": "shown",
+     "value": "2 of 2",
+     "limit": "all cited sentences",
+     "passed": true,
+     "blocks": true,
+     "text": "Shown: every cited sentence was on the board, its text is copied from the paper."
+    },
+    {
+     "name": "arrived",
+     "value": "yes",
+     "limit": "yes",
+     "passed": true,
+     "blocks": true,
+     "text": "Arrived: the model service did not report that a part of the question was missing."
+    },
+    {
+     "name": "strength",
+     "value": "0.73",
+     "limit": "at least 0.50",
+     "passed": true,
+     "blocks": false,
+     "text": "Strength: the core score of the cited sentence is 0.73."
+    },
+    {
+     "name": "numbers",
+     "value": "none",
+     "limit": "every number of the claim",
+     "passed": true,
+     "blocks": false,
+     "text": "Numbers: the claim has no number that must be checked."
+    },
+    {
+     "name": "key words",
+     "value": "1 of 3",
+     "limit": "at least 1",
+     "passed": true,
+     "blocks": false,
+     "text": "Key words: 1 of the 3 rarest words of the claim are in the sentence or the title. Other words for the same thing are not recognised."
+    },
+    {
+     "name": "direction",
+     "value": "not clear",
+     "limit": "not opposite",
+     "passed": true,
+     "blocks": false,
+     "text": "Direction: no words like 'increases' or 'reduces' that can be compared. 'Associated with' has no direction."
+    }
+   ],
+   "funnel": {
+    "papers": 5183,
+    "candidates": 41,
+    "read": 6,
+    "sentences": 63,
+    "shown": 12,
+    "cited": 2
+   },
+   "papers_read": [
+    {
+     "doc_id": "17077004",
+     "title": "Stable partnership and progression to AIDS or death in HIV infected patients receiving highly active antiretroviral therapy: Swiss HIV cohort study."
+    },
+    {
+     "doc_id": "22227889",
+     "title": "Caregiver burden in HIV-positive and HIV-negative partners of men with AIDS."
+    },
+    {
+     "doc_id": "5835149",
+     "title": "Hepatitis C virus infection in a large cohort of homosexually active men: independent associations with HIV-1 infection and injecting drug use but not sexual behaviour."
+    },
+    {
+     "doc_id": "5548081",
+     "title": "Prevalence of Kaposi sarcoma-associated herpesvirus infection in homosexual men at beginning of and during the HIV epidemic."
+    },
+    {
+     "doc_id": "1986482",
+     "title": "The Impact of the New WHO Antiretroviral Treatment Guidelines on HIV Epidemic Dynamics and Cost in South Africa"
+    },
+    {
+     "doc_id": "13899137",
+     "title": "HIV Treatment as Prevention: Systematic Comparison of Mathematical Models of the Potential Impact of Antiretroviral Therapy on HIV Incidence in South Africa"
+    }
+   ],
+   "steps": [
+    {
+     "round": 0,
+     "by": "code",
+     "did": "search",
+     "text": "Having a main partner improves HIV outcomes.",
+     "ms": 2803,
+     "tokens": 0
+    },
+    {
+     "round": 0,
+     "by": "code",
+     "did": "core sentences",
+     "text": "49 sentences scored, 8 on the board, best core score 0.73",
+     "ms": 36,
+     "tokens": 0
+    },
+    {
+     "round": 0,
+     "by": "code",
+     "did": "floor",
+     "text": "closest sentence 0.75, not below the floor 0.69",
+     "ms": 0,
+     "tokens": 0
+    },
+    {
+     "round": 1,
+     "by": "model",
+     "did": "answer",
+     "text": "SUPPORT with S1, S3. Grades: S1 supports, S3 supports",
+     "ms": 7433,
+     "tokens": 1380
+    },
+    {
+     "round": 1,
+     "by": "code",
+     "did": "gates",
+     "text": "6 checks, warnings: none",
+     "ms": 1,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "counter-check",
+     "text": "Having a main partner does not improve HIV outcomes.",
+     "ms": 23,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "core sentences",
+     "text": "4 new core sentences (S9, S10, S11, S12)",
+     "ms": 27,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "model",
+     "did": "grade",
+     "text": "Grades: none",
+     "ms": 4614,
+     "tokens": 714
+    }
+   ],
+   "calls": 2,
+   "tokens": 2094,
+   "seconds": 14.9,
+   "model": "deepseek-v4.1-flash",
+   "abstracts": {}
+  }
+ },
+ {
+  "date": "2026-12-23",
+  "note": "Three short example texts written for this demo, not real studies. Two of them disagree, the third one is about something else.",
+  "answer": {
+   "claim": "Drinking coffee in the evening makes sleep worse.",
+   "status": "checked",
+   "label": "CONFLICT",
+   "reason": "One paper supports the claim, another paper contradicts it.",
+   "source": {
+    "doc_id": "own-1",
+    "title": "Example text A, written for this demo (not a real study)",
+    "says": "SUPPORT",
+    "sentences": [
+     {
+      "number": 3,
+      "text": "In the week with coffee they needed 20 minutes longer to fall asleep."
+     },
+     {
+      "number": 4,
+      "text": "They also slept half an hour less per night."
+     },
+     {
+      "number": 5,
+      "text": "We conclude that coffee in the evening makes sleep worse."
+     }
+    ],
+    "score": 0.8408,
+    "signals": {
+     "words": 1.0,
+     "coverage": 0.8253,
+     "meaning": 1.0,
+     "meaning_title": 1.0,
+     "closeness": 0.8643,
+     "paper_rank": 1.0,
+     "position": 1.0,
+     "last": 1.0,
+     "result_words": 1.0,
+     "method_words": 0.0,
+     "length": 0.1667,
+     "numbers": 0.0,
+     "neighbour": 0.5175
+    },
+    "abstract": [
+     "Forty students drank one cup of coffee at 8 pm every day for one week.",
+     "In the week before, they drank no coffee after noon.",
+     "In the week with coffee they needed 20 minutes longer to fall asleep.",
+     "They also slept half an hour less per night.",
+     "We conclude that coffee in the evening makes sleep worse."
+    ]
+   },
+   "against": {
+    "doc_id": "own-2",
+    "title": "Example text B, written for this demo (not a real study)",
+    "says": "CONTRADICT",
+    "sentences": [
+     {
+      "number": 5,
+      "text": "We conclude that coffee in the evening does not make sleep worse in people who are used to it."
+     }
+    ],
+    "score": 0.8092,
+    "signals": {
+     "words": 0.9361,
+     "coverage": 0.8253,
+     "meaning": 0.8153,
+     "meaning_title": 0.9087,
+     "closeness": 0.8222,
+     "paper_rank": 1.0,
+     "position": 1.0,
+     "last": 1.0,
+     "result_words": 1.0,
+     "method_words": 0.0,
+     "length": 0.3167,
+     "numbers": 0.0,
+     "neighbour": 0.5411
+    },
+    "abstract": [
+     "Sixty adults who drink coffee every day took part.",
+     "On half of the evenings they got normal coffee, on the other half coffee without caffeine.",
+     "They did not know which one it was.",
+     "They fell asleep equally fast and slept equally long on both kinds of evenings.",
+     "We conclude that coffee in the evening does not make sleep worse in people who are used to it."
+    ]
+   },
+   "missing": "",
+   "board": [
+    {
+     "id": "S1",
+     "doc_id": "own-1",
+     "title": "Example text A, written for this demo (not a real study)",
+     "number": 5,
+     "text": "We conclude that coffee in the evening makes sleep worse.",
+     "score": 0.8408,
+     "parts": {
+      "words": 0.9861,
+      "coverage": 4.4591,
+      "meaning": 5.1855,
+      "meaning_title": 6.9004,
+      "closeness": 2.1237,
+      "paper_rank": 4.9937,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 0.866,
+      "numbers": 0.0,
+      "neighbour": 0.8422
+     },
+     "grade": "supports",
+     "why": "Directly concludes evening coffee worsens sleep.",
+     "how": "found"
+    },
+    {
+     "id": "S2",
+     "doc_id": "own-2",
+     "title": "Example text B, written for this demo (not a real study)",
+     "number": 5,
+     "text": "We conclude that coffee in the evening does not make sleep worse in people who are used to it.",
+     "score": 0.8092,
+     "parts": {
+      "words": 0.9231,
+      "coverage": 4.4591,
+      "meaning": 4.2277,
+      "meaning_title": 6.2704,
+      "closeness": 2.0202,
+      "paper_rank": 4.9937,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.6452,
+      "numbers": 0.0,
+      "neighbour": 0.8806
+     },
+     "grade": "contradicts",
+     "why": "Says no worsening in habitual coffee drinkers.",
+     "how": "found"
+    },
+    {
+     "id": "S3",
+     "doc_id": "own-1",
+     "title": "Example text A, written for this demo (not a real study)",
+     "number": 3,
+     "text": "In the week with coffee they needed 20 minutes longer to fall asleep.",
+     "score": 0.5603,
+     "parts": {
+      "words": 0.2786,
+      "coverage": 1.468,
+      "meaning": 3.4074,
+      "meaning_title": 4.822,
+      "closeness": 1.7826,
+      "paper_rank": 4.9937,
+      "position": 4.498,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.1257,
+      "numbers": 0.0,
+      "neighbour": 0.9106
+     },
+     "grade": "supports",
+     "why": "Coffee week needed 20 more minutes to fall asleep.",
+     "how": "found"
+    },
+    {
+     "id": "S4",
+     "doc_id": "own-2",
+     "title": "Example text B, written for this demo (not a real study)",
+     "number": 4,
+     "text": "They fell asleep equally fast and slept equally long on both kinds of evenings.",
+     "score": 0.5252,
+     "parts": {
+      "words": 0.1374,
+      "coverage": 0.5733,
+      "meaning": 2.515,
+      "meaning_title": 3.7338,
+      "closeness": 1.604,
+      "paper_rank": 4.9937,
+      "position": 5.9973,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.212,
+      "numbers": 0.0,
+      "neighbour": 1.4789
+     },
+     "grade": "contradicts",
+     "why": "Equal sleep speed and duration on both evenings.",
+     "how": "found"
+    },
+    {
+     "id": "S5",
+     "doc_id": "own-2",
+     "title": "Example text B, written for this demo (not a real study)",
+     "number": 2,
+     "text": "On half of the evenings they got normal coffee, on the other half coffee without caffeine.",
+     "score": 0.5195,
+     "parts": {
+      "words": 0.4737,
+      "coverage": 2.0413,
+      "meaning": 3.1481,
+      "meaning_title": 4.5798,
+      "closeness": 1.7428,
+      "paper_rank": 4.9937,
+      "position": 2.9986,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.3855,
+      "numbers": 0.0,
+      "neighbour": 0.7125
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S6",
+     "doc_id": "own-1",
+     "title": "Example text A, written for this demo (not a real study)",
+     "number": 4,
+     "text": "They also slept half an hour less per night.",
+     "score": 0.4961,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 2.8385,
+      "meaning_title": 3.571,
+      "closeness": 1.5772,
+      "paper_rank": 4.9937,
+      "position": 5.9973,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 0.7792,
+      "numbers": 0.0,
+      "neighbour": 1.6275
+     },
+     "grade": "supports",
+     "why": "Coffee week slept half an hour less per night.",
+     "how": "found"
+    },
+    {
+     "id": "S7",
+     "doc_id": "own-3",
+     "title": "Example text C, written for this demo (not a real study)",
+     "number": 3,
+     "text": "Nearly all drank the first cup before 9 am.",
+     "score": 0.4455,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 2.6529,
+      "meaning_title": 3.5723,
+      "closeness": 1.5775,
+      "paper_rank": 4.9937,
+      "position": 5.6224,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 0.7792,
+      "numbers": 0.0,
+      "neighbour": 0.6853
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S8",
+     "doc_id": "own-3",
+     "title": "Example text C, written for this demo (not a real study)",
+     "number": 2,
+     "text": "Most of them drank two or three cups per day.",
+     "score": 0.3564,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 2.4201,
+      "meaning_title": 2.9058,
+      "closeness": 1.4681,
+      "paper_rank": 4.9937,
+      "position": 3.7483,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 0.866,
+      "numbers": 0.0,
+      "neighbour": 0.8426
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    }
+   ],
+   "gates": [
+    {
+     "name": "shown",
+     "value": "3 of 3",
+     "limit": "all cited sentences",
+     "passed": true,
+     "blocks": true,
+     "text": "Shown: every cited sentence was on the board, its text is copied from the paper."
+    },
+    {
+     "name": "arrived",
+     "value": "yes",
+     "limit": "yes",
+     "passed": true,
+     "blocks": true,
+     "text": "Arrived: the model service did not report that a part of the question was missing."
+    },
+    {
+     "name": "strength",
+     "value": "0.84",
+     "limit": "at least 0.50",
+     "passed": true,
+     "blocks": false,
+     "text": "Strength: the core score of the cited sentence is 0.84."
+    },
+    {
+     "name": "numbers",
+     "value": "none",
+     "limit": "every number of the claim",
+     "passed": true,
+     "blocks": false,
+     "text": "Numbers: the claim has no number that must be checked."
+    },
+    {
+     "name": "key words",
+     "value": "2 of 3",
+     "limit": "at least 1",
+     "passed": true,
+     "blocks": false,
+     "text": "Key words: 2 of the 3 rarest words of the claim are in the sentence or the title. Other words for the same thing are not recognised."
+    },
+    {
+     "name": "direction",
+     "value": "not clear",
+     "limit": "not opposite",
+     "passed": true,
+     "blocks": false,
+     "text": "Direction: no words like 'increases' or 'reduces' that can be compared. 'Associated with' has no direction."
+    }
+   ],
+   "funnel": {
+    "papers": 3,
+    "candidates": 3,
+    "read": 3,
+    "sentences": 14,
+    "shown": 8,
+    "cited": 4
+   },
+   "papers_read": [
+    {
+     "doc_id": "own-1",
+     "title": "Example text A, written for this demo (not a real study)"
+    },
+    {
+     "doc_id": "own-2",
+     "title": "Example text B, written for this demo (not a real study)"
+    },
+    {
+     "doc_id": "own-3",
+     "title": "Example text C, written for this demo (not a real study)"
+    }
+   ],
+   "steps": [
+    {
+     "round": 0,
+     "by": "code",
+     "did": "read your papers",
+     "text": "Drinking coffee in the evening makes sleep worse.",
+     "ms": 0,
+     "tokens": 0
+    },
+    {
+     "round": 0,
+     "by": "code",
+     "did": "core sentences",
+     "text": "14 sentences scored, 8 on the board, best core score 0.84",
+     "ms": 87,
+     "tokens": 0
+    },
+    {
+     "round": 0,
+     "by": "code",
+     "did": "floor",
+     "text": "closest sentence 0.86, not below the floor 0.69",
+     "ms": 0,
+     "tokens": 0
+    },
+    {
+     "round": 1,
+     "by": "model",
+     "did": "answer",
+     "text": "SUPPORT with S1, S3, S6. Grades: S1 supports, S2 contradicts, S3 supports, S4 contradicts, S6 supports",
+     "ms": 31251,
+     "tokens": 1687
+    },
+    {
+     "round": 1,
+     "by": "code",
+     "did": "gates",
+     "text": "6 checks, warnings: none",
+     "ms": 1,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "counter-check",
+     "text": "Drinking coffee in the evening does not make sleep worse.",
+     "ms": 0,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "core sentences",
+     "text": "0 new core sentences",
+     "ms": 136,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "conflict",
+     "text": "S2 says the opposite of S1, S3, S6",
+     "ms": 0,
+     "tokens": 0
+    }
+   ],
+   "calls": 1,
+   "tokens": 1687,
+   "seconds": 31.5,
+   "model": "deepseek-v4.1-flash",
+   "abstracts": {
+    "own-1": [
+     "Forty students drank one cup of coffee at 8 pm every day for one week.",
+     "In the week before, they drank no coffee after noon.",
+     "In the week with coffee they needed 20 minutes longer to fall asleep.",
+     "They also slept half an hour less per night.",
+     "We conclude that coffee in the evening makes sleep worse."
+    ],
+    "own-2": [
+     "Sixty adults who drink coffee every day took part.",
+     "On half of the evenings they got normal coffee, on the other half coffee without caffeine.",
+     "They did not know which one it was.",
+     "They fell asleep equally fast and slept equally long on both kinds of evenings.",
+     "We conclude that coffee in the evening does not make sleep worse in people who are used to it."
+    ],
+    "own-3": [
+     "We asked 200 office workers how much coffee they drink.",
+     "Most of them drank two or three cups per day.",
+     "Nearly all drank the first cup before 9 am.",
+     "The survey had no questions about sleep."
+    ]
+   }
+  }
+ },
+ {
+  "date": "2026-12-23",
+  "note": "Nothing in the library is about this. The code sees that even the nearest sentence is too far from the claim, and it stops before the model is asked.",
+  "answer": {
+   "claim": "The moon is made of cheese.",
+   "status": "checked",
+   "label": "NOT_ENOUGH_INFO",
+   "reason": "No sentence is about this claim. The model was not asked.",
+   "source": null,
+   "against": null,
+   "missing": "a sentence about this claim",
+   "board": [
+    {
+     "id": "S1",
+     "doc_id": "275294",
+     "title": "Environmental factors that influence the cutaneous production of vitamin D",
+     "number": 7,
+     "text": "Because windowpane glass absorbs ultraviolet B radiation, exposure of sunlight through glass windows will not result in any production of cholecalciferol.",
+     "score": 0.6204,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 3.732,
+      "meaning_title": 6.0441,
+      "closeness": 1.3111,
+      "paper_rank": 4.9937,
+      "position": 5.2476,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.8182,
+      "numbers": 0.0,
+      "neighbour": 1.3705
+     },
+     "grade": null,
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S2",
+     "doc_id": "27260630",
+     "title": "Composition of gall bladder stones associated with octreotide: response to oral ursodeoxycholic acid.",
+     "number": 6,
+     "text": "All six patients had supersaturated bile (mean (SEM) cholesterol saturation index of 1.19 (0.08) (range 1.01-1.53)) and all had abnormally rapid cholesterol microcrystal nucleation times (< 4 days (range 1-4)), whilst in four, the bile contained cholesterol microcrystals immediately after sampling.",
+     "score": 0.6067,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 4.5083,
+      "meaning_title": 6.1069,
+      "closeness": 1.3133,
+      "paper_rank": 3.7453,
+      "position": 4.498,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 3.5497,
+      "numbers": 0.0,
+      "neighbour": 0.9409
+     },
+     "grade": null,
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S3",
+     "doc_id": "39174007",
+     "title": "The pecking order of free radicals and antioxidants: lipid peroxidation, alpha-tocopherol, and ascorbate.",
+     "number": 6,
+     "text": "This review discusses: (i) the thermodynamics of free radical reactions that are of interest to the health sciences; (ii) the fundamental thermodynamic and kinetic properties that are associated with chain-breaking antioxidants; (iii) the unique interfacial nature of the apparent reaction of the tocopherol free radical (vitamin E radical) and vitamin C; and (iv) presents a hierarchy, or pecking order, for free radical electron (hydrogen atom) transfer reactions.",
+     "score": 0.605,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 4.6182,
+      "meaning_title": 5.4161,
+      "closeness": 1.29,
+      "paper_rank": 2.4968,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 5.1949,
+      "numbers": 0.0,
+      "neighbour": 0.3528
+     },
+     "grade": null,
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S4",
+     "doc_id": "27260630",
+     "title": "Composition of gall bladder stones associated with octreotide: response to oral ursodeoxycholic acid.",
+     "number": 10,
+     "text": "In conclusion, octreotide induced gall stones are generally small, multiple, and cholesterol rich although, in common with spontaneous gall stone disease, at presentation some patients will have a blocked cystic duct and some gall stones containing calcium.",
+     "score": 0.5826,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 4.4958,
+      "meaning_title": 5.1139,
+      "closeness": 1.2799,
+      "paper_rank": 3.7453,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 3.2037,
+      "numbers": 0.0,
+      "neighbour": 0.8665
+     },
+     "grade": null,
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S5",
+     "doc_id": "275294",
+     "title": "Environmental factors that influence the cutaneous production of vitamin D",
+     "number": 6,
+     "text": "In Boston, exposure to sunlight during the months of November through February will not produce any significant amounts of cholecalciferol in the skin.",
+     "score": 0.5789,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 3.2648,
+      "meaning_title": 5.8108,
+      "closeness": 1.3032,
+      "paper_rank": 4.9937,
+      "position": 4.498,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.9912,
+      "numbers": 0.0,
+      "neighbour": 1.4255
+     },
+     "grade": null,
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S6",
+     "doc_id": "5293024",
+     "title": "Life is sweet: candy consumption and longevity.",
+     "number": 2,
+     "text": "Candy has been blamed for various ills, including hyperactivity in children; however, clinical trials have not supported this.1 Candy—sugar confectionery and chocolate—is not a recent invention: the ancient Arabs, Chinese, and Egyptians candied fruits and nuts in honey, and the Aztecs made a chocolate drink from the bean of the cacao tree.",
+     "score": 0.5423,
+     "parts": {
+      "words": 0.9861,
+      "coverage": 0.9909,
+      "meaning": 4.7691,
+      "meaning_title": 5.6542,
+      "closeness": 1.2981,
+      "paper_rank": 1.2484,
+      "position": 2.4986,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 4.5024,
+      "numbers": 0.0,
+      "neighbour": 0.8051
+     },
+     "grade": null,
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S7",
+     "doc_id": "275294",
+     "title": "Environmental factors that influence the cutaneous production of vitamin D",
+     "number": 3,
+     "text": "Once formed, precholecalciferol undergoes a thermally induced rearrangement of its double bonds to form cholecalciferol.",
+     "score": 0.541,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 4.9216,
+      "meaning_title": 6.9004,
+      "closeness": 1.3399,
+      "paper_rank": 4.9937,
+      "position": 2.249,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.2987,
+      "numbers": 0.0,
+      "neighbour": 1.0121
+     },
+     "grade": null,
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S8",
+     "doc_id": "25657127",
+     "title": "Crystal structure of the first plant urease from jack bean: 83 years of journey from its first crystal to molecular structure.",
+     "number": 10,
+     "text": "By correlating the structural information of JBU with the available biophysical and biochemical data on insecticidal properties of plant ureases, we hypothesize that the amphipathic beta-hairpin located in the entomotoxic peptide region of plant ureases might form a membrane insertion beta-barrel as found in beta-pore-forming toxins.",
+     "score": 0.4023,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 3.9545,
+      "meaning_title": 4.0899,
+      "closeness": 1.2455,
+      "paper_rank": 0.0,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 3.9829,
+      "numbers": 0.0,
+      "neighbour": 0.6409
+     },
+     "grade": null,
+     "why": "",
+     "how": "found"
+    }
+   ],
+   "gates": [],
+   "funnel": {
+    "papers": 5183,
+    "candidates": 40,
+    "read": 5,
+    "sentences": 42,
+    "shown": 8,
+    "cited": 0
+   },
+   "papers_read": [
+    {
+     "doc_id": "275294",
+     "title": "Environmental factors that influence the cutaneous production of vitamin D"
+    },
+    {
+     "doc_id": "27260630",
+     "title": "Composition of gall bladder stones associated with octreotide: response to oral ursodeoxycholic acid."
+    },
+    {
+     "doc_id": "39174007",
+     "title": "The pecking order of free radicals and antioxidants: lipid peroxidation, alpha-tocopherol, and ascorbate."
+    },
+    {
+     "doc_id": "5293024",
+     "title": "Life is sweet: candy consumption and longevity."
+    },
+    {
+     "doc_id": "25657127",
+     "title": "Crystal structure of the first plant urease from jack bean: 83 years of journey from its first crystal to molecular structure."
+    }
+   ],
+   "steps": [
+    {
+     "round": 0,
+     "by": "code",
+     "did": "search",
+     "text": "The moon is made of cheese.",
+     "ms": 8,
+     "tokens": 0
+    },
+    {
+     "round": 0,
+     "by": "code",
+     "did": "core sentences",
+     "text": "42 sentences scored, 8 on the board, best core score 0.62",
+     "ms": 9,
+     "tokens": 0
+    },
+    {
+     "round": 0,
+     "by": "code",
+     "did": "floor",
+     "text": "closest sentence 0.55, below the floor 0.69",
+     "ms": 0,
+     "tokens": 0
+    }
+   ],
+   "calls": 0,
+   "tokens": 0,
+   "seconds": 0.0,
+   "model": "",
+   "abstracts": {}
+  }
+ },
+ {
+  "date": "2026-12-23",
+  "note": "The experts of SciFact marked a paper that contradicts this claim.",
   "answer": {
    "claim": "Antidepressants increase the severity of migraines.",
    "status": "checked",
    "label": "CONTRADICT",
-   "reason": "Tricyclic antidepressants were more likely than placebo to reduce migraine headache intensity by at least 50%, contradicting the claim that antidepressants increase migraine severity.",
+   "reason": "Tricyclics more likely reduced migraine intensity by at least 50% than placebo",
    "source": {
     "doc_id": "14606752",
     "title": "Tricyclic antidepressants and headaches: systematic review and meta-analysis",
+    "says": "CONTRADICT",
     "sentences": [
      {
       "number": 9,
       "text": "Tricyclics were also more likely to reduce the intensity of headaches by at least 50% than either placebo (tension-type: relative risk 1.41, 95% confidence interval 1.02 to 1.89; migraine: 1.80, 1.24 to 2.62) or selective serotonin reuptake inhibitors (1.73, 1.34 to 2.22 and 1.72, 1.15 to 2.55)."
      }
     ],
+    "score": 0.7673,
+    "signals": {
+     "words": 0.2638,
+     "coverage": 0.3306,
+     "meaning": 0.7538,
+     "meaning_title": 0.7971,
+     "closeness": 0.7848,
+     "paper_rank": 1.0,
+     "position": 0.75,
+     "last": 0.0,
+     "result_words": 0.0,
+     "method_words": 0.0,
+     "length": 0.7833,
+     "numbers": 0.0,
+     "neighbour": 0.8297
+    },
     "abstract": [
      "OBJECTIVE To evaluate the efficacy and relative adverse effects of tricyclic antidepressants in the treatment of migraine, tension-type, and mixed headaches.",
      "DESIGN Meta-analysis.",
@@ -31,7 +1318,380 @@
      "The effectiveness of tricyclics seems to increase over time."
     ]
    },
-   "closest": [],
+   "against": null,
+   "missing": "",
+   "board": [
+    {
+     "id": "S1",
+     "doc_id": "14606752",
+     "title": "Tricyclic antidepressants and headaches: systematic review and meta-analysis",
+     "number": 11,
+     "text": "CONCLUSIONS Tricyclic antidepressants are effective in preventing migraine and tension-type headaches and are more effective than selective serotonin reuptake inhibitors, although with greater adverse effects.",
+     "score": 0.9394,
+     "parts": {
+      "words": 0.9126,
+      "coverage": 3.6519,
+      "meaning": 5.1855,
+      "meaning_title": 6.5761,
+      "closeness": 1.9868,
+      "paper_rank": 4.9937,
+      "position": 6.8721,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 2.1647,
+      "numbers": 0.0,
+      "neighbour": 1.6275
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S2",
+     "doc_id": "14606752",
+     "title": "Tricyclic antidepressants and headaches: systematic review and meta-analysis",
+     "number": 9,
+     "text": "Tricyclics were also more likely to reduce the intensity of headaches by at least 50% than either placebo (tension-type: relative risk 1.41, 95% confidence interval 1.02 to 1.89; migraine: 1.80, 1.24 to 2.62) or selective serotonin reuptake inhibitors (1.73, 1.34 to 2.22 and 1.72, 1.15 to 2.55).",
+     "score": 0.7673,
+     "parts": {
+      "words": 0.2601,
+      "coverage": 1.7862,
+      "meaning": 3.9088,
+      "meaning_title": 5.5003,
+      "closeness": 1.9283,
+      "paper_rank": 4.9937,
+      "position": 5.6224,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 4.0692,
+      "numbers": 0.0,
+      "neighbour": 1.3503
+     },
+     "grade": "contradicts",
+     "why": "Tricyclics more likely reduced migraine intensity by at least 50% than placebo",
+     "how": "found"
+    },
+    {
+     "id": "S3",
+     "doc_id": "14606752",
+     "title": "Tricyclic antidepressants and headaches: systematic review and meta-analysis",
+     "number": 10,
+     "text": "Tricyclics were more likely to cause adverse effects than placebo (1.53, 95% confidence interval 1.11 to 2.12) and selective serotonin reuptake inhibitors (2.22, 1.52 to 3.32), including dry mouth (P<0.0005 for both), drowsiness (P<0.0005 for both), and weight gain (P<0.001 for both), but did not increase dropout rates (placebo: 1.22, 0.83 to 1.80, selective serotonin reuptake inhibitors: 1.16, 0.81 to 2.97).",
+     "score": 0.7623,
+     "parts": {
+      "words": 0.0984,
+      "coverage": 0.4041,
+      "meaning": 3.6392,
+      "meaning_title": 5.2291,
+      "closeness": 1.9136,
+      "paper_rank": 4.9937,
+      "position": 6.2469,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 5.1949,
+      "numbers": 0.0,
+      "neighbour": 1.551
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S4",
+     "doc_id": "14606752",
+     "title": "Tricyclic antidepressants and headaches: systematic review and meta-analysis",
+     "number": 7,
+     "text": "Tricyclics significantly reduced the number of days with tension-type headache and number of headache attacks from migraine than placebo (average standardised mean difference -1.29, 95% confidence interval -2.18 to -0.39 and -0.70, -0.93 to -0.48) but not compared with selective serotonin reuptake inhibitors (-0.80, -2.63 to 0.02 and -0.20, -0.60 to 0.19).",
+     "score": 0.7483,
+     "parts": {
+      "words": 0.2457,
+      "coverage": 1.7862,
+      "meaning": 3.9052,
+      "meaning_title": 5.0421,
+      "closeness": 1.9035,
+      "paper_rank": 4.9937,
+      "position": 4.3728,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 4.5024,
+      "numbers": 0.0,
+      "neighbour": 1.5556
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S5",
+     "doc_id": "5691302",
+     "title": "Antidepressant use and risk of adverse outcomes in older people: population based cohort study",
+     "number": 15,
+     "text": "CONCLUSIONS Selective serotonin reuptake inhibitors and drugs in the group of other antidepressants were associated with an increased risk of several adverse outcomes compared with tricyclic antidepressants.",
+     "score": 0.6749,
+     "parts": {
+      "words": 0.8408,
+      "coverage": 2.2693,
+      "meaning": 4.3439,
+      "meaning_title": 3.8635,
+      "closeness": 1.8394,
+      "paper_rank": 3.7453,
+      "position": 6.2469,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 2.3377,
+      "numbers": 0.0,
+      "neighbour": 0.6466
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S6",
+     "doc_id": "13883546",
+     "title": "Do Antidepressants Cure or Create Abnormal Brain States?",
+     "number": 16,
+     "text": "If antidepressants or any other psychotropic drugs could be shown to have mood-elevating effects that were long-term and not diminished by being in a depressed emotional state, this would distinguish them from psychotropic drugs that cause euphoria and might prove uniquely useful in depressed patients (see Sidebar).",
+     "score": 0.5592,
+     "parts": {
+      "words": 0.3707,
+      "coverage": 1.8657,
+      "meaning": 3.7673,
+      "meaning_title": 3.3784,
+      "closeness": 1.8131,
+      "paper_rank": 2.4968,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 4.0692,
+      "numbers": 0.0,
+      "neighbour": 0.8004
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S7",
+     "doc_id": "6191684",
+     "title": "Management of chronic tension-type headache with tricyclic antidepressant medication, stress management therapy, and their combination: a randomized controlled trial.",
+     "number": 8,
+     "text": "RESULTS Tricyclic antidepressant medication and stress management therapy each produced larger reductions in headache activity, analgesic medication use, and headache-related disability than placebo, but antidepressant medication yielded more rapid improvements in headache activity.",
+     "score": 0.5367,
+     "parts": {
+      "words": 0.5657,
+      "coverage": 1.8657,
+      "meaning": 4.8925,
+      "meaning_title": 4.1044,
+      "closeness": 1.8524,
+      "paper_rank": 0.0,
+      "position": 4.998,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 2.8572,
+      "numbers": 0.0,
+      "neighbour": 0.9
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S8",
+     "doc_id": "15984735",
+     "title": "Migraine and cardiovascular disease: systematic review and meta-analysis.",
+     "number": 17,
+     "text": "CONCLUSION Migraine is associated with a twofold increased risk of ischaemic stroke, which is only apparent among people who have migraine with aura.",
+     "score": 0.4644,
+     "parts": {
+      "words": 0.8813,
+      "coverage": 2.1904,
+      "meaning": 3.4577,
+      "meaning_title": 1.6678,
+      "closeness": 1.72,
+      "paper_rank": 1.2484,
+      "position": 6.3721,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.9912,
+      "numbers": 0.0,
+      "neighbour": 0.3659
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S9",
+     "doc_id": "5691302",
+     "title": "Antidepressant use and risk of adverse outcomes in older people: population based cohort study",
+     "number": 11,
+     "text": "The group of other antidepressants was associated with the highest adjusted hazard ratios for all cause mortality (1.66, 1.56 to 1.77), attempted suicide/self harm (5.16, 3.90 to 6.83), stroke/transient ischaemic attack (1.37, 1.22 to 1.55), fracture (1.64, 1.46 to 1.84), and epilepsy/seizures (2.24, 1.60 to 3.15), compared with when antidepressants were not being used.",
+     "score": 0.674,
+     "parts": {
+      "words": 0.3994,
+      "coverage": 1.8657,
+      "meaning": 3.9716,
+      "meaning_title": 4.0471,
+      "closeness": 1.846,
+      "paper_rank": 3.7453,
+      "position": 4.5812,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 4.6754,
+      "numbers": 0.0,
+      "neighbour": 0.9744
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "counter-check"
+    },
+    {
+     "id": "S10",
+     "doc_id": "5691302",
+     "title": "Antidepressant use and risk of adverse outcomes in older people: population based cohort study",
+     "number": 17,
+     "text": "As this is an observational study, it is susceptible to confounding by indication, channelling bias, and residual confounding, so differences in characteristics between patients prescribed different antidepressant drugs that could account for some of the associations between the drugs and the adverse outcomes may remain.",
+     "score": 0.6226,
+     "parts": {
+      "words": 0.4107,
+      "coverage": 1.8657,
+      "meaning": 3.0932,
+      "meaning_title": 2.0674,
+      "closeness": 1.7359,
+      "paper_rank": 3.7453,
+      "position": 7.0798,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 3.8962,
+      "numbers": 0.0,
+      "neighbour": 0.6886
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "counter-check"
+    },
+    {
+     "id": "S11",
+     "doc_id": "5691302",
+     "title": "Antidepressant use and risk of adverse outcomes in older people: population based cohort study",
+     "number": 10,
+     "text": "Selective serotonin reuptake inhibitors were associated with the highest adjusted hazard ratios for falls (1.66, 95% confidence interval 1.58 to 1.73) and hyponatraemia (1.52, 1.33 to 1.75) compared with when antidepressants were not being used.",
+     "score": 0.5994,
+     "parts": {
+      "words": 0.3636,
+      "coverage": 1.8657,
+      "meaning": 3.7901,
+      "meaning_title": 4.1313,
+      "closeness": 1.8507,
+      "paper_rank": 3.7453,
+      "position": 4.1651,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 3.0302,
+      "numbers": 0.0,
+      "neighbour": 0.9545
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "counter-check"
+    },
+    {
+     "id": "S12",
+     "doc_id": "5691302",
+     "title": "Antidepressant use and risk of adverse outcomes in older people: population based cohort study",
+     "number": 14,
+     "text": "Absolute risks over 1 year for all cause mortality were 7.04% for patients while not taking antidepressants, 8.12% for those taking tricyclic antidepressants, 10.61% for selective serotonin reuptake inhibitors, and 11.43% for other antidepressants.",
+     "score": 0.5914,
+     "parts": {
+      "words": 0.6623,
+      "coverage": 1.8657,
+      "meaning": 3.6226,
+      "meaning_title": 2.8312,
+      "closeness": 1.7784,
+      "paper_rank": 3.7453,
+      "position": 5.8309,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.9439,
+      "numbers": 0.0,
+      "neighbour": 0.9265
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "counter-check"
+    }
+   ],
+   "gates": [
+    {
+     "name": "shown",
+     "value": "1 of 1",
+     "limit": "all cited sentences",
+     "passed": true,
+     "blocks": true,
+     "text": "Shown: every cited sentence was on the board, its text is copied from the paper."
+    },
+    {
+     "name": "arrived",
+     "value": "yes",
+     "limit": "yes",
+     "passed": true,
+     "blocks": true,
+     "text": "Arrived: the model service did not report that a part of the question was missing."
+    },
+    {
+     "name": "strength",
+     "value": "0.77",
+     "limit": "at least 0.50",
+     "passed": true,
+     "blocks": false,
+     "text": "Strength: the core score of the cited sentence is 0.77."
+    },
+    {
+     "name": "numbers",
+     "value": "none",
+     "limit": "every number of the claim",
+     "passed": true,
+     "blocks": false,
+     "text": "Numbers: the claim has no number that must be checked."
+    },
+    {
+     "name": "key words",
+     "value": "2 of 3",
+     "limit": "at least 1",
+     "passed": true,
+     "blocks": false,
+     "text": "Key words: 2 of the 3 rarest words of the claim are in the sentence or the title. Other words for the same thing are not recognised."
+    },
+    {
+     "name": "direction",
+     "value": "not clear",
+     "limit": "not checked",
+     "passed": true,
+     "blocks": false,
+     "text": "Direction: no words like 'increases' or 'reduces' that can be compared. 'Associated with' has no direction."
+    }
+   ],
+   "funnel": {
+    "papers": 5183,
+    "candidates": 33,
+    "read": 6,
+    "sentences": 83,
+    "shown": 12,
+    "cited": 1
+   },
    "papers_read": [
     {
      "doc_id": "14606752",
@@ -52,136 +1712,523 @@
     {
      "doc_id": "6191684",
      "title": "Management of chronic tension-type headache with tricyclic antidepressant medication, stress management therapy, and their combination: a randomized controlled trial."
+    },
+    {
+     "doc_id": "22995579",
+     "title": "Amitriptyline is effective in chronic but not in episodic tension-type headache: pathogenetic implications."
     }
    ],
    "steps": [
     {
+     "round": 0,
      "by": "code",
      "did": "search",
      "text": "Antidepressants increase the severity of migraines.",
-     "papers": 5
+     "ms": 10,
+     "tokens": 0
     },
     {
+     "round": 0,
+     "by": "code",
+     "did": "core sentences",
+     "text": "78 sentences scored, 8 on the board, best core score 0.94",
+     "ms": 9,
+     "tokens": 0
+    },
+    {
+     "round": 0,
+     "by": "code",
+     "did": "floor",
+     "text": "closest sentence 0.81, not below the floor 0.69",
+     "ms": 0,
+     "tokens": 0
+    },
+    {
+     "round": 1,
      "by": "model",
      "did": "answer",
-     "text": "Tricyclic antidepressants were more likely than placebo to reduce migraine headache intensity by at least 50%, contradicting the claim that antidepressants increase migraine severity."
+     "text": "CONTRADICT with S2. Grades: S2 contradicts",
+     "ms": 11609,
+     "tokens": 1721
     },
     {
+     "round": 1,
      "by": "code",
-     "did": "confirm source",
-     "text": "Tricyclic antidepressants and headaches: systematic review and meta-analysis, sentence 9"
+     "did": "gates",
+     "text": "6 checks, warnings: none",
+     "ms": 0,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "counter-check",
+     "text": "Antidepressants reduce the severity of migraines.",
+     "ms": 20,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "core sentences",
+     "text": "4 new core sentences (S9, S10, S11, S12)",
+     "ms": 25,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "model",
+     "did": "grade",
+     "text": "Grades: none",
+     "ms": 7904,
+     "tokens": 557
     }
    ],
-   "calls": 1,
-   "tokens": 3610,
-   "seconds": 6.4,
-   "model": "deepseek-v4.1-flash"
+   "calls": 2,
+   "tokens": 2278,
+   "seconds": 19.6,
+   "model": "deepseek-v4.1-flash",
+   "abstracts": {}
   }
  },
  {
   "date": "2026-12-23",
-  "note": "A simple case: one paper says it directly, in other words (\"life span extension\").",
-  "answer": {
-   "claim": "Rapamycin delays aging in fruit flies.",
-   "status": "checked",
-   "label": "SUPPORT",
-   "reason": "Feeding rapamycin to adult Drosophila extends life span, matching the claim that rapamycin delays aging in fruit flies.",
-   "source": {
-    "doc_id": "6277638",
-    "title": "Mechanisms of Life Span Extension by Rapamycin in the Fruit Fly Drosophila melanogaster",
-    "sentences": [
-     {
-      "number": 3,
-      "text": "We show here that feeding rapamycin to adult Drosophila produces the life span extension seen in some TOR mutants."
-     }
-    ],
-    "abstract": [
-     "The target of rapamycin (TOR) pathway is a major nutrient-sensing pathway that, when genetically downregulated, increases life span in evolutionarily diverse organisms including mammals.",
-     "The central component of this pathway, TOR kinase, is the target of the inhibitory drug rapamycin, a highly specific and well-described drug approved for human use.",
-     "We show here that feeding rapamycin to adult Drosophila produces the life span extension seen in some TOR mutants.",
-     "Increase in life span by rapamycin was associated with increased resistance to both starvation and paraquat.",
-     "Analysis of the underlying mechanisms revealed that rapamycin increased longevity specifically through the TORC1 branch of the TOR pathway, through alterations to both autophagy and translation.",
-     "Rapamycin could increase life span of weak insulin/Igf signaling (IIS) pathway mutants and of flies with life span maximized by dietary restriction, indicating additional mechanisms."
-    ]
-   },
-   "closest": [],
-   "papers_read": [
-    {
-     "doc_id": "6277638",
-     "title": "Mechanisms of Life Span Extension by Rapamycin in the Fruit Fly Drosophila melanogaster"
-    },
-    {
-     "doc_id": "4434951",
-     "title": "Diverse interventions that extend mouse lifespan suppress shared age-associated epigenetic changes at critical gene regulatory regions"
-    },
-    {
-     "doc_id": "2466614",
-     "title": "Delayed and Accelerated Aging Share Common Longevity Assurance Mechanisms"
-    },
-    {
-     "doc_id": "28937856",
-     "title": "Stress-dependent regulation of FOXO transcription factors by the SIRT1 deacetylase."
-    },
-    {
-     "doc_id": "1084345",
-     "title": "Restoration of chaperone-mediated autophagy in aging liver improves cellular maintenance and hepatic function"
-    }
-   ],
-   "steps": [
-    {
-     "by": "code",
-     "did": "search",
-     "text": "Rapamycin delays aging in fruit flies.",
-     "papers": 5
-    },
-    {
-     "by": "model",
-     "did": "answer",
-     "text": "Feeding rapamycin to adult Drosophila extends life span, matching the claim that rapamycin delays aging in fruit flies."
-    },
-    {
-     "by": "code",
-     "did": "confirm source",
-     "text": "Mechanisms of Life Span Extension by Rapamycin in the Fruit Fly Drosophila melanogaster, sentence 3"
-    }
-   ],
-   "calls": 1,
-   "tokens": 1846,
-   "seconds": 4.3,
-   "model": "deepseek-v4.1-flash"
-  }
- },
- {
-  "date": "2026-12-23",
-  "note": "The first search misses the right paper. The model searches again with other words and finds it.",
+  "note": "A hard case: the marked paper is only number 9 in the first search, and only five papers are read. The hunt found it with another search and the marked sentence was shown, but the model did not accept it as proof. The experts say that it contradicts the claim, so this is a miss.",
   "answer": {
    "claim": "Pre-mRNAs associated with spliceosomal components are less stable than unassociated splicing substrates.",
    "status": "checked",
-   "label": "CONTRADICT",
-   "reason": "The sentences state that association with the splicing machinery protects Pol II-synthesized pre-mRNAs from degradation and extends half-life, contradicting the claim that spliceosomal-associated pre-mRNAs are less stable.",
-   "source": {
-    "doc_id": "4162857",
-    "title": "Linking Splicing to Pol II Transcription Stabilizes Pre-mRNAs and Influences Splicing Patterns",
-    "sentences": [
-     {
-      "number": 3,
-      "text": "Pol II-synthesized RNAs containing functional splice sites are protected from nuclear degradation, presumably because the local concentration of the splicing machinery is sufficiently high to ensure its association over interactions with nucleases."
+   "label": "NOT_ENOUGH_INFO",
+   "reason": "No sentence on the board decides the claim.",
+   "source": null,
+   "against": null,
+   "missing": "A sentence directly comparing the stability or half-life of spliceosome-associated pre-mRNA with an unassociated splicing substrate.",
+   "board": [
+    {
+     "id": "S1",
+     "doc_id": "13384318",
+     "title": "Combinatorial control of exon recognition.",
+     "number": 7,
+     "text": "To reach this flexibility, splice site selection in higher eukaryotes has evolved to depend on multiple parameters such as splice site strength, the presence or absence of splicing regulators, RNA secondary structures, the exon/intron architecture, and the process of pre-mRNA synthesis itself.",
+     "score": 0.7488,
+     "parts": {
+      "words": 0.7128,
+      "coverage": 1.4658,
+      "meaning": 4.3361,
+      "meaning_title": 5.3782,
+      "closeness": 1.8335,
+      "paper_rank": 3.7453,
+      "position": 6.5595,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 3.6364,
+      "numbers": 0.0,
+      "neighbour": 1.203
      },
-     {
-      "number": 6,
-      "text": "We propose that the connection between transcription by Pol II and pre-mRNA splicing guarantees an extended half-life and proper processing of nascent pre-mRNAs."
-     }
-    ],
-    "abstract": [
-     "RNA processing is carried out in close proximity to the site of transcription, suggesting a regulatory link between transcription and pre-mRNA splicing.",
-     "Using an in vitro transcription/splicing assay, we demonstrate that an association of RNA polymerase II (Pol II) transcription and pre-mRNA splicing is required for efficient gene expression.",
-     "Pol II-synthesized RNAs containing functional splice sites are protected from nuclear degradation, presumably because the local concentration of the splicing machinery is sufficiently high to ensure its association over interactions with nucleases.",
-     "Furthermore, the process of transcription influences alternative splicing of newly synthesized pre-mRNAs.",
-     "Because other RNA polymerases do not provide similar protection from nucleases, and their RNA products display altered splicing patterns, the link between transcription and RNA processing is RNA Pol II-specific.",
-     "We propose that the connection between transcription by Pol II and pre-mRNA splicing guarantees an extended half-life and proper processing of nascent pre-mRNAs."
-    ]
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S2",
+     "doc_id": "21330280",
+     "title": "The Spliceosome: Design Principles of a Dynamic RNP Machine",
+     "number": 3,
+     "text": "In order to provide both accuracy to the recognition of reactive splice sites in the pre-mRNA and flexibility to the choice of splice sites during alternative splicing, the spliceosome exhibits exceptional compositional and structural dynamics that are exploited during substrate-dependent complex assembly, catalytic activation, and active site remodeling.",
+     "score": 0.7136,
+     "parts": {
+      "words": 0.8579,
+      "coverage": 1.9607,
+      "meaning": 4.334,
+      "meaning_title": 5.8301,
+      "closeness": 1.8738,
+      "paper_rank": 2.4968,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 4.1559,
+      "numbers": 0.0,
+      "neighbour": 1.6275
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S3",
+     "doc_id": "29828242",
+     "title": "Analyzing mechanisms of alternative pre-mRNA splicing using in vitro splicing assays.",
+     "number": 6,
+     "text": "Analyses of various experimental designs are presented to highlight the approaches taken to gain insights into the mechanisms by which splice site recognition and activation are communicated with the general splicing machinery.",
+     "score": 0.7016,
+     "parts": {
+      "words": 0.349,
+      "coverage": 0.576,
+      "meaning": 3.8813,
+      "meaning_title": 5.3775,
+      "closeness": 1.8335,
+      "paper_rank": 4.9937,
+      "position": 6.4253,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.7704,
+      "numbers": 0.0,
+      "neighbour": 1.2665
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S4",
+     "doc_id": "21330280",
+     "title": "The Spliceosome: Design Principles of a Dynamic RNP Machine",
+     "number": 2,
+     "text": "Whereas most RNP enzymes are stable in composition and harbor preformed active sites, the spliceosome, which removes noncoding introns from precursor messenger RNAs (pre-mRNAs), follows fundamentally different strategies.",
+     "score": 0.6978,
+     "parts": {
+      "words": 0.6421,
+      "coverage": 1.3686,
+      "meaning": 5.1855,
+      "meaning_title": 6.9004,
+      "closeness": 1.9691,
+      "paper_rank": 2.4968,
+      "position": 4.998,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.4245,
+      "numbers": 0.0,
+      "neighbour": 1.3751
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S5",
+     "doc_id": "29828242",
+     "title": "Analyzing mechanisms of alternative pre-mRNA splicing using in vitro splicing assays.",
+     "number": 7,
+     "text": "Methods to measure the kinetics of splicing, to observe the formation of the pre-spliceosomal complexes, and to manipulate and modify the in vitro system to resolve the regulatory influences in alternative splicing are presented.",
+     "score": 0.6924,
+     "parts": {
+      "words": 0.9861,
+      "coverage": 2.0196,
+      "meaning": 3.2995,
+      "meaning_title": 5.1808,
+      "closeness": 1.8158,
+      "paper_rank": 4.9937,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.9439,
+      "numbers": 0.0,
+      "neighbour": 1.2683
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S6",
+     "doc_id": "13384318",
+     "title": "Combinatorial control of exon recognition.",
+     "number": 6,
+     "text": "This extensive alternative splicing implies a significant flexibility of the spliceosome to identify and process exons within a given pre-mRNA.",
+     "score": 0.6473,
+     "parts": {
+      "words": 0.7796,
+      "coverage": 1.4658,
+      "meaning": 3.7927,
+      "meaning_title": 5.1008,
+      "closeness": 1.8087,
+      "paper_rank": 3.7453,
+      "position": 5.6224,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.7315,
+      "numbers": 0.0,
+      "neighbour": 1.2685
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S7",
+     "doc_id": "4067274",
+     "title": "Spliceosome assembly pathways for different types of alternative splicing converge during commitment to splice site pairing in the A complex.",
+     "number": 7,
+     "text": "These results identify the A complex as the spliceosomal assembly step dedicated to splice site pairing and suggest that ATP hydrolysis locks splice sites into a splicing pattern after stable U2 snRNP association to the branch point.",
+     "score": 0.6143,
+     "parts": {
+      "words": 0.9451,
+      "coverage": 2.0121,
+      "meaning": 3.7133,
+      "meaning_title": 5.3865,
+      "closeness": 1.8342,
+      "paper_rank": 1.2484,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 3.2037,
+      "numbers": 0.0,
+      "neighbour": 1.3002
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S8",
+     "doc_id": "16929739",
+     "title": "Corresponding Author:",
+     "number": 7,
+     "text": "However, there is no evidence as yet to suggest that minor (U12-dependent) splicing was present in the eukaryotic ancestor.",
+     "score": 0.491,
+     "parts": {
+      "words": 0.3157,
+      "coverage": 0.576,
+      "meaning": 3.4235,
+      "meaning_title": 5.9944,
+      "closeness": 1.8883,
+      "paper_rank": 0.0,
+      "position": 5.8309,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.6452,
+      "numbers": 0.0,
+      "neighbour": 1.0097
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S9",
+     "doc_id": "4067274",
+     "title": "Spliceosome assembly pathways for different types of alternative splicing converge during commitment to splice site pairing in the A complex.",
+     "number": 6,
+     "text": "Using the ATP analog ATPgammaS, we showed that ATP hydrolysis is required for splice site pairing independent from U2 snRNP binding to the pre-mRNA.",
+     "score": 0.6056,
+     "parts": {
+      "words": 0.7216,
+      "coverage": 1.4658,
+      "meaning": 3.5116,
+      "meaning_title": 5.5127,
+      "closeness": 1.8455,
+      "paper_rank": 1.2484,
+      "position": 6.4253,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 2.078,
+      "numbers": 0.0,
+      "neighbour": 1.2704
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S10",
+     "doc_id": "29828242",
+     "title": "Analyzing mechanisms of alternative pre-mRNA splicing using in vitro splicing assays.",
+     "number": 3,
+     "text": "Importantly, modifications in reaction conditions can lead to the accumulation, isolation, and characterization of reaction intermediates, a prerequisite for gaining mechanistic insights into how the spliceosome carries out intron removal, and how regulatory elements assist the general splicing machinery in defining splice sites and alternative exons.",
+     "score": 0.5969,
+     "parts": {
+      "words": 0.2951,
+      "coverage": 0.576,
+      "meaning": 3.0651,
+      "meaning_title": 5.2015,
+      "closeness": 1.8178,
+      "paper_rank": 4.9937,
+      "position": 3.213,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 3.9829,
+      "numbers": 0.0,
+      "neighbour": 1.2262
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S11",
+     "doc_id": "4067274",
+     "title": "Spliceosome assembly pathways for different types of alternative splicing converge during commitment to splice site pairing in the A complex.",
+     "number": 3,
+     "text": "To determine when splice sites become functionally paired, we carried out a series of kinetic trap experiments using pre-mRNAs that undergo alternative 5' splice site selection or alternative exon inclusion.",
+     "score": 0.5285,
+     "parts": {
+      "words": 0.7149,
+      "coverage": 1.4658,
+      "meaning": 4.1546,
+      "meaning_title": 5.7605,
+      "closeness": 1.8676,
+      "paper_rank": 1.2484,
+      "position": 3.213,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.5974,
+      "numbers": 0.0,
+      "neighbour": 1.3222
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S12",
+     "doc_id": "4162857",
+     "title": "Linking Splicing to Pol II Transcription Stabilizes Pre-mRNAs and Influences Splicing Patterns",
+     "number": 4,
+     "text": "Furthermore, the process of transcription influences alternative splicing of newly synthesized pre-mRNAs.",
+     "score": 0.5209,
+     "parts": {
+      "words": 0.8733,
+      "coverage": 1.4658,
+      "meaning": 4.2277,
+      "meaning_title": 6.2186,
+      "closeness": 1.9084,
+      "paper_rank": 0.0,
+      "position": 4.998,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.039,
+      "numbers": 0.0,
+      "neighbour": 1.3892
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S13",
+     "doc_id": "29828242",
+     "title": "Analyzing mechanisms of alternative pre-mRNA splicing using in vitro splicing assays.",
+     "number": 4,
+     "text": "These considerable experimental advantages have made the in vitro splicing system a standard assay, even though this approach is independent from RNA transcription and other RNA processing events, and in some respects deviates from the natural process of mRNA biogenesis.",
+     "score": 0.6021,
+     "parts": {
+      "words": 0.3967,
+      "coverage": 0.9796,
+      "meaning": 2.335,
+      "meaning_title": 5.0062,
+      "closeness": 1.8003,
+      "paper_rank": 4.9937,
+      "position": 4.2836,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 3.4634,
+      "numbers": 0.0,
+      "neighbour": 1.2665
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S14",
+     "doc_id": "4162857",
+     "title": "Linking Splicing to Pol II Transcription Stabilizes Pre-mRNAs and Influences Splicing Patterns",
+     "number": 6,
+     "text": "We propose that the connection between transcription by Pol II and pre-mRNA splicing guarantees an extended half-life and proper processing of nascent pre-mRNAs.",
+     "score": 0.5135,
+     "parts": {
+      "words": 0.8987,
+      "coverage": 1.4658,
+      "meaning": 3.8025,
+      "meaning_title": 5.9461,
+      "closeness": 1.8841,
+      "paper_rank": 0.0,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.9912,
+      "numbers": 0.0,
+      "neighbour": 1.2195
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S15",
+     "doc_id": "7860396",
+     "title": "Functional coupling of RNAP II transcription to spliceosome assembly.",
+     "number": 6,
+     "text": "We conclude that RNAP II mediates the functional coupling of transcription to splicing by directing the nascent pre-mRNA into spliceosome assembly, thereby bypassing interaction of the pre-mRNA with the inhibitory hnRNP proteins.",
+     "score": 0.5017,
+     "parts": {
+      "words": 0.8194,
+      "coverage": 1.4658,
+      "meaning": 3.6838,
+      "meaning_title": 4.7861,
+      "closeness": 1.7807,
+      "paper_rank": 0.0,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 2.7704,
+      "numbers": 0.0,
+      "neighbour": 1.0011
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S16",
+     "doc_id": "7860396",
+     "title": "Functional coupling of RNAP II transcription to spliceosome assembly.",
+     "number": 4,
+     "text": "In contrast, nascent pre-mRNA synthesized by T7 RNA polymerase is quantitatively assembled into the nonspecific H complex, which consists of heterogeneous nuclear ribonucleoprotein (hnRNP) proteins and is inhibitory for spliceosome assembly.",
+     "score": 0.4946,
+     "parts": {
+      "words": 0.4099,
+      "coverage": 0.8899,
+      "meaning": 3.7833,
+      "meaning_title": 5.4913,
+      "closeness": 1.8436,
+      "paper_rank": 0.0,
+      "position": 4.998,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.6842,
+      "numbers": 0.0,
+      "neighbour": 1.2392
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    }
+   ],
+   "gates": [],
+   "funnel": {
+    "papers": 5183,
+    "candidates": 48,
+    "read": 7,
+    "sentences": 46,
+    "shown": 16,
+    "cited": 0
    },
-   "closest": [],
    "papers_read": [
     {
      "doc_id": "29828242",
@@ -206,72 +2253,539 @@
     {
      "doc_id": "4162857",
      "title": "Linking Splicing to Pol II Transcription Stabilizes Pre-mRNAs and Influences Splicing Patterns"
+    },
+    {
+     "doc_id": "7860396",
+     "title": "Functional coupling of RNAP II transcription to spliceosome assembly."
     }
    ],
    "steps": [
     {
+     "round": 0,
      "by": "code",
      "did": "search",
      "text": "Pre-mRNAs associated with spliceosomal components are less stable than unassociated splicing substrates.",
-     "papers": 5
+     "ms": 25,
+     "tokens": 0
     },
     {
+     "round": 0,
+     "by": "code",
+     "did": "core sentences",
+     "text": "34 sentences scored, 8 on the board, best core score 0.75",
+     "ms": 13,
+     "tokens": 0
+    },
+    {
+     "round": 0,
+     "by": "code",
+     "did": "floor",
+     "text": "closest sentence 0.80, not below the floor 0.69",
+     "ms": 0,
+     "tokens": 0
+    },
+    {
+     "round": 1,
      "by": "model",
      "did": "search",
-     "text": "pre-mRNA stability spliceosome association unassociated splicing substrate degradation"
+     "text": "pre-mRNA stability degradation spliceosome association unbound splicing substrate. Grades: none",
+     "ms": 8462,
+     "tokens": 1198
     },
     {
+     "round": 1,
      "by": "code",
      "did": "search",
-     "text": "pre-mRNA stability spliceosome association unassociated splicing substrate degradation",
-     "papers": 1
+     "text": "pre-mRNA stability degradation spliceosome association unbound splicing substrate",
+     "ms": 24,
+     "tokens": 0
     },
     {
-     "by": "model",
-     "did": "answer",
-     "text": "The sentences state that association with the splicing machinery protects Pol II-synthesized pre-mRNAs from degradation and extends half-life, contradicting the claim that spliceosomal-associated pre-mRNAs are less stable."
-    },
-    {
+     "round": 1,
      "by": "code",
-     "did": "confirm source",
-     "text": "Linking Splicing to Pol II Transcription Stabilizes Pre-mRNAs and Influences Splicing Patterns, sentence 3, 6"
+     "did": "core sentences",
+     "text": "4 new core sentences (S9, S10, S11, S12) from 1 new papers, best core score 0.75 -> 0.75",
+     "ms": 25,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "model",
+     "did": "search",
+     "text": "spliceosome-bound versus free pre-mRNA half-life degradation lability. Grades: none",
+     "ms": 7304,
+     "tokens": 1695
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "search",
+     "text": "spliceosome-bound versus free pre-mRNA half-life degradation lability",
+     "ms": 24,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "core sentences",
+     "text": "4 new core sentences (S13, S14, S15, S16) from 1 new papers, best core score 0.75 -> 0.75",
+     "ms": 26,
+     "tokens": 0
+    },
+    {
+     "round": 3,
+     "by": "model",
+     "did": "stop",
+     "text": "missing: A sentence directly comparing the stability or half-life of spliceosome-associated pre-mRNA with an unassociated splicing substrate.. Grades: none",
+     "ms": 21271,
+     "tokens": 3004
     }
    ],
-   "calls": 2,
-   "tokens": 3654,
-   "seconds": 16.9,
-   "model": "deepseek-v4.1-flash"
+   "calls": 3,
+   "tokens": 5897,
+   "seconds": 37.2,
+   "model": "deepseek-v4.1-flash",
+   "abstracts": {}
   }
  },
  {
   "date": "2026-12-23",
-  "note": "A miss: the library has a paper that supports this claim. The model searched again twice and did not find it. In an earlier test run it did.",
+  "note": "A harder case: the marked paper, which supports the claim, is only number 21 in the first search. The two searches of the model did not find it, so this is a miss.",
   "answer": {
    "claim": "Systemic lupus erythematosus is a risk factor for cardiovascular disease.",
    "status": "checked",
    "label": "NOT_ENOUGH_INFO",
-   "reason": "The shown papers discuss SLE pathogenesis and atherosclerosis mechanisms but do not directly establish SLE as a risk factor for cardiovascular disease.",
+   "reason": "No sentence on the board decides the claim.",
    "source": null,
-   "closest": [
+   "against": null,
+   "missing": "A sentence stating that systemic lupus erythematosus patients have an increased risk (or incidence) of cardiovascular disease, or that SLE is an independent risk factor for cardiovascular events.",
+   "board": [
     {
-     "doc_id": "14938990",
-     "title": "Upregulated PD-1 Expression Is Associated with the Development of Systemic Lupus Erythematosus, but Not the PD-1.1 Allele of the PDCD1 Gene",
-     "number": 1,
-     "text": "Systemic lupus erythematosus (SLE) is a multisystem autoimmune disease with complicated genetic inheritance."
+     "id": "S1",
+     "doc_id": "23785605",
+     "title": "Cardiovascular risk factors and migraine: the GEM population-based study.",
+     "number": 7,
+     "text": "Measured cardiovascular risk factors included blood pressure (BP), serum total and high-density lipoprotein cholesterol (TC, HDL), smoking, oral contraceptive use, and the Framingham risk score for myocardial infarction or coronary heart disease (CHD) death.",
+     "score": 0.6849,
+     "parts": {
+      "words": 0.8716,
+      "coverage": 1.8457,
+      "meaning": 4.7805,
+      "meaning_title": 6.9004,
+      "closeness": 1.8831,
+      "paper_rank": 2.4968,
+      "position": 4.7708,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.9439,
+      "numbers": 0.0,
+      "neighbour": 0.4868
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
     },
     {
-     "doc_id": "28149602",
-     "title": "The role of neutrophils in the pathogenesis of systemic lupus erythematosus.",
-     "number": 1,
-     "text": "PURPOSE OF REVIEW Recent discoveries implicate neutrophils as important regulators of innate and adaptive immunity and in the development of organ damage in systemic autoimmune diseases, including systemic lupus erythematosus (SLE)."
+     "id": "S2",
+     "doc_id": "25451374",
+     "title": "Cardiovascular risk and events in 17 low-, middle-, and high-income countries.",
+     "number": 10,
+     "text": "CONCLUSIONS Although the risk-factor burden was lowest in low-income countries, the rates of major cardiovascular disease and death were substantially higher in low-income countries than in high-income countries.",
+     "score": 0.672,
+     "parts": {
+      "words": 0.9425,
+      "coverage": 1.8457,
+      "meaning": 3.5469,
+      "meaning_title": 3.6917,
+      "closeness": 1.7507,
+      "paper_rank": 4.9937,
+      "position": 6.2469,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 2.4245,
+      "numbers": 0.0,
+      "neighbour": 0.603
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
     },
     {
-     "doc_id": "5448119",
-     "title": "A large-scale replication study identifies TNIP1, PRDM1, JAZF1, UHRF1BP1 and IL10 as risk loci for systemic lupus erythematosus",
-     "number": 1,
-     "text": "Genome-wide association studies have recently identified at least 15 susceptibility loci for systemic lupus erythematosus (SLE)."
+     "id": "S3",
+     "doc_id": "25451374",
+     "title": "Cardiovascular risk and events in 17 low-, middle-, and high-income countries.",
+     "number": 11,
+     "text": "The high burden of risk factors in high-income countries may have been mitigated by better control of risk factors and more frequent use of proven pharmacologic therapies and revascularization.",
+     "score": 0.5854,
+     "parts": {
+      "words": 0.6261,
+      "coverage": 0.7607,
+      "meaning": 3.1362,
+      "meaning_title": 2.5566,
+      "closeness": 1.7038,
+      "paper_rank": 4.9937,
+      "position": 6.8721,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.5107,
+      "numbers": 0.0,
+      "neighbour": 0.8707
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S4",
+     "doc_id": "25300664",
+     "title": "Chronic renal failure accelerates atherogenesis in apolipoprotein E-deficient mice.",
+     "number": 15,
+     "text": "On multiple linear regression analysis, only plasma urea was a significant predictor of aortic plaque area fraction.",
+     "score": 0.5851,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 4.0074,
+      "meaning_title": 5.1974,
+      "closeness": 1.8128,
+      "paper_rank": 3.7453,
+      "position": 6.2469,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.4717,
+      "numbers": 0.0,
+      "neighbour": 0.9897
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S5",
+     "doc_id": "23785605",
+     "title": "Cardiovascular risk factors and migraine: the GEM population-based study.",
+     "number": 9,
+     "text": "Migraineurs with aura were more likely to have an unfavorable cholesterol profile (TC > or = 240 mg/dL [OR = 1.43 (0.97 to 2.1)], TC:HDL ratio > 5.0 [OR = 1.64 (1.1 to 2.4)]), have elevated BP (systolic BP > 140 mm Hg or diastolic BP > 90 mm Hg [OR = 1.76 (1.04 to 3.0)]), and report a history of early onset CHD or stroke (OR = 3.96 [1.1 to 14.3]); female migraineurs with aura were more likely to be using oral contraceptives (OR = 2.06 [1.05 to 4.0]).",
+     "score": 0.5652,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 3.7372,
+      "meaning_title": 2.9472,
+      "closeness": 1.72,
+      "paper_rank": 2.4968,
+      "position": 6.1337,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 5.1949,
+      "numbers": 0.0,
+      "neighbour": 1.2017
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S6",
+     "doc_id": "25300664",
+     "title": "Chronic renal failure accelerates atherogenesis in apolipoprotein E-deficient mice.",
+     "number": 14,
+     "text": "Both variables correlated with aortic plaque area fraction (r(2) = 0.5, P < 0.001 and r(2) = 0.3, P < 0.001, respectively) and with each other (r(2) = 0.5, P < 0.001).",
+     "score": 0.5537,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 3.5495,
+      "meaning_title": 4.1961,
+      "closeness": 1.7716,
+      "paper_rank": 3.7453,
+      "position": 5.8309,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.7704,
+      "numbers": 0.0,
+      "neighbour": 1.2258
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S7",
+     "doc_id": "4506414",
+     "title": "Blood pressure and incidence of twelve cardiovascular diseases: lifetime risks, healthy life-years lost, and age-specific associations in 1·25 million people",
+     "number": 14,
+     "text": "INTERPRETATION The widely held assumptions that blood pressure has strong associations with the occurrence of all cardiovascular diseases across a wide age range, and that diastolic and systolic associations are concordant, are not supported by the findings of this high-resolution study.",
+     "score": 0.553,
+     "parts": {
+      "words": 0.4908,
+      "coverage": 1.0849,
+      "meaning": 4.0421,
+      "meaning_title": 3.9601,
+      "closeness": 1.7617,
+      "paper_rank": 1.2484,
+      "position": 6.1735,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 3.5497,
+      "numbers": 0.0,
+      "neighbour": 0.7596
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S8",
+     "doc_id": "471921",
+     "title": "Air pollution and cardiovascular disease: a statement for healthcare professionals from the Expert Panel on Population and Prevention Science of the American Heart Association.",
+     "number": 3,
+     "text": "Several plausible mechanistic pathways have been described, including enhanced coagulation/thrombosis, a propensity for arrhythmias, acute arterial vasoconstriction, systemic inflammatory responses, and the chronic promotion of atherosclerosis.",
+     "score": 0.3534,
+     "parts": {
+      "words": 0.3775,
+      "coverage": 0.8375,
+      "meaning": 3.6278,
+      "meaning_title": 4.1837,
+      "closeness": 1.7711,
+      "paper_rank": 0.0,
+      "position": 3.213,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.251,
+      "numbers": 0.0,
+      "neighbour": 0.8925
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S9",
+     "doc_id": "72933407",
+     "title": "Novel Risk Factors for Systemic Atherosclerosis: A Comparison of C-Reactive Protein, Fibrinogen, Homocysteine, Lipoprotein(a), and Standard Cholesterol Screening as Predictors of Peripheral Arterial Disease",
+     "number": 6,
+     "text": "In assessing joint effects, addition of CRP to standard lipid screening significantly improved risk prediction models based on lipid screening alone (P<.001).ConclusionsOf 11 atherothrombotic biomarkers assessed at baseline, the total cholesterol–HDL-C ratio and CRP were the strongest independent predictors of development of peripheral arterial disease.",
+     "score": 0.6622,
+     "parts": {
+      "words": 0.18,
+      "coverage": 0.7856,
+      "meaning": 4.3989,
+      "meaning_title": 6.6734,
+      "closeness": 1.8728,
+      "paper_rank": 0.0,
+      "position": 6.4253,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 3.8962,
+      "numbers": 0.0,
+      "neighbour": 1.5232
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S10",
+     "doc_id": "7757997",
+     "title": "Report of the National Heart, Lung, and Blood Institute Workshop on Lipoprotein(a) and Cardiovascular Disease: recent advances and future directions.",
+     "number": 5,
+     "text": "A workshop was recently convened by the National Heart, Lung, and Blood Institute (NHLBI) to evaluate our current understanding of Lp(a) as a risk factor for atherosclerotic disorders; to determine how future studies could be designed to more clearly define the extent to which, and mechanisms by which, Lp(a) participates in these processes; and to present the results of the NHLBI-supported program for the evaluation and standardization of Lp(a) immunoassays.",
+     "score": 0.622,
+     "parts": {
+      "words": 0.1834,
+      "coverage": 0.7607,
+      "meaning": 4.3817,
+      "meaning_title": 5.383,
+      "closeness": 1.8146,
+      "paper_rank": 0.0,
+      "position": 6.2469,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 5.1949,
+      "numbers": 0.0,
+      "neighbour": 0.5994
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S11",
+     "doc_id": "72933407",
+     "title": "Novel Risk Factors for Systemic Atherosclerosis: A Comparison of C-Reactive Protein, Fibrinogen, Homocysteine, Lipoprotein(a), and Standard Cholesterol Screening as Predictors of Peripheral Arterial Disease",
+     "number": 5,
+     "text": "In multivariable analyses, the total cholesterol–HDL-C ratio was the strongest lipid predictor of risk (relative risk [RR] for those in the highest vs lowest quartile, 3.9; 95% confidence interval [CI], 1.7-8.6), while CRP was the strongest nonlipid predictor (RR for the highest vs lowest quartile, 2.8; 95% CI, 1.3-5.9).",
+     "score": 0.5631,
+     "parts": {
+      "words": 0.1311,
+      "coverage": 0.4517,
+      "meaning": 3.605,
+      "meaning_title": 6.1586,
+      "closeness": 1.8497,
+      "paper_rank": 0.0,
+      "position": 5.3548,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 4.2427,
+      "numbers": 0.0,
+      "neighbour": 1.574
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S12",
+     "doc_id": "12130200",
+     "title": "A prospective study of plasma homocyst(e)ine and risk of myocardial infarction in US physicians.",
+     "number": 13,
+     "text": "CONCLUSIONS Moderately high levels of plasma homocyst(e)ine are associated with subsequent risk of MI independent of other coronary risk factors.",
+     "score": 0.5425,
+     "parts": {
+      "words": 0.3283,
+      "coverage": 0.7607,
+      "meaning": 4.4979,
+      "meaning_title": 5.2788,
+      "closeness": 1.8099,
+      "paper_rank": 0.0,
+      "position": 6.9613,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.7315,
+      "numbers": 0.0,
+      "neighbour": 0.8403
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S13",
+     "doc_id": "25300664",
+     "title": "Chronic renal failure accelerates atherogenesis in apolipoprotein E-deficient mice.",
+     "number": 16,
+     "text": "In conclusion, the present findings suggest that uremia markedly accelerates atherogenesis in apolipoprotein E-deficient mice.",
+     "score": 0.5597,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 4.0514,
+      "meaning_title": 3.9029,
+      "closeness": 1.7001,
+      "paper_rank": 3.7453,
+      "position": 6.6637,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.2987,
+      "numbers": 0.0,
+      "neighbour": 1.356
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S14",
+     "doc_id": "25300664",
+     "title": "Chronic renal failure accelerates atherogenesis in apolipoprotein E-deficient mice.",
+     "number": 13,
+     "text": "Plasma urea and cholesterol concentrations were elevated 2.6-fold (P < 0.001) and 1.5-fold (P < 0.001) in CRF compared with no-surgery mice.",
+     "score": 0.5522,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 4.0634,
+      "meaning_title": 4.9566,
+      "closeness": 1.7644,
+      "paper_rank": 3.7453,
+      "position": 5.414,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.905,
+      "numbers": 0.0,
+      "neighbour": 1.1965
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S15",
+     "doc_id": "25300664",
+     "title": "Chronic renal failure accelerates atherogenesis in apolipoprotein E-deficient mice.",
+     "number": 18,
+     "text": "Thus, the CRF apolipoprotein E-deficient mouse is a new model for studying the pathogenesis of accelerated atherosclerosis in uremia.",
+     "score": 0.5227,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 4.0048,
+      "meaning_title": 4.7689,
+      "closeness": 1.7529,
+      "paper_rank": 3.7453,
+      "position": 7.4966,
+      "last": -2.805,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 1.6452,
+      "numbers": 0.0,
+      "neighbour": 1.0126
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S16",
+     "doc_id": "25300664",
+     "title": "Chronic renal failure accelerates atherogenesis in apolipoprotein E-deficient mice.",
+     "number": 17,
+     "text": "This effect could not be fully explained by changes in BP, plasma homocysteine levels, or total plasma cholesterol concentrations.",
+     "score": 0.5195,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 2.4636,
+      "meaning_title": 4.2934,
+      "closeness": 1.7239,
+      "paper_rank": 3.7453,
+      "position": 7.0798,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.6452,
+      "numbers": 0.0,
+      "neighbour": 1.1248
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
     }
    ],
+   "gates": [],
+   "funnel": {
+    "papers": 5183,
+    "candidates": 55,
+    "read": 12,
+    "sentences": 131,
+    "shown": 16,
+    "cited": 0
+   },
    "papers_read": [
     {
      "doc_id": "25451374",
@@ -294,22 +2808,6 @@
      "title": "Air pollution and cardiovascular disease: a statement for healthcare professionals from the Expert Panel on Population and Prevention Science of the American Heart Association."
     },
     {
-     "doc_id": "16760369",
-     "title": "Comparative determinants of 4-year cardiovascular event rates in stable outpatients at risk of or with atherothrombosis."
-    },
-    {
-     "doc_id": "14938990",
-     "title": "Upregulated PD-1 Expression Is Associated with the Development of Systemic Lupus Erythematosus, but Not the PD-1.1 Allele of the PDCD1 Gene"
-    },
-    {
-     "doc_id": "28149602",
-     "title": "The role of neutrophils in the pathogenesis of systemic lupus erythematosus."
-    },
-    {
-     "doc_id": "38630735",
-     "title": "A prospective natural-history study of coronary atherosclerosis."
-    },
-    {
      "doc_id": "72933407",
      "title": "Novel Risk Factors for Systemic Atherosclerosis: A Comparison of C-Reactive Protein, Fibrinogen, Homocysteine, Lipoprotein(a), and Standard Cholesterol Screening as Predictors of Peripheral Arterial Disease"
     },
@@ -320,83 +2818,447 @@
     {
      "doc_id": "12130200",
      "title": "A prospective study of plasma homocyst(e)ine and risk of myocardial infarction in US physicians."
+    },
+    {
+     "doc_id": "7757997",
+     "title": "Report of the National Heart, Lung, and Blood Institute Workshop on Lipoprotein(a) and Cardiovascular Disease: recent advances and future directions."
+    },
+    {
+     "doc_id": "43629704",
+     "title": "Prevention of coronary heart disease with pravastatin in men with hypercholesterolemia. West of Scotland Coronary Prevention Study Group."
+    },
+    {
+     "doc_id": "44624045",
+     "title": "Risk of hospitalization or death from ischemic heart disease among British vegetarians and nonvegetarians: results from the EPIC-Oxford cohort study."
+    },
+    {
+     "doc_id": "5884524",
+     "title": "Impact of diabetes on long-term prognosis in patients with unstable angina and non-Q-wave myocardial infarction: results of the OASIS (Organization to Assess Strategies for Ischemic Syndromes) Registry."
     }
    ],
    "steps": [
     {
+     "round": 0,
      "by": "code",
      "did": "search",
      "text": "Systemic lupus erythematosus is a risk factor for cardiovascular disease.",
-     "papers": 5
+     "ms": 51,
+     "tokens": 0
     },
     {
+     "round": 0,
      "by": "code",
-     "did": "reject",
-     "text": "the search words \"systemic lupus erythematosus cardiovascular disease risk factor\" were already used, use others or finish"
+     "did": "core sentences",
+     "text": "65 sentences scored, 8 on the board, best core score 0.68",
+     "ms": 19,
+     "tokens": 0
     },
     {
+     "round": 0,
+     "by": "code",
+     "did": "floor",
+     "text": "closest sentence 0.77, not below the floor 0.69",
+     "ms": 0,
+     "tokens": 0
+    },
+    {
+     "round": 1,
      "by": "model",
      "did": "search",
-     "text": "lupus autoimmune disease atherosclerosis cardiovascular events cohort"
+     "text": "systemic lupus erythematosus cardiovascular disease risk. Grades: none",
+     "ms": 3203,
+     "tokens": 1098
     },
     {
-     "by": "code",
-     "did": "search",
-     "text": "lupus autoimmune disease atherosclerosis cardiovascular events cohort",
-     "papers": 4
-    },
-    {
-     "by": "model",
-     "did": "search",
-     "text": "systemic lupus erythematosus cardiovascular disease risk"
-    },
-    {
+     "round": 1,
      "by": "code",
      "did": "search",
      "text": "systemic lupus erythematosus cardiovascular disease risk",
-     "papers": 3
+     "ms": 51,
+     "tokens": 0
     },
     {
+     "round": 1,
+     "by": "code",
+     "did": "core sentences",
+     "text": "4 new core sentences (S9, S10, S11, S12) from 4 new papers, best core score 0.68 -> 0.68",
+     "ms": 39,
+     "tokens": 0
+    },
+    {
+     "round": 2,
      "by": "model",
-     "did": "abstain",
-     "text": "The shown papers discuss SLE pathogenesis and atherosclerosis mechanisms but do not directly establish SLE as a risk factor for cardiovascular disease."
+     "did": "search",
+     "text": "lupus patients increased risk of coronary heart disease myocardial infarction. Grades: none",
+     "ms": 4248,
+     "tokens": 1633
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "search",
+     "text": "lupus patients increased risk of coronary heart disease myocardial infarction",
+     "ms": 49,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "core sentences",
+     "text": "4 new core sentences (S13, S14, S15, S16) from 3 new papers, best core score 0.68 -> 0.68",
+     "ms": 40,
+     "tokens": 0
+    },
+    {
+     "round": 3,
+     "by": "model",
+     "did": "stop",
+     "text": "missing: A sentence stating that systemic lupus erythematosus patients have an increased risk (or incidence) of cardiovascular disease, or that SLE is an independent risk factor for cardiovascular events.. Grades: none",
+     "ms": 9795,
+     "tokens": 1894
     }
    ],
-   "calls": 4,
-   "tokens": 17951,
-   "seconds": 49.1,
-   "model": "deepseek-v4.1-flash"
+   "calls": 3,
+   "tokens": 4625,
+   "seconds": 17.5,
+   "model": "deepseek-v4.1-flash",
+   "abstracts": {}
   }
  },
  {
   "date": "2026-12-23",
-  "note": "The model searches several times and then says that no paper decides the claim.",
+  "note": "The experts marked no sentence for this claim. The expected answer is that nothing in the library decides it.",
   "answer": {
    "claim": "In the UK, drowning affects boys and girls equally.",
    "status": "checked",
    "label": "NOT_ENOUGH_INFO",
-   "reason": "The only UK drowning paper shown reports child drowning deaths but gives no sex distribution, so the sentences do not decide whether boys and girls are equally affected.",
+   "reason": "No sentence on the board decides the claim.",
    "source": null,
-   "closest": [
+   "against": null,
+   "missing": "A sentence reporting sex-specific UK drowning deaths or rates for boys and girls.",
+   "board": [
     {
-     "doc_id": "8428935",
-     "title": "Relationship of physical activity and television watching with body weight and level of fatness among children: results from the Third National Health and Nutrition Examination Survey.",
-     "number": 9,
-     "text": "Twenty percent of US children participated in 2 or fewer bouts of vigorous activity perweek, and the rate was higher in girls (26%) than in boys (17%)."
+     "id": "S1",
+     "doc_id": "42291761",
+     "title": "Preventing deaths by drowning in children in the United Kingdom: have we made progress in 10 years? Population based incidence study.",
+     "number": 3,
+     "text": "In 1988-9, two of the authors (AMK and JRS) combined information from national statistical offices, police forces (Royal Life Saving Society), and from a press cutting service (Royal Society for Prevention of Accidents) for a detailed analysis of deaths by drowning in children.1, 2, 3 This analysis found that 149 children had drowned in the United Kingdom during 1998-9.",
+     "score": 0.8236,
+     "parts": {
+      "words": 0.488,
+      "coverage": 1.3394,
+      "meaning": 5.1855,
+      "meaning_title": 6.6789,
+      "closeness": 1.9222,
+      "paper_rank": 4.9937,
+      "position": 3.7483,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 5.1081,
+      "numbers": 0.0,
+      "neighbour": 1.6254
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
     },
     {
+     "id": "S2",
+     "doc_id": "42291761",
+     "title": "Preventing deaths by drowning in children in the United Kingdom: have we made progress in 10 years? Population based incidence study.",
+     "number": 5,
+     "text": "Over the past 10 years there have been initiatives on children's safety in water, particularly swimming.",
+     "score": 0.6342,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 3.0123,
+      "meaning_title": 6.3297,
+      "closeness": 1.8789,
+      "paper_rank": 4.9937,
+      "position": 6.2469,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.3855,
+      "numbers": 0.0,
+      "neighbour": 1.6275
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S3",
+     "doc_id": "42291761",
+     "title": "Preventing deaths by drowning in children in the United Kingdom: have we made progress in 10 years? Population based incidence study.",
+     "number": 4,
+     "text": "It also identified a safety agenda, which focused on young children in garden ponds and pools and on older children swimming without supervision.",
+     "score": 0.5553,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 1.8927,
+      "meaning_title": 5.8646,
+      "closeness": 1.8217,
+      "paper_rank": 4.9937,
+      "position": 4.998,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.9912,
+      "numbers": 0.0,
+      "neighbour": 1.5753
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S4",
      "doc_id": "8428935",
      "title": "Relationship of physical activity and television watching with body weight and level of fatness among children: results from the Third National Health and Nutrition Examination Survey.",
      "number": 12,
-     "text": "Boys and girls who watch 4 or more hours of television each day had greater body fat (P<.001) and had a greater body mass index (P<.001) than those who watched less than 2 hours per day."
+     "text": "Boys and girls who watch 4 or more hours of television each day had greater body fat (P<.001) and had a greater body mass index (P<.001) than those who watched less than 2 hours per day.",
+     "score": 0.5307,
+     "parts": {
+      "words": 0.6942,
+      "coverage": 2.0407,
+      "meaning": 2.3133,
+      "meaning_title": 2.5821,
+      "closeness": 1.4173,
+      "paper_rank": 3.7453,
+      "position": 5.9973,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 3.1169,
+      "numbers": 0.0,
+      "neighbour": 0.5032
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
     },
     {
+     "id": "S5",
+     "doc_id": "8428935",
+     "title": "Relationship of physical activity and television watching with body weight and level of fatness among children: results from the Third National Health and Nutrition Examination Survey.",
+     "number": 9,
+     "text": "Twenty percent of US children participated in 2 or fewer bouts of vigorous activity perweek, and the rate was higher in girls (26%) than in boys (17%).",
+     "score": 0.4657,
+     "parts": {
+      "words": 0.8148,
+      "coverage": 2.0407,
+      "meaning": 2.069,
+      "meaning_title": 2.8933,
+      "closeness": 1.4556,
+      "paper_rank": 3.7453,
+      "position": 4.498,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.3377,
+      "numbers": 0.0,
+      "neighbour": 0.629
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S6",
      "doc_id": "2575938",
      "title": "Relationship between activity levels, aerobic fitness, and body fat in 8- to 10-yr-old children.",
      "number": 7,
-     "text": "Activity measured by Tritrac or pedometer correlated positively to fitness in the whole group (Tritrac, r = 0.66; pedometer, r = 0.59; P < 0.01) and in boys and girls separately (P < 0.05) and correlated negatively to fatness in the whole group (r = -0.42, P < 0.05)."
+     "text": "Activity measured by Tritrac or pedometer correlated positively to fitness in the whole group (Tritrac, r = 0.66; pedometer, r = 0.59; P < 0.01) and in boys and girls separately (P < 0.05) and correlated negatively to fatness in the whole group (r = -0.42, P < 0.05).",
+     "score": 0.4301,
+     "parts": {
+      "words": 0.5445,
+      "coverage": 2.0407,
+      "meaning": 1.6314,
+      "meaning_title": 1.5015,
+      "closeness": 1.2841,
+      "paper_rank": 2.4968,
+      "position": 5.2476,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 4.2427,
+      "numbers": 0.0,
+      "neighbour": 0.4373
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S7",
+     "doc_id": "9167230",
+     "title": "Global and regional burden of hospital admissions for severe acute lower respiratory infections in young children in 2010: a systematic analysis",
+     "number": 7,
+     "text": "Incidence was higher in boys than in girls, the sex disparity being greatest in South Asian studies.",
+     "score": 0.3984,
+     "parts": {
+      "words": 0.9861,
+      "coverage": 2.0407,
+      "meaning": 2.7691,
+      "meaning_title": 4.6115,
+      "closeness": 1.6674,
+      "paper_rank": 0.0,
+      "position": 4.0369,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.4717,
+      "numbers": 0.0,
+      "neighbour": 0.9055
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S8",
+     "doc_id": "41233511",
+     "title": "Bruce treadmill test in children: normal values in a clinic population.",
+     "number": 4,
+     "text": "Mean endurance time in girls increased from 9.5 minutes at age 4 to 5 years to 12.3 minutes at age 10 to 12 years.",
+     "score": 0.228,
+     "parts": {
+      "words": 0.3749,
+      "coverage": 1.0358,
+      "meaning": 2.4636,
+      "meaning_title": 1.3635,
+      "closeness": 1.2671,
+      "paper_rank": 1.2484,
+      "position": 3.3315,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 2.078,
+      "numbers": 0.0,
+      "neighbour": 0.277
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "found"
+    },
+    {
+     "id": "S9",
+     "doc_id": "25953438",
+     "title": "Patterns of age-specific mortality in children in endemic areas of sub-Saharan Africa.",
+     "number": 8,
+     "text": "In most of the sites all-cause mortality rates peaked during the rainy season, but the strong seasonality in malaria transmission in these sites was not reflected in strong seasonality in the proportion of deaths attributed to malaria, except in the two sites in Burkina Faso.",
+     "score": 0.4374,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 2.8494,
+      "meaning_title": 3.809,
+      "closeness": 1.5684,
+      "paper_rank": 0.0,
+      "position": 6.6637,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 3.8962,
+      "numbers": 0.0,
+      "neighbour": 0.858
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S10",
+     "doc_id": "42291761",
+     "title": "Preventing deaths by drowning in children in the United Kingdom: have we made progress in 10 years? Population based incidence study.",
+     "number": 2,
+     "text": "Few studies have been carried out in the United Kingdom, and none has been done on British children abroad.",
+     "score": 0.4978,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 1.8808,
+      "meaning_title": 6.8914,
+      "closeness": 1.9482,
+      "paper_rank": 4.9937,
+      "position": 2.4986,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 1.6452,
+      "numbers": 0.0,
+      "neighbour": 1.5753
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "neighbour"
+    },
+    {
+     "id": "S11",
+     "doc_id": "10209731",
+     "title": "Cardiovascular diseases in Chinese, Malays, and Indians in Singapore. I. Differences in mortality.",
+     "number": 11,
+     "text": "For cerebrovascular disease there was little ethnic difference except for lower rates in Chinese females, with age-standardised relative risks of Malay v Chinese (males 1.1, females 1.9), Malay v Indian (males 1.0, females 1.1), and Indian v Chinese (males 1.1, females 1.7).",
+     "score": 0.4314,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 3.1123,
+      "meaning_title": 3.4571,
+      "closeness": 1.5251,
+      "paper_rank": 0.0,
+      "position": 6.8721,
+      "last": -0.0,
+      "result_words": 0.0,
+      "method_words": -0.0,
+      "length": 3.6364,
+      "numbers": 0.0,
+      "neighbour": 0.8627
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
+    },
+    {
+     "id": "S12",
+     "doc_id": "10209731",
+     "title": "Cardiovascular diseases in Chinese, Malays, and Indians in Singapore. I. Differences in mortality.",
+     "number": 8,
+     "text": "MEASUREMENT AND MAIN RESULTS Indians had higher mortality from ischaemic heart disease than the other ethnic groups in both sexes, with age-standardised relative risks of Indian v Chinese (males 3.8, females 3.4), Indian v Malay (males 1.9, females 1.6), and Malay v Chinese (males 2.0, females 2.2).",
+     "score": 0.4292,
+     "parts": {
+      "words": 0.0,
+      "coverage": 0.0,
+      "meaning": 3.69,
+      "meaning_title": 3.7642,
+      "closeness": 1.563,
+      "paper_rank": 0.0,
+      "position": 4.998,
+      "last": -0.0,
+      "result_words": 0.5497,
+      "method_words": -0.0,
+      "length": 4.0692,
+      "numbers": 0.0,
+      "neighbour": 0.7679
+     },
+     "grade": "neither",
+     "why": "",
+     "how": "second search"
     }
    ],
+   "gates": [],
+   "funnel": {
+    "papers": 5183,
+    "candidates": 72,
+    "read": 11,
+    "sentences": 108,
+    "shown": 12,
+    "cited": 0
+   },
    "papers_read": [
     {
      "doc_id": "42291761",
@@ -419,205 +3281,133 @@
      "title": "Global and regional burden of hospital admissions for severe acute lower respiratory infections in young children in 2010: a systematic analysis"
     },
     {
-     "doc_id": "27063470",
-     "title": "Sporadic Creutzfeldt-Jakob disease in the United Kingdom: analysis of epidemiological surveillance data for 1970-96."
+     "doc_id": "25953438",
+     "title": "Patterns of age-specific mortality in children in endemic areas of sub-Saharan Africa."
     },
     {
      "doc_id": "21050357",
      "title": "Research Priorities in Sudden Unexpected Infant Death: An International Consensus."
     },
     {
-     "doc_id": "1102268",
-     "title": "The Incidence and Repetition of Hospital-Treated Deliberate Self Harm: Findings from the World's First National Registry"
+     "doc_id": "22194407",
+     "title": "Tuberculosis mortality in England and Wales during 1982-1992: its association with poverty, ethnicity and AIDS."
     },
     {
      "doc_id": "10209731",
      "title": "Cardiovascular diseases in Chinese, Malays, and Indians in Singapore. I. Differences in mortality."
     },
     {
-     "doc_id": "36178047",
-     "title": "Decrease of learning capacity in offspring with increasing paternal age in the rat."
+     "doc_id": "12779444",
+     "title": "Effect of screening on cervical cancer mortality in England and Wales: analysis of trends with an age period cohort model."
     },
     {
-     "doc_id": "20610390",
-     "title": "Exploring the epidemiological characteristics of cancers of unknown primary site in an Australian population: implications for research and clinical care."
-    },
-    {
-     "doc_id": "14823313",
-     "title": "Changing mortality patterns in East and West Germany and Poland. II: short-term trends during transition and in the 1990s."
+     "doc_id": "2488880",
+     "title": "Gender-dependent differences in outcome after the treatment of infection in hospitalized patients."
     }
    ],
    "steps": [
     {
+     "round": 0,
      "by": "code",
      "did": "search",
      "text": "In the UK, drowning affects boys and girls equally.",
-     "papers": 5
+     "ms": 24,
+     "tokens": 0
     },
     {
+     "round": 0,
+     "by": "code",
+     "did": "core sentences",
+     "text": "53 sentences scored, 8 on the board, best core score 0.82",
+     "ms": 14,
+     "tokens": 0
+    },
+    {
+     "round": 0,
+     "by": "code",
+     "did": "floor",
+     "text": "closest sentence 0.78, not below the floor 0.69",
+     "ms": 0,
+     "tokens": 0
+    },
+    {
+     "round": 1,
      "by": "model",
      "did": "search",
-     "text": "United Kingdom child drowning deaths sex distribution boys girls incidence"
+     "text": "drowning deaths children United Kingdom boys girls sex distribution. Grades: none",
+     "ms": 6426,
+     "tokens": 1233
     },
     {
+     "round": 1,
      "by": "code",
      "did": "search",
-     "text": "United Kingdom child drowning deaths sex distribution boys girls incidence",
-     "papers": 3
+     "text": "drowning deaths children United Kingdom boys girls sex distribution",
+     "ms": 20,
+     "tokens": 0
     },
     {
+     "round": 1,
+     "by": "code",
+     "did": "core sentences",
+     "text": "1 new core sentence (S9) from 2 new papers, best core score 0.82 -> 0.82",
+     "ms": 26,
+     "tokens": 0
+    },
+    {
+     "round": 2,
+     "by": "model",
+     "did": "look_around",
+     "text": "S1. Grades: S1 supports",
+     "ms": 5363,
+     "tokens": 1302
+    },
+    {
+     "round": 2,
+     "by": "code",
+     "did": "look_around",
+     "text": "S1: 1 new sentence (S10)",
+     "ms": 0,
+     "tokens": 0
+    },
+    {
+     "round": 3,
      "by": "model",
      "did": "search",
-     "text": "UK drowning children male female sex ratio mortality"
+     "text": "drowning mortality rates male female children England Wales sex difference. Grades: none",
+     "ms": 9540,
+     "tokens": 1832
     },
     {
+     "round": 3,
      "by": "code",
      "did": "search",
-     "text": "UK drowning children male female sex ratio mortality",
-     "papers": 4
+     "text": "drowning mortality rates male female children England Wales sex difference",
+     "ms": 23,
+     "tokens": 0
     },
     {
+     "round": 3,
+     "by": "code",
+     "did": "core sentences",
+     "text": "2 new core sentences (S11, S12) from 4 new papers, best core score 0.82 -> 0.82",
+     "ms": 28,
+     "tokens": 0
+    },
+    {
+     "round": 4,
      "by": "model",
-     "did": "abstain",
-     "text": "The only UK drowning paper shown reports child drowning deaths but gives no sex distribution, so the sentences do not decide whether boys and girls are equally affected."
+     "did": "stop",
+     "text": "missing: A sentence reporting sex-specific UK drowning deaths or rates for boys and girls.. Grades: none",
+     "ms": 10028,
+     "tokens": 1628
     }
    ],
-   "calls": 3,
-   "tokens": 11255,
-   "seconds": 36.1,
-   "model": "deepseek-v4.1-flash"
-  }
- },
- {
-  "date": "2026-12-23",
-  "note": "A check of your own text instead of the library.",
-  "answer": {
-   "claim": "Dark mode always reduces eye strain.",
-   "status": "checked",
-   "label": "CONTRADICT",
-   "reason": "Students reported less eye strain in dark mode only in the evening, with no difference during the day, so dark mode does not always reduce eye strain.",
-   "source": {
-    "doc_id": "own-1",
-    "title": "Example text written for this demo (not a real study)",
-    "sentences": [
-     {
-      "number": 3,
-      "text": "In the evening, the students reported less eye strain in dark mode."
-     },
-     {
-      "number": 4,
-      "text": "During the day, they reported no difference between the two modes."
-     }
-    ],
-    "abstract": [
-     "We asked 24 students to read for 30 minutes in dark mode and for 30 minutes in light mode.",
-     "Reading speed was the same in both modes.",
-     "In the evening, the students reported less eye strain in dark mode.",
-     "During the day, they reported no difference between the two modes.",
-     "The group was small, so the test should be repeated."
-    ]
-   },
-   "closest": [],
-   "papers_read": [
-    {
-     "doc_id": "own-1",
-     "title": "Example text written for this demo (not a real study)"
-    }
-   ],
-   "steps": [
-    {
-     "by": "code",
-     "did": "read your papers",
-     "papers": 1
-    },
-    {
-     "by": "model",
-     "did": "answer",
-     "text": "Students reported less eye strain in dark mode only in the evening, with no difference during the day, so dark mode does not always reduce eye strain."
-    },
-    {
-     "by": "code",
-     "did": "confirm source",
-     "text": "Example text written for this demo (not a real study), sentence 3, 4"
-    }
-   ],
-   "calls": 1,
-   "tokens": 538,
-   "seconds": 6.0,
-   "model": "deepseek-v4.1-flash"
-  }
- },
- {
-  "date": "2026-12-23",
-  "note": "This matches the experts of SciFact. In an earlier test run the same model with the same prompt said \"contradicted\": its answers are not fully repeatable.",
-  "answer": {
-   "claim": "Normal granulomas form in the absence of TNF in Zebrafish.",
-   "status": "checked",
-   "label": "SUPPORT",
-   "reason": "The paper states that TNF is not required for tuberculous granuloma formation in zebrafish, though it maintains granuloma integrity.",
-   "source": {
-    "doc_id": "16066726",
-    "title": "Tumor necrosis factor signaling mediates resistance to mycobacteria by inhibiting bacterial growth and macrophage death.",
-    "sentences": [
-     {
-      "number": 6,
-      "text": "Thus, TNF is not required for tuberculous granuloma formation, but maintains granuloma integrity indirectly by restricting mycobacterial growth within macrophages and preventing their necrosis."
-     }
-    ],
-    "abstract": [
-     "Tumor necrosis factor (TNF), a key effector in controlling tuberculosis, is thought to exert protection by directing formation of granulomas, organized aggregates of macrophages and other immune cells.",
-     "Loss of TNF signaling causes progression of tuberculosis in humans, and the increased mortality of Mycobacterium tuberculosis-infected mice is associated with disorganized necrotic granulomas, although the precise roles of TNF signaling preceding this endpoint remain undefined.",
-     "We monitored transparent Mycobacterium marinum-infected zebrafish live to conduct a stepwise dissection of how TNF signaling operates in mycobacterial pathogenesis.",
-     "We found that loss of TNF signaling caused increased mortality even when only innate immunity was operant.",
-     "In the absence of TNF, intracellular bacterial growth and granuloma formation were accelerated and was followed by necrotic death of overladen macrophages and granuloma breakdown.",
-     "Thus, TNF is not required for tuberculous granuloma formation, but maintains granuloma integrity indirectly by restricting mycobacterial growth within macrophages and preventing their necrosis."
-    ]
-   },
-   "closest": [],
-   "papers_read": [
-    {
-     "doc_id": "16066726",
-     "title": "Tumor necrosis factor signaling mediates resistance to mycobacteria by inhibiting bacterial growth and macrophage death."
-    },
-    {
-     "doc_id": "30152134",
-     "title": "The ‘definitive’ (and ‘primitive’) guide to zebrafish hematopoiesis"
-    },
-    {
-     "doc_id": "34615397",
-     "title": "Human tuberculous granulomas induce peripheral lymphoid follicle-like structures to orchestrate local host defence in the lung."
-    },
-    {
-     "doc_id": "3495456",
-     "title": "Developmental Analysis of Bone Marrow Neutrophils Reveals Populations Specialized in Expansion, Trafficking, and Effector Functions"
-    },
-    {
-     "doc_id": "9629682",
-     "title": "A Whole Brain Staining, Embedding, and Clearing Pipeline for Adult Zebrafish to Visualize Cell Proliferation and Morphology in 3-Dimensions"
-    }
-   ],
-   "steps": [
-    {
-     "by": "code",
-     "did": "search",
-     "text": "Normal granulomas form in the absence of TNF in Zebrafish.",
-     "papers": 5
-    },
-    {
-     "by": "model",
-     "did": "answer",
-     "text": "The paper states that TNF is not required for tuberculous granuloma formation in zebrafish, though it maintains granuloma integrity."
-    },
-    {
-     "by": "code",
-     "did": "confirm source",
-     "text": "Tumor necrosis factor signaling mediates resistance to mycobacteria by inhibiting bacterial growth and macrophage death., sentence 6"
-    }
-   ],
-   "calls": 1,
-   "tokens": 2162,
-   "seconds": 8.5,
-   "model": "deepseek-v4.1-flash"
+   "calls": 4,
+   "tokens": 5995,
+   "seconds": 31.5,
+   "model": "deepseek-v4.1-flash",
+   "abstracts": {}
   }
  }
 ]

@@ -15,8 +15,10 @@ import hashlib
 import json
 import math
 import random
+import re
 import subprocess
 import sys
+import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -145,10 +147,21 @@ def metrics(gold: List[dict], rows: Dict[str, dict]) -> dict:
         "tokens_per_claim": round(sum(r.get("tokens", 0) for _, r in pairs) / n),
         "seconds_per_claim": round(sum(r.get("seconds", 0) for _, r in pairs) / n, 1),
         "second_search": sum(r.get("searches", 1) > 1 for _, r in pairs),
-        "annotated_paper_read": f"{sum(bool(set(r['papers']) & set(g['evidence'])) for g, r in some)}/{len(some)}"
+        "annotated_paper_read": f"{sum(bool(set(_papers(r)) & set(g['evidence'])) for g, r in some)}/{len(some)}"
         if any(r["papers"] for _, r in pairs) else "not saved",
         **(_board_numbers(some, [r for _, r in pairs]) if any(r.get("board") for _, r in pairs) else {}),
     }
+
+
+def _papers(row: dict) -> List[str]:
+    """The papers the model could choose from. Those of the counter-check came after its choice, so they do not count."""
+    steps = row.get("steps") or []                   # v1 saved no steps, and it had no counter-check
+    names = [s["did"] for s in steps]
+    if "counter-check" not in names:
+        return row["papers"]
+    # Papers are saved in the order they were read: the first five, then the new ones of every second search.
+    new = [re.search(r" from (\d+) new papers", s["text"]) for s in steps[:names.index("counter-check")] if s["did"] == "core sentences"]
+    return row["papers"][:PAPERS + sum(int(m[1]) for m in new if m)]
 
 
 def _board(row: dict, how: Sequence[str] = (FOUND, NEIGHBOUR, SECOND)) -> Set[Tuple[str, int]]:
@@ -200,7 +213,7 @@ def first_failure(gold: dict, row: dict) -> Optional[str]:
     if row["status"] == NOT_CHECKED:
         return "not checked"
     if gold["label"] != NOT_ENOUGH:
-        if not set(row["papers"]) & set(gold["evidence"]):
+        if not set(_papers(row)) & set(gold["evidence"]):
             return "paper not found"
         if not row["calls"]:                        # the code stopped before it asked the model
             return "stopped by the floor"
@@ -320,8 +333,9 @@ def run(setup: str, claims: List[dict], out: Path, workers: int = 3, passes: int
         exclude: Dict[str, List[str]] | None = None, hide: Dict[str, Sequence[Tuple[str, int]]] | None = None) -> None:
     """Ask every claim once and write each answer to disk as soon as it is there.
 
-    After a stop, the same command continues. Claims that end as "not checked" are asked again
-    in at most two later passes; answered claims are never asked again.
+    After a stop (Ctrl-C or an error) no new claim is asked, the answers on their way are still saved, and
+    the same command continues. Claims that end as "not checked" are asked again in at most two later
+    passes; answered claims are never asked again.
     exclude: claim id -> papers that must not be found. hide: claim id -> sentences that must not be used.
     """
     from . import agent
@@ -348,21 +362,31 @@ def run(setup: str, claims: List[dict], out: Path, workers: int = 3, passes: int
             "hidden_papers": papers, "hidden_sentences": sentences, "weights": weights,
             "setup": setup, "version": code, "prompt": prompt, "commit": commit})
 
+    writing = threading.Lock()
+
+    def save(claim: dict, f) -> None:
+        line = json.dumps(one(claim)) + "\n"         # plain ASCII, so a broken character in a reply cannot stop the run
+        with writing:
+            f.write(line)
+            f.flush()
+
     for attempt in range(1, passes + 1):
         rows = read_jsonl(out) if out.exists() else []
-        tried = Counter(r["id"] for r in rows)
+        tried = Counter(r["id"] for r in rows if not r.get("lost"))   # the note about a lost question was no try
         final = {r["id"]: r for r in rows}
         todo = [c for c in claims if c["id"] not in final
                 or (final[c["id"]]["status"] == NOT_CHECKED and tried[c["id"]] < passes)]
         if not todo:
             break
-        with open(out, "a", encoding="utf-8") as f, ThreadPoolExecutor(workers) as pool:
-            answers = as_completed([pool.submit(one, c) for c in todo])
-            for i, answer in enumerate(answers, 1):
-                f.write(json.dumps(answer.result(), ensure_ascii=False) + "\n")
-                f.flush()
-                if i % 20 == 0:
-                    print(f"{setup} pass {attempt}: {i}/{len(todo)}", flush=True)
+        with open(out, "a", encoding="utf-8") as f:
+            pool = ThreadPoolExecutor(workers)
+            try:
+                for i, saved in enumerate(as_completed([pool.submit(save, c, f) for c in todo]), 1):
+                    saved.result()                                    # an error of the worker stops the run here
+                    if i % 20 == 0:
+                        print(f"{setup} pass {attempt}: {i}/{len(todo)}", flush=True)
+            finally:
+                pool.shutdown(cancel_futures=True)                    # waits for the claims already asked, drops the others
 
 
 # ---------------------------------------------------------------- search numbers, offline
@@ -490,12 +514,15 @@ def core_numbers() -> dict:
 
 
 def floor_table(claims: List[dict], library, finders: Finders) -> dict:
-    """How many claims does the floor stop before the model is asked? With a marked sentence this is an error."""
+    """How many claims does the floor stop before the model is asked? With a marked sentence this is an error.
+
+    Like the agent, it looks only at the sentences that would be shown.
+    """
     stopped = {True: 0, False: 0}
     for c in claims:
         finder = finders.get(c)[0]
         ranked = finder.rank(c["claim"], library.retrieve(c["claim"], PAPERS))
-        stopped[bool(c["evidence"])] += core.closest(ranked) < finder.floor
+        stopped[bool(c["evidence"])] += core.closest(core.pick(ranked)) < finder.floor
     some = sum(bool(c["evidence"]) for c in claims)
     return {"stopped although a sentence is marked": f"{stopped[True]}/{some}",
             "stopped and nothing is marked": f"{stopped[False]}/{len(claims) - some}"}

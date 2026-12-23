@@ -144,6 +144,18 @@ def test_find_shows_exactly_what_the_agent_starts_with(no_key, papers):
         assert {s["doc_id"] for s in f["sentences"] if s["shown"]} == {f"own-{i}" for i in range(1, len(papers) + 1)}
 
 
+def test_own_papers_are_not_ranked_by_the_order_they_were_given(no_key):
+    """No search put own papers in order, so the signal "paper found early" must not prefer the first one, on both paths."""
+    finder = no_key.app.state.finder
+    finder.weights = {"paper_rank": 5.0, "words": 1.0}
+    papers = [{"title": f"T{i}", "text": t} for i, t in enumerate(["Tea was served.", "The room was warm.", "Statins lower cholesterol."])]
+    body = {"claim": "Statins lower cholesterol.", "papers": papers}
+    f, a = no_key.post("/find", json=body).json(), no_key.post("/verify", json=body).json()
+    assert f["sentences"][0]["doc_id"] == a["board"][0]["doc_id"] == "own-3"
+    assert len({s["signals"]["paper_rank"] for s in f["sentences"]}) == 1
+    assert [s["score"] for s in f["sentences"]] == pytest.approx([s["score"] for s in a["board"]], abs=1e-3)
+
+
 def test_below_the_floor_the_page_knows_that_the_model_is_not_asked(service, llm):
     finder, body = service.app.state.finder, {"claim": "Statins influence something unknown"}
     finder.floor = 0.99
@@ -302,8 +314,7 @@ def test_budget_starts_again_the_next_day():
 
 def test_the_recorded_checks_follow_the_rules(service):
     runs = service.get("/demo-runs").json()
-    if not runs:
-        pytest.skip("no checks of version 2 are recorded yet: python scripts/record_demo.py")
+    assert runs, "no checks of version 2 are recorded: python scripts/record_demo.py"
     assert len(runs) == len(json.loads(scicheck.api.DEMO_RUNS.read_text(encoding="utf-8")))       # no old ones among them
     assert {r["answer"]["label"] for r in runs} >= {"SUPPORT", "CONTRADICT", "NOT_ENOUGH_INFO"}
     for r in runs:

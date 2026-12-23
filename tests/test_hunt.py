@@ -226,6 +226,17 @@ def test_the_counter_check_finds_the_other_side(long_library, llm):
     assert any(s["did"] == "counter-check" and "Aspirin raised cholesterol" in s["text"] for s in a.steps)
 
 
+@pytest.mark.parametrize("bad", [{}, {"grades": None}, {"grading": []}, {"S9": "contradicts"},
+                                 {"id": "S9", "says": "contradicts", "why": "the opposite"}])
+def test_a_counter_check_reply_without_a_list_is_not_a_no(long_library, llm, bad):
+    llm.replies = [answer(), bad]
+    a = ask(long_library, llm)
+    assert (a.status, a.label, a.calls) == ("not_checked", None, 3) and '"grades" must be a list' in a.reason
+    llm.prompts.clear()
+    llm.replies = [answer(), bad, {"grades": []}]                                   # the second try is good
+    assert ask(long_library, llm).label == "SUPPORT"
+
+
 def test_a_verdict_stands_if_the_other_side_has_nothing(long_library, llm):
     llm.replies = [answer(), {"grades": []}]
     a = ask(long_library, llm)
@@ -270,6 +281,19 @@ def test_a_single_own_paper_needs_no_counter_check(library, llm):
     assert (a.label, a.calls) == ("SUPPORT", 1)
     assert "Statins" not in llm.prompts[0] and '"action": "search"' not in llm.prompts[0]
     assert '"action": "look_around"' in llm.prompts[0]
+
+
+def test_the_same_text_under_two_names_is_no_second_opinion(library, llm):
+    def grade_by_text(prompt):
+        ids = {text: i for i, text in on_board(question(prompt)).items()}
+        return answer(ids[text[0]], also=[(ids[text[1]], "contradicts")])
+
+    text = ("Zinc shortened the cold in adults.", "Zinc prolonged the cold in children.", "The dose was high.", "It was safe.")
+    llm.replies = [grade_by_text]
+    for names in (["own-1"], ["own-1", "own-2"]):
+        a = check_papers("Zinc shortened the cold", [Document(n, "Mine", text) for n in names], LLMClient(llm.settings),
+                         finder=CoreFinder(library))
+        assert (a.label, a.against, [p["doc_id"] for p in a.papers_read]) == ("SUPPORT", None, ["own-1"])
 
 
 def test_own_papers_without_a_library(llm, monkeypatch):

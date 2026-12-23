@@ -27,8 +27,8 @@ from .tokenize import tokenize
 
 # Counted on 253 different verdicts of the tuning runs, 175 right and 78 wrong (results/v2/gates.json).
 # To block, a gate must stop at least 2 wrong ones for each right one, and at least 5 wrong ones.
-#   strength   15 wrong,  4 right. But 10 of the 15 cite a paper that was not among the first five, and
-#              this replay scores those too low. For the first five it is 5 wrong, 4 right: not enough.
+#   strength   17 wrong,  4 right. But 10 of the 17 cite a paper that was not among the first five, and
+#              this replay scores those too low. For the first five it is 7 wrong, 4 right: not enough.
 #   numbers     2 wrong,  5 right. Often the number stands in another sentence, for example the dose.
 #   key words  14 wrong,  9 right. Papers use other words: "EGFR" for "epidermal growth factor receptor".
 #   direction   0 wrong,  0 right. When we turn the labels of training claims round, it finds 50 of 194,
@@ -112,16 +112,18 @@ class Number(NamedTuple):
 
 _WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
           "ten": 10, "eleven": 11, "twelve": 12, "twenty": 20, "thirty": 30, "fifty": 50}
-_PARTS = {"half": 50.0, "a third": 100 / 3, "one third": 100 / 3, "two thirds": 200 / 3,
-          "a quarter": 25.0, "one quarter": 25.0, "three quarters": 75.0}
+_PARTS = {"half": 50.0, "a third": 100 / 3, "one third": 100 / 3, "two third": 200 / 3, "two thirds": 200 / 3,
+          "a quarter": 25.0, "one quarter": 25.0, "three quarter": 75.0, "three quarters": 75.0}
 _TIMES = {"twice": 2, "double": 2, "doubled": 2, "doubles": 2, "doubling": 2, "triple": 3, "tripled": 3, "triples": 3}
 _SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9}
 
 _N = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 _W = "|".join(_WORDS)
 _IN = re.compile(rf"\b({_N}|{_W}) (?:in|out of)(?: every)? (?!(?:19|20)\d\d\b)({_N}|{_W})( thousand| million)?\b(?!%)")
-_PART = re.compile(r"\bhalf\b(?!-| maxim| li[fv]e)|\b(?:one|two|three)[ -](?:third|quarter)s?\b|"
-                   r"(?<=by )a (?:third|quarter)\b|\ba (?:third|quarter)(?= of)")        # not "a third group"
+# Every form that this finds must be in _PARTS. Not "a third group" and not "two third-generation drugs".
+_PART = re.compile(r"\bhalf\b(?!-| maxim| li[fv]e)|"
+                   r"\b(?:one[ -]third|two[ -]thirds?|one[ -]quarter|three[ -]quarters?)\b(?!-)|"
+                   r"(?<=by )a (?:third|quarter)\b|\ba (?:third|quarter)(?= of)")
 _FOLD = re.compile(rf"\b({_N}|{_W})[- ]?(?:fold|times)\b")
 _TWICE = re.compile(r"\b(" + "|".join(_TIMES) + r")\b(?![- ](?:strand|blind|bond|mutant|knock|positive|negative))")
 _PERCENT = re.compile(rf"(?<![\d.])({_N})(?:-({_N}))? ?(?:%|percent\b|per cent\b)(?! ?(?:ci\b|confidence|credible))")

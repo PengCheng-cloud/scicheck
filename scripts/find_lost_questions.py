@@ -56,7 +56,7 @@ def main(folder: Path = RESULTS, mark: bool = False) -> None:
                 note = {**row, "status": "not_checked", "label": None, "first_label": None, "doc_id": None, "sentences": [],
                         "lost": True, "reason": "Not checked: the model service did not pass on the whole question."}
                 with open(path, "a", encoding="utf-8") as f:
-                    f.write(json.dumps(note, ensure_ascii=False) + "\n")
+                    f.write(json.dumps(note) + "\n")
 
 
 if __name__ == "__main__":

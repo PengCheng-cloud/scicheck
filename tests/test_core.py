@@ -3,8 +3,10 @@
 import pytest
 
 from scicheck import core
+from scicheck.agent import check_papers
 from scicheck.core import CoreFinder, closest, pick
 from scicheck.corpus import Document
+from scicheck.llm_client import LLMClient
 from scicheck.pipeline import Pipeline
 
 from conftest import fake_encoder
@@ -51,6 +53,18 @@ def test_a_paper_found_early_is_better():
     text = FILLER + (PROOF,)
     cores = ranked(Document("first", "A trial", text), Document("second", "A trial", text), Document("third", "A trial", text))
     assert points(cores, "first", 4) > points(cores, "second", 4) > points(cores, "third", 4)
+
+
+def test_the_order_of_own_papers_does_not_count(llm):
+    """Nobody searched for them. With the learned weights the first paper would get a bonus only for its place."""
+    drugs = ("Zinc", "Honey", "Garlic", "Ginger", "Sleep", "Vitamin C")
+    papers = [Document(f"own-{i}", f"A trial of {x}", (*FILLER, f"{x} shortens the common cold by {i} days.", f"{x} is cheap."))
+              for i, x in enumerate(drugs, 2)]
+    boards = []
+    for order in (papers, papers[::-1]):
+        a = check_papers(CLAIM, order, LLMClient(llm.settings), finder=finder(*papers))
+        boards.append({(r["doc_id"], r["number"]): r["score"] for r in a.board})
+    assert boards[0] == boards[1] and len(boards[0]) == 8
 
 
 def test_a_method_sentence_loses_points():

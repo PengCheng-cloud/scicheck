@@ -9,10 +9,12 @@ import pytest
 from scicheck import gates
 from scicheck.board import Board, Item
 from scicheck.core import Core
-from scicheck.corpus import Document
+from scicheck.corpus import Document, load_corpus
 from scicheck.gates import check, compare_direction, find_numbers, stopped
 
-RESULT = Path(__file__).resolve().parents[1] / "results" / "v2" / "gates.json"
+ROOT = Path(__file__).resolve().parents[1]
+RESULT = ROOT / "results" / "v2" / "gates.json"
+needs_data = pytest.mark.skipif(not (ROOT / "data/full/corpus.jsonl").exists(), reason="run 'make data' first")
 
 
 def run(library, claim, sentence, label="SUPPORT", before="", title="A paper", score=0.8, on_board=True, before_open=True):
@@ -95,6 +97,11 @@ def values(text):
     ("over half of the children", [("percent", 50)]),
     ("cut by a third", [("percent", 33.3)]),
     ("a third group of mice", []),
+    ("two third of patients", [("percent", 66.7)]),                      # not good English, but it is in the library
+    ("three-quarter of the carcinomas", [("percent", 75)]),
+    ("two thirds and one-quarter", [("percent", 66.7), ("percent", 25)]),
+    ("two third-generation drugs", [("number", 2)]),
+    ("two quarters", [("number", 2)]),
     ("a twofold rise", [("times", 2)]),
     ("ten times that of men", [("times", 10)]),
     ("the risk doubled", [("times", 2)]),
@@ -106,6 +113,13 @@ def values(text):
 ])
 def test_numbers_are_read_in_many_forms(text, expected):
     assert sorted(values(text)) == sorted(expected)
+
+
+@needs_data
+def test_the_numbers_of_every_sentence_of_the_library_can_be_read():
+    for doc in load_corpus(ROOT / "data" / "full" / "corpus.jsonl"):
+        for sentence in doc.sentences:
+            find_numbers(sentence)                   # one unknown form would stop the whole check
 
 
 @pytest.mark.parametrize("text", ["IL-6 and p53", "Type 2 diabetes", "a phase 3 trial", "vitamin B12", "CD4+ T cells", "PGE 2",

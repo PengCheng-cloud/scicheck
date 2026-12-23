@@ -4,8 +4,8 @@
 
 Learning: for every claim the marked sentence is compared with other sentences of the same
 five papers; the weights move until the marked one wins as often as possible (logistic
-regression on differences). Testing: five folds. Claims that share a paper are always in the
-same fold, so the scorer is never tested on a paper it has learned from.
+regression on differences). Testing: five folds. Claims that share a marked paper are always in
+the same fold.
 Writes src/scicheck/core_weights.json and results/v2/core_folds.json (for fair tests later).
 """
 
@@ -102,7 +102,7 @@ def main():
         "about": "learned by scripts/train_core.py from 505 SciFact training claims",
         "weights": dict(zip(core.KEYS, (round(float(x), 4) for x in w))),
         "raw_low": round(low, 4), "raw_high": round(high, 4),
-        # Set so that at most 1 in 200 claims with a marked sentence is stopped before the model is asked.
+        # The lowest 0.5%: it stops 3 of these 505 claims with a marked sentence before the model is asked.
         "floor": round(float(np.percentile([t[:, core.KEYS.index("closeness")].max() for t, _ in rows.values()], 0.5)), 3),
         "weakest": round(max(0.0, float(np.percentile(marked_best, 1))), 3)}, indent=1) + "\n")
     OUT.mkdir(parents=True, exist_ok=True)

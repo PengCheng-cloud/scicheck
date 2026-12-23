@@ -192,9 +192,9 @@ The v1 agent has 222 right claims after 15 lost questions were asked again, 213 
 <!-- errors -->
 | First step that failed | 200 tuning claims | 200 fresh claims | 300 dev claims |
 |---|---|---|---|
-| paper not found | 2 | 0 | 4 |
+| paper not found | 2 | 0 | 7 |
 | stopped by the floor | 1 | 0 | 0 |
-| sentence not on the board | 6 | 5 | 19 |
+| sentence not on the board | 6 | 5 | 16 |
 | other sentence or paper than marked | 10 | 9 | 13 |
 | stopped by a gate | 0 | 0 | 0 |
 | judged wrong | 33 | 32 | 51 |
@@ -202,7 +202,7 @@ The v1 agent has 222 right claims after 15 lost questions were asked again, 213 
 | all wrong claims | 52 | 46 | 94 |
 <!-- end -->
 
-Most wrong claims are lost in the judgement, not in the search: the marked sentence was there, and the model judged it differently, or it gave a verdict where the experts marked nothing. The second loss on dev is the cut to 8 sentences (19 claims). Whole abstracts do not have this loss.
+Most wrong claims are lost in the judgement, not in the search: the marked sentence was there, and the model judged it differently, or it gave a verdict where the experts marked nothing. The second loss on dev is the cut to 8 sentences (16 claims). Whole abstracts do not have this loss.
 
 ### Does it read, or does it remember? 50 right claims, checked again with the source hidden
 <!-- removal-v2 -->
@@ -212,7 +212,7 @@ Most wrong claims are lost in the judgement, not in the search: the marked sente
 | only the marked sentences | 20 | 28 | 1 | 0 | 1 |
 <!-- end -->
 
-- **Without the paper** it mostly says that nothing decides the claim. So the verdicts come from the text on the board, not from memory. In 9 cases another paper gave the same verdict.
+- **Without the paper** it mostly says that nothing decides the claim. So most verdicts need the text on the board and do not come from memory. In 9 cases another paper gave the same verdict.
 - **Without only the marked sentence** it found the same answer in another sentence of the same paper for 24 claims, and in another paper for 4. An abstract often says its result more than once. The sentence that experts marked is a proof, but often not the only one.
 
 ### Read these numbers with care

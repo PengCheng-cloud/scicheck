@@ -103,8 +103,11 @@ class CoreFinder:
 
     # ---------------------------------------------------------------- signals
 
-    def signals(self, claim: str, docs: Sequence[Document]) -> Tuple[List[Tuple[Document, int]], np.ndarray]:
-        """Return the sentences and a table: one row per sentence, one column per signal."""
+    def signals(self, claim: str, docs: Sequence[Document], found: bool = True) -> Tuple[List[Tuple[Document, int]], np.ndarray]:
+        """Return the sentences and a table: one row per sentence, one column per signal.
+
+        found: False if no search put the papers in order (own papers). Then each counts like the first one.
+        """
         pool = [(d, n) for d in docs for n in range(1, len(d.sentences) + 1)]
         if not pool:
             return [], np.zeros((0, len(KEYS)))
@@ -118,7 +121,7 @@ class CoreFinder:
         alone, titled = self.library.sentence_vectors(pool)
         near, near_title = alone @ query, titled @ query
         meaning, meaning_title = _scale(near), _scale(near_title)
-        place = {d.doc_id: k for k, d in enumerate(dict.fromkeys(docs))}
+        place = {d.doc_id: k if found else 0 for k, d in enumerate(dict.fromkeys(docs))}
         where = {(d.doc_id, n): i for i, (d, n) in enumerate(pool)}
         numbers = set(_NUMBER.findall(claim))
         rows = []
@@ -140,10 +143,10 @@ class CoreFinder:
 
     # ---------------------------------------------------------------- ranking
 
-    def rank(self, claim: str, docs: Sequence[Document], mode: str = "learned") -> List[Core]:
-        """All sentences of these papers, best first. mode: learned, both, words, meaning."""
+    def rank(self, claim: str, docs: Sequence[Document], mode: str = "learned", found: bool = True) -> List[Core]:
+        """All sentences of these papers, best first. mode: learned, both, words, meaning. found: see signals()."""
         docs = list({d.doc_id: d for d in docs}.values())
-        pool, table = self.signals(claim, docs)
+        pool, table = self.signals(claim, docs, found)
         weights = self.weights if mode == "learned" else FIXED[mode]
         out = []
         for (d, n), row in zip(pool, table):

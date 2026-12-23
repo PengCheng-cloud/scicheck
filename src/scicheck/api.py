@@ -210,7 +210,7 @@ def find_core(claim: str, library: Pipeline, finder: CoreFinder, papers: Optiona
         read = papers
         in_library = candidates = len(papers)
         places = max(SHOW, len(papers))                    # every own paper keeps its place
-    ranked = [c for c in finder.rank(claim, read, mode) if c.key not in hide]
+    ranked = [c for c in finder.rank(claim, read, mode, found=papers is None) if c.key not in hide]
     picked = pick(ranked, places)
     shown, near = {c.key for c in picked}, closest(picked)      # the agent, too, compares only the shown sentences with the floor
     return {

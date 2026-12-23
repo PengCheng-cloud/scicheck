@@ -117,8 +117,11 @@ def check_papers(claim: str, papers: Sequence[Document], client: LLMClient, max_
     """
     own: Dict[str, Document] = {}
     for d in papers:
-        own.setdefault(d.doc_id, d)              # the same paper twice is one paper
-    docs = list(own.values())
+        own.setdefault(d.doc_id, d)              # the same paper twice is one paper ...
+    texts: Dict[tuple, Document] = {}
+    for d in own.values():
+        texts.setdefault(tuple(d.sentences), d)  # ... also under another name: it cannot contradict itself
+    docs = list(texts.values())
     hunt = Hunt(claim, client, finder or CoreFinder(Pipeline(docs)), None, len(docs), max_rounds, hide,
                 time_limit, max(show, len(docs)), counter)           # every paper keeps its place
     hunt.papers = docs
@@ -209,8 +212,16 @@ class Hunt:
         return docs
 
     def _score_sentences(self) -> None:
-        """Score all sentences read so far, always for the ORIGINAL claim, so all scores on the board mean the same."""
-        self.ranked = [c for c in self.finder.rank(self.claim, self.papers) if c.key not in self.hide]
+        """Score all sentences read so far, always for the ORIGINAL claim.
+
+        A score compares a sentence with the papers read at this moment. A sentence keeps the score it came to the
+        board with, so scores from different steps are only roughly comparable.
+        """
+        self.ranked = [c for c in self._rank(self.claim, self.papers) if c.key not in self.hide]
+
+    def _rank(self, words: str, docs: Sequence[Document]) -> List[Core]:
+        """Own papers were not found by a search, so the order they came in must not count."""
+        return self.finder.rank(words, docs, found=self.find_papers is not None)
 
     def _bring_sentences(self, query: str, how: str, did: str, skip_paper: str = "") -> List[Item]:
         """A second search: the new words choose the sentences, the original claim gives the points."""
@@ -218,7 +229,7 @@ class Hunt:
         self._score_sentences()
         points = {c.key: c for c in self.ranked}
         # A very weak sentence does not decide the claim, whatever the new words were.
-        fresh = [c for c in self.finder.rank(query, docs)
+        fresh = [c for c in self._rank(query, docs)
                  if self.board.fits(c) and points[c.key].score >= self.finder.weakest]
         before = len(self.board.items)
         for core in sorted((points[c.key] for c in pick(fresh, SHOW)), key=lambda c: -c.score):
@@ -397,10 +408,16 @@ class Hunt:
         query = opposite or self.claim                   # no opposite given: the next best sentences for the claim
         new = self._bring_sentences(query, COUNTER, "counter-check", skip_paper=paper)      # only another paper can make a conflict
         self._note("code", "core sentences", _count(new, "new core sentence"))
+
+        def read(reply: Dict[str, Any]) -> None:
+            if not isinstance(reply.get("grades"), list):        # without a list we do not know that nothing contradicts
+                raise BadOutput('"grades" must be a list, empty if no sentence decides anything')
+            # Grades for older sentences are ignored: they were not part of this question.
+            self._write_grades(self._read_grades(reply), new)
+
         if new:
             text = f"Claim: {self.claim}\n\nSentences:\n{self.board.render(new)}"
-            # Grades for older sentences are ignored: they were not part of this question.
-            self._ask(COUNTER_RULES, text, lambda reply: self._write_grades(self._read_grades(reply), new))
+            self._ask(COUNTER_RULES, text, read)
             said = ", ".join(f"{i.id} {i.grade}" for i in new if i.grade != NEITHER)
             self._note("model", "grade", f"Grades: {said or 'none'}")
         self.looking_for_other_side = False

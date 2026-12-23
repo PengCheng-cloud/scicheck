@@ -22,11 +22,11 @@
  },
  {
   "claim": "Pre-mRNAs associated with spliceosomal components are less stable than unassociated splicing substrates.",
-  "note": "A hard case: the marked paper is only number 9 in the first search, and only five papers are read. It can be found only with a second search."
+  "note": "A hard case: the marked paper is only number 9 in the first search, and only five papers are read. The hunt found it with another search and the marked sentence was shown, but the model did not accept it as proof. The experts say that it contradicts the claim, so this is a miss."
  },
  {
   "claim": "Systemic lupus erythematosus is a risk factor for cardiovascular disease.",
-  "note": "A harder case: the marked paper, which supports the claim, is only number 21 in the first search."
+  "note": "A harder case: the marked paper, which supports the claim, is only number 21 in the first search. The two searches of the model did not find it, so this is a miss."
  },
  {
   "claim": "In the UK, drowning affects boys and girls equally.",
