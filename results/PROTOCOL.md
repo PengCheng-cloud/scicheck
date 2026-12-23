@@ -92,7 +92,7 @@ Four versions with the same rules, model and search. Only the text shown and the
 # A fault in the final run, found afterwards (written before the affected claims were asked again)
 
 While reading the wrong answers of the final run, some explanations did not fit their claims at all: a claim about breast cancer was "supported" with a text about a virus outbreak. The cause: for 15 of the 300 claims the gateway passed on only the rules, without the claim and the papers. The model then invented both. Two proofs:
-- The service reports how many tokens it received. For these 15 claims it is 9% to 54% of what the prompt needs. For all other answers in all runs it is 84% or more (`scripts/find_lost_questions.py`).
+- The service reports how many tokens it received. For these 15 claims it is 9% to 54% of what the prompt needs. For every other answer the script can check it is 84% or more (`scripts/find_lost_questions.py`; not checked: `S-loop`, whose code is gone, and answers with a rejected reply).
 - Sending only the rules on purpose gives the same behaviour: in 2 of 4 tries the model invented a paper and "supported" a claim about it.
 
 The gate did not notice, because it checks which sentences were **sent**, not which ones **arrived**. New: `llm_client.py` compares the reported prompt length with the length of the text it sent and treats a lost question as a failed call. The prompts are unchanged.
