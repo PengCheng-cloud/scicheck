@@ -1,196 +1,142 @@
-"""OpenAI 兼容客户端（只用标准库 urllib）。
+"""Call the language model over HTTP, using only the standard library.
 
-能力：
-- 超时；
-- 429 / 5xx / 网络错误按指数退避重试（最多 max_retries 次）；
-- json_mode 时带 response_format，服务端不支持就去掉再试一次；
-- 从响应的 usage 里累计 token 用量。
-
-任何异常统一抛 ``LLMError``，调用方只需要处理这一种。
+Two kinds of failure are kept apart, because they mean different things:
+    Unavailable  the model could not be asked (no key, busy, network, time over)
+    BadOutput    the model answered, but not in the format we asked for
 """
 
 from __future__ import annotations
 
+import http.client
 import json
+import queue
+import threading
 import time
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Callable, Dict, List, Optional
 
 from .config import Settings
 
-RETRYABLE_STATUS = (429, 500, 502, 503, 504)
+BUSY = (429, 500, 502, 503, 504)     # worth trying again
+MAX_CHARS_PER_TOKEN = 6              # English has about 4 characters per token, measured 3.8 to 4.6 here
 
 
-class LLMError(Exception):
-    """模型接口调用失败（超时、HTTP 错误、返回不合法等）。"""
+class Unavailable(Exception):
+    """The model could not be asked. This says nothing about the claim."""
 
 
-class _RetryableError(Exception):
-    pass
+class BadOutput(Exception):
+    """The model answered in a form we cannot use."""
 
 
-class _FormatUnsupported(Exception):
-    pass
+class _Incomplete(Exception):
+    """The question or the answer was lost on the way. Worth trying again."""
 
 
-@dataclass
-class ChatResult:
-    text: str
-    prompt_tokens: int = 0
-    completion_tokens: int = 0
-    total_tokens: int = 0
-    latency_ms: float = 0.0
-    model: str = ""
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow a redirect: the key would be sent to the new address too."""
 
-
-def parse_json(text: str) -> Dict[str, Any]:
-    """解析模型返回的 JSON；容忍外面裹了一层文字。"""
-    text = (text or "").strip()
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError:
-        start, end = text.find("{"), text.rfind("}")
-        if start == -1 or end <= start:
-            raise LLMError("模型返回不是合法 JSON")
-        try:
-            data = json.loads(text[start:end + 1])
-        except json.JSONDecodeError as exc:
-            raise LLMError(f"模型返回的 JSON 解析失败：{exc}") from exc
-    if not isinstance(data, dict):
-        raise LLMError("模型返回的 JSON 不是对象")
-    return data
+    def redirect_request(self, *_):
+        return None
 
 
 class LLMClient:
-    def __init__(
-        self,
-        settings: Settings,
-        sleep: Optional[Callable[[float], None]] = None,
-    ):
+    """take: called before every HTTP call; returns False when the daily budget is used up."""
+
+    def __init__(self, settings: Settings, retries: int = 2, take: Callable[[], bool] = lambda: True,
+                 sleep: Callable[[float], None] = time.sleep):
         self.settings = settings
-        self._sleep = sleep or time.sleep
-        # 用量统计（只统计成功的调用）
+        self.retries = retries
+        self._take = take
+        self._sleep = sleep
         self.calls = 0
-        self.attempts = 0
-        self.prompt_tokens = 0
-        self.completion_tokens = 0
-        self.total_tokens = 0
+        self.tokens = 0
+        self.model = ""              # name reported by the server, not the one we asked for
 
-    @property
-    def available(self) -> bool:
-        return self.settings.available
+    def ask(self, messages: List[Dict[str, str]], deadline: float) -> Dict:
+        """Send the messages, return the JSON object in the answer.
 
-    def chat(
-        self,
-        messages: Sequence[Dict[str, str]],
-        json_mode: bool = False,
-        temperature: Optional[float] = None,
-    ) -> ChatResult:
-        if not self.available:
-            raise LLMError("未配置模型接口（没有 api_key）")
-
-        payload: Dict[str, Any] = {
-            "model": self.settings.model,
-            "messages": list(messages),
-            "temperature": self.settings.temperature if temperature is None else temperature,
-        }
-        if json_mode:
-            payload["response_format"] = {"type": "json_object"}
-
-        retries = 0
-        format_retried = False
-        last_error = ""
-
-        while True:
+        deadline: time.monotonic() value after which we stop, even in the middle of an answer.
+        """
+        if not self.settings.available:
+            raise Unavailable("no API key is set")
+        body = {"model": self.settings.model, "messages": messages, "temperature": 0,
+                "response_format": {"type": "json_object"}}
+        for attempt in range(self.retries + 1):
+            if attempt:
+                self._sleep(min(0.5 * 2 ** (attempt - 1), max(0.0, deadline - time.monotonic())))
+            if time.monotonic() >= deadline:
+                raise Unavailable("the time limit was reached")
+            if not self._take():
+                raise Unavailable("the daily limit of model calls is used up")
+            self.calls += 1
             try:
-                data = self._post_once(payload)
-                return self._to_result(data)
-            except _FormatUnsupported:
-                if format_retried or "response_format" not in payload:
-                    raise LLMError("接口不支持 response_format，且无法回退")
-                payload.pop("response_format", None)
-                format_retried = True
-                continue
-            except _RetryableError as exc:
-                last_error = str(exc)
-                if retries >= self.settings.max_retries:
-                    raise LLMError(f"重试 {retries} 次后仍失败：{last_error}") from exc
-                self._sleep(0.5 * (2 ** retries))
-                retries += 1
-                continue
+                return self._read(self._post(body, deadline), sum(len(m["content"]) for m in messages))
+            except urllib.error.HTTPError as e:
+                if e.code not in BUSY:
+                    raise Unavailable("the model refused the key" if e.code in (401, 403)
+                                      else f"the model returned an error (HTTP {e.code})") from e
+                reason = "the model is busy" if e.code == 429 else f"the model has a problem (HTTP {e.code})"
+            except TimeoutError as e:
+                if time.monotonic() >= deadline:
+                    raise Unavailable("the time limit was reached") from e
+                reason = "the model did not answer in time"
+            except _Incomplete as e:
+                reason = str(e)
+            except (OSError, http.client.HTTPException, ValueError):     # ValueError: a broken address
+                reason = "the connection to the model failed"
+        raise Unavailable(reason)
 
-    # ------------------------------------------------------------------
-    def _post_once(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        url = f"{self.settings.base_url}/chat/completions"
+    def _post(self, body: Dict, deadline: float) -> bytes:
         request = urllib.request.Request(
-            url,
-            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {self.settings.api_key}",
-                # 有些网关/中转站会直接拒绝默认的 Python-urllib 标识（403）
-                "User-Agent": "Mozilla/5.0 (compatible; scicheck)",
-                "Accept": "application/json",
-            },
-            method="POST",
-        )
-        self.attempts += 1
-        try:
-            with urllib.request.urlopen(request, timeout=self.settings.timeout) as response:
-                raw = response.read().decode("utf-8")
-        except urllib.error.HTTPError as exc:
-            body = ""
-            try:
-                body = exc.read().decode("utf-8", errors="replace")
-            except Exception:
-                pass
-            if exc.code in RETRYABLE_STATUS:
-                raise _RetryableError(f"HTTP {exc.code}：{body[:200]}") from exc
-            if exc.code == 400 and "response_format" in body:
-                raise _FormatUnsupported() from exc
-            raise LLMError(f"模型接口 HTTP {exc.code}：{body[:300]}") from exc
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise _RetryableError(f"连不上模型接口：{exc}") from exc
+            f"{self.settings.base_url}/chat/completions", data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (scicheck)",
+                     "Authorization": f"Bearer {self.settings.api_key}"})
+        wait = max(0.1, deadline - time.monotonic())
+        result: queue.Queue = queue.Queue(1)
 
+        def call() -> None:
+            try:
+                with urllib.request.build_opener(_NoRedirect).open(request, timeout=wait) as response:
+                    result.put(response.read())
+            except http.client.IncompleteRead as e:
+                result.put(e.partial)                # maybe complete anyway; _read will see
+            except Exception as e:
+                result.put(e)
+
+        # The call runs in its own thread and we wait only until the deadline. A timeout on
+        # the connection alone is not enough: it starts again with every piece that arrives.
+        threading.Thread(target=call, daemon=True).start()
+        try:
+            got = result.get(timeout=wait)
+        except queue.Empty:
+            raise TimeoutError from None
+        if isinstance(got, Exception):
+            raise got
+        return got
+
+    def _read(self, raw: bytes, sent: int) -> Dict:
+        """sent: number of characters we sent, to notice when the service passed on only a part."""
         try:
             data = json.loads(raw)
-        except json.JSONDecodeError as exc:
-            raise LLMError("模型接口返回的不是 JSON") from exc
-        if not isinstance(data, dict):
-            raise LLMError("模型接口返回结构不符合预期")
-        return data
-
-    def _to_result(self, data: Dict[str, Any]) -> ChatResult:
-        try:
             text = data["choices"][0]["message"]["content"]
-        except (KeyError, IndexError, TypeError) as exc:
-            raise LLMError(f"模型接口返回结构不符合预期：{str(data)[:300]}") from exc
-        usage = data.get("usage") or {}
-        prompt = int(usage.get("prompt_tokens") or 0)
-        completion = int(usage.get("completion_tokens") or 0)
-        total = int(usage.get("total_tokens") or (prompt + completion))
-
-        self.calls += 1
-        self.prompt_tokens += prompt
-        self.completion_tokens += completion
-        self.total_tokens += total
-        return ChatResult(
-            text=str(text),
-            prompt_tokens=prompt,
-            completion_tokens=completion,
-            total_tokens=total,
-            model=str(data.get("model", self.settings.model)),
-        )
-
-
-def usage_snapshot(client: Optional[LLMClient]) -> Dict[str, int]:
-    if client is None:
-        return {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
-    return {
-        "calls": client.calls,
-        "prompt_tokens": client.prompt_tokens,
-        "completion_tokens": client.completion_tokens,
-        "total_tokens": client.total_tokens,
-    }
+            self.model = str(data.get("model") or self.settings.model)
+            usage = data.get("usage") or {}
+            self.tokens += int(usage.get("total_tokens") or 0)
+            received = int(usage.get("prompt_tokens") or 0)
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
+            raise _Incomplete("the model service sent an incomplete answer") from e
+        # This happened in a real run: the papers got lost, and the model invented some of its own.
+        if 0 < received < sent / MAX_CHARS_PER_TOKEN:
+            raise _Incomplete("the model service did not pass on the whole question")
+        if not isinstance(text, str):
+            raise BadOutput("the answer was not text")
+        start, end = text.find("{"), text.rfind("}")
+        try:
+            answer = json.loads(text[start:end + 1])
+        except ValueError as e:
+            raise BadOutput("the answer was not a JSON object") from e
+        if not isinstance(answer, dict):
+            raise BadOutput("the answer was not a JSON object")
+        return answer

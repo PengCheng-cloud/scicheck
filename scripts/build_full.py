@@ -1,108 +1,67 @@
-"""Build the full SciFact benchmark (open-retrieval setting).
+"""Download SciFact and build the library and the claims.
 
-Unlike scripts/build_data.py (a 330-abstract demo subset), this keeps the whole
-SciFact corpus so retrieval is evaluated against all 5,183 abstracts:
+    data/full/corpus.jsonl         5,183 abstracts, already split into sentences by SciFact
+    data/full/train_claims.jsonl   809 claims, used to choose settings
+    data/full/dev_claims.jsonl     300 claims, the test set
 
-    data/full/corpus.jsonl        5,183 abstracts
-    data/full/dev_claims.jsonl    300 claims  -> held-out test set
-    data/full/train_claims.jsonl  809 claims  -> tuning set (never used for reporting)
-
-Usage:
-    python scripts/build_full.py            # downloads SciFact if build/data is missing
+SciFact (Wadden et al., 2020), https://github.com/allenai/scifact. The checksums make sure
+that everybody works with exactly the same files.
 """
 
-from __future__ import annotations
-
-import argparse
+import hashlib
 import io
 import json
+import sys
 import tarfile
 import urllib.request
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List
 
 ROOT = Path(__file__).resolve().parents[1]
-SCIFACT_URL = "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz"
+OUT = ROOT / "data" / "full"
+URL = "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz"
+SHA256 = {
+    "corpus.jsonl": "6af5a789908e445d2b3ad36a0c67adcadb2ffd92ff21b3293a0a198930d16f1a",
+    "dev_claims.jsonl": "fd2861706c623098500e8b05705a703977b8733cc122ce05b277a191d13161f0",
+    "train_claims.jsonl": "0c941181701aff5fcf6854d01cf42e64bbcb4aa5ce89bad77285d9b6f471ac56",
+}
 
 
-def read_jsonl(path: Path) -> List[dict]:
-    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+def paper(row: dict) -> dict:
+    return {"doc_id": str(row["doc_id"]), "title": row["title"],
+            "sentences": [s.strip() for s in row["abstract"]], "source": "scifact"}
 
 
-def write_jsonl(path: Path, rows: List[dict]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        for row in rows:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
-
-
-def ensure_raw(raw: Path) -> None:
-    if (raw / "corpus.jsonl").exists():
-        return
-    print(f"downloading SciFact from {SCIFACT_URL} ...")
-    blob = urllib.request.urlopen(SCIFACT_URL, timeout=120).read()
-    with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
-        tar.extractall(raw.parent, filter="data")
-
-
-def convert_claim(c: dict) -> dict:
-    """SciFact claim -> our format. A claim with no evidence is NOT_ENOUGH_INFO."""
-    gold: Dict[str, List[int]] = {}
-    labels = []
-    for doc_id, anns in (c.get("evidence") or {}).items():
-        sents = sorted({s for a in anns for s in (a.get("sentences") or [])})
-        gold[str(doc_id)] = sents
-        labels.extend(str(a.get("label", "")).upper() for a in anns)
-    label = Counter(labels).most_common(1)[0][0] if labels else "NOT_ENOUGH_INFO"
+def claim(row: dict) -> dict:
+    """One claim with its label and the annotated sentences per paper (numbered from 0, as in SciFact)."""
+    gold, labels = {}, []
+    for doc_id, notes in (row.get("evidence") or {}).items():
+        gold[str(doc_id)] = sorted({s for n in notes for s in (n.get("sentences") or [])})
+        labels += [str(n.get("label", "")).upper() for n in notes]
     first = next(iter(gold), None)
-    return {
-        "claim_id": f"sf-{c['id']}",
-        "claim": c["claim"],
-        "gold_label": label,
-        "gold_doc_id": first,
-        "gold_sentences": gold.get(first, []) if first else [],
-        "gold_doc_ids": sorted(gold),
-        "gold_evidence": gold,
-        "group": "scifact",
-    }
+    return {"claim_id": f"sf-{row['id']}", "claim": row["claim"],
+            "gold_label": Counter(labels).most_common(1)[0][0] if labels else "NOT_ENOUGH_INFO",
+            "gold_doc_id": first, "gold_sentences": gold.get(first, []) if first else [],
+            "gold_doc_ids": sorted(gold), "gold_evidence": gold, "group": "scifact"}
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--raw", default=str(ROOT / "build" / "data"))
-    ap.add_argument("--out", default=str(ROOT / "data" / "full"))
-    args = ap.parse_args()
-    raw, out = Path(args.raw), Path(args.out)
-    ensure_raw(raw)
-
-    docs = []
-    for c in read_jsonl(raw / "corpus.jsonl"):
-        sents = [s.strip() for s in c["abstract"]]
-        docs.append({
-            "doc_id": str(c["doc_id"]),
-            "title": c["title"],
-            "sentences": sents,   # keep original indices: gold labels point at them
-            "source": "scifact",
-        })
-    dev = [convert_claim(c) for c in read_jsonl(raw / "claims_dev.jsonl")]
-    train = [convert_claim(c) for c in read_jsonl(raw / "claims_train.jsonl")]
-
-    write_jsonl(out / "corpus.jsonl", docs)
-    write_jsonl(out / "dev_claims.jsonl", dev)
-    write_jsonl(out / "train_claims.jsonl", train)
-    stats = {
-        "documents": len(docs),
-        "sentences": sum(len(d["sentences"]) for d in docs),
-        "dev_claims": len(dev),
-        "dev_by_label": dict(Counter(r["gold_label"] for r in dev)),
-        "train_claims": len(train),
-        "train_by_label": dict(Counter(r["gold_label"] for r in train)),
-    }
-    (out / "stats.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
-    print(json.dumps(stats, indent=2))
-    return 0
+def main() -> None:
+    print("downloading", URL)
+    blob = urllib.request.urlopen(URL, timeout=120).read()
+    with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
+        def rows(name):
+            return [json.loads(x) for x in tar.extractfile(f"data/{name}").read().decode("utf-8").splitlines() if x.strip()]
+        files = {"corpus.jsonl": [paper(r) for r in rows("corpus.jsonl")],
+                 "dev_claims.jsonl": [claim(r) for r in rows("claims_dev.jsonl")],
+                 "train_claims.jsonl": [claim(r) for r in rows("claims_train.jsonl")]}
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, content in files.items():
+        raw = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in content).encode("utf-8")
+        if hashlib.sha256(raw).hexdigest() != SHA256[name]:
+            sys.exit(f"{name} is not the file the results were made with (checksum differs). Nothing was changed.")
+        (OUT / name).write_bytes(raw)
+        print(f"{name}: {len(content)} rows")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

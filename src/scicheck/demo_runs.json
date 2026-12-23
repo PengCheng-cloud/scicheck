@@ -1,0 +1,623 @@
+[
+ {
+  "date": "2026-12-23",
+  "note": "The library has a paper that says the opposite.",
+  "answer": {
+   "claim": "Antidepressants increase the severity of migraines.",
+   "status": "checked",
+   "label": "CONTRADICT",
+   "reason": "Tricyclic antidepressants were more likely than placebo to reduce migraine headache intensity by at least 50%, contradicting the claim that antidepressants increase migraine severity.",
+   "source": {
+    "doc_id": "14606752",
+    "title": "Tricyclic antidepressants and headaches: systematic review and meta-analysis",
+    "sentences": [
+     {
+      "number": 9,
+      "text": "Tricyclics were also more likely to reduce the intensity of headaches by at least 50% than either placebo (tension-type: relative risk 1.41, 95% confidence interval 1.02 to 1.89; migraine: 1.80, 1.24 to 2.62) or selective serotonin reuptake inhibitors (1.73, 1.34 to 2.22 and 1.72, 1.15 to 2.55)."
+     }
+    ],
+    "abstract": [
+     "OBJECTIVE To evaluate the efficacy and relative adverse effects of tricyclic antidepressants in the treatment of migraine, tension-type, and mixed headaches.",
+     "DESIGN Meta-analysis.",
+     "DATA SOURCES Medline, Embase, the Cochrane Trials Registry, and PsycLIT.",
+     "Studies reviewed Randomised trials of adults receiving tricyclics as only treatment for a minimum of four weeks.",
+     "DATA EXTRACTION Frequency of headaches (number of headache attacks for migraine and number of days with headache for tension-type headaches), intensity of headache, and headache index.",
+     "RESULTS 37 studies met the inclusion criteria.",
+     "Tricyclics significantly reduced the number of days with tension-type headache and number of headache attacks from migraine than placebo (average standardised mean difference -1.29, 95% confidence interval -2.18 to -0.39 and -0.70, -0.93 to -0.48) but not compared with selective serotonin reuptake inhibitors (-0.80, -2.63 to 0.02 and -0.20, -0.60 to 0.19).",
+     "The effect of tricyclics increased with longer duration of treatment (β=-0.11, 95% confidence interval -0.63 to -0.15; P<0.0005).",
+     "Tricyclics were also more likely to reduce the intensity of headaches by at least 50% than either placebo (tension-type: relative risk 1.41, 95% confidence interval 1.02 to 1.89; migraine: 1.80, 1.24 to 2.62) or selective serotonin reuptake inhibitors (1.73, 1.34 to 2.22 and 1.72, 1.15 to 2.55).",
+     "Tricyclics were more likely to cause adverse effects than placebo (1.53, 95% confidence interval 1.11 to 2.12) and selective serotonin reuptake inhibitors (2.22, 1.52 to 3.32), including dry mouth (P<0.0005 for both), drowsiness (P<0.0005 for both), and weight gain (P<0.001 for both), but did not increase dropout rates (placebo: 1.22, 0.83 to 1.80, selective serotonin reuptake inhibitors: 1.16, 0.81 to 2.97).",
+     "CONCLUSIONS Tricyclic antidepressants are effective in preventing migraine and tension-type headaches and are more effective than selective serotonin reuptake inhibitors, although with greater adverse effects.",
+     "The effectiveness of tricyclics seems to increase over time."
+    ]
+   },
+   "closest": [],
+   "papers_read": [
+    {
+     "doc_id": "14606752",
+     "title": "Tricyclic antidepressants and headaches: systematic review and meta-analysis"
+    },
+    {
+     "doc_id": "5691302",
+     "title": "Antidepressant use and risk of adverse outcomes in older people: population based cohort study"
+    },
+    {
+     "doc_id": "13883546",
+     "title": "Do Antidepressants Cure or Create Abnormal Brain States?"
+    },
+    {
+     "doc_id": "15984735",
+     "title": "Migraine and cardiovascular disease: systematic review and meta-analysis."
+    },
+    {
+     "doc_id": "6191684",
+     "title": "Management of chronic tension-type headache with tricyclic antidepressant medication, stress management therapy, and their combination: a randomized controlled trial."
+    }
+   ],
+   "steps": [
+    {
+     "by": "code",
+     "did": "search",
+     "text": "Antidepressants increase the severity of migraines.",
+     "papers": 5
+    },
+    {
+     "by": "model",
+     "did": "answer",
+     "text": "Tricyclic antidepressants were more likely than placebo to reduce migraine headache intensity by at least 50%, contradicting the claim that antidepressants increase migraine severity."
+    },
+    {
+     "by": "code",
+     "did": "confirm source",
+     "text": "Tricyclic antidepressants and headaches: systematic review and meta-analysis, sentence 9"
+    }
+   ],
+   "calls": 1,
+   "tokens": 3610,
+   "seconds": 6.4,
+   "model": "deepseek-v4.1-flash"
+  }
+ },
+ {
+  "date": "2026-12-23",
+  "note": "A simple case: one paper says it directly, in other words (\"life span extension\").",
+  "answer": {
+   "claim": "Rapamycin delays aging in fruit flies.",
+   "status": "checked",
+   "label": "SUPPORT",
+   "reason": "Feeding rapamycin to adult Drosophila extends life span, matching the claim that rapamycin delays aging in fruit flies.",
+   "source": {
+    "doc_id": "6277638",
+    "title": "Mechanisms of Life Span Extension by Rapamycin in the Fruit Fly Drosophila melanogaster",
+    "sentences": [
+     {
+      "number": 3,
+      "text": "We show here that feeding rapamycin to adult Drosophila produces the life span extension seen in some TOR mutants."
+     }
+    ],
+    "abstract": [
+     "The target of rapamycin (TOR) pathway is a major nutrient-sensing pathway that, when genetically downregulated, increases life span in evolutionarily diverse organisms including mammals.",
+     "The central component of this pathway, TOR kinase, is the target of the inhibitory drug rapamycin, a highly specific and well-described drug approved for human use.",
+     "We show here that feeding rapamycin to adult Drosophila produces the life span extension seen in some TOR mutants.",
+     "Increase in life span by rapamycin was associated with increased resistance to both starvation and paraquat.",
+     "Analysis of the underlying mechanisms revealed that rapamycin increased longevity specifically through the TORC1 branch of the TOR pathway, through alterations to both autophagy and translation.",
+     "Rapamycin could increase life span of weak insulin/Igf signaling (IIS) pathway mutants and of flies with life span maximized by dietary restriction, indicating additional mechanisms."
+    ]
+   },
+   "closest": [],
+   "papers_read": [
+    {
+     "doc_id": "6277638",
+     "title": "Mechanisms of Life Span Extension by Rapamycin in the Fruit Fly Drosophila melanogaster"
+    },
+    {
+     "doc_id": "4434951",
+     "title": "Diverse interventions that extend mouse lifespan suppress shared age-associated epigenetic changes at critical gene regulatory regions"
+    },
+    {
+     "doc_id": "2466614",
+     "title": "Delayed and Accelerated Aging Share Common Longevity Assurance Mechanisms"
+    },
+    {
+     "doc_id": "28937856",
+     "title": "Stress-dependent regulation of FOXO transcription factors by the SIRT1 deacetylase."
+    },
+    {
+     "doc_id": "1084345",
+     "title": "Restoration of chaperone-mediated autophagy in aging liver improves cellular maintenance and hepatic function"
+    }
+   ],
+   "steps": [
+    {
+     "by": "code",
+     "did": "search",
+     "text": "Rapamycin delays aging in fruit flies.",
+     "papers": 5
+    },
+    {
+     "by": "model",
+     "did": "answer",
+     "text": "Feeding rapamycin to adult Drosophila extends life span, matching the claim that rapamycin delays aging in fruit flies."
+    },
+    {
+     "by": "code",
+     "did": "confirm source",
+     "text": "Mechanisms of Life Span Extension by Rapamycin in the Fruit Fly Drosophila melanogaster, sentence 3"
+    }
+   ],
+   "calls": 1,
+   "tokens": 1846,
+   "seconds": 4.3,
+   "model": "deepseek-v4.1-flash"
+  }
+ },
+ {
+  "date": "2026-12-23",
+  "note": "The first search misses the right paper. The model searches again with other words and finds it.",
+  "answer": {
+   "claim": "Pre-mRNAs associated with spliceosomal components are less stable than unassociated splicing substrates.",
+   "status": "checked",
+   "label": "CONTRADICT",
+   "reason": "The sentences state that association with the splicing machinery protects Pol II-synthesized pre-mRNAs from degradation and extends half-life, contradicting the claim that spliceosomal-associated pre-mRNAs are less stable.",
+   "source": {
+    "doc_id": "4162857",
+    "title": "Linking Splicing to Pol II Transcription Stabilizes Pre-mRNAs and Influences Splicing Patterns",
+    "sentences": [
+     {
+      "number": 3,
+      "text": "Pol II-synthesized RNAs containing functional splice sites are protected from nuclear degradation, presumably because the local concentration of the splicing machinery is sufficiently high to ensure its association over interactions with nucleases."
+     },
+     {
+      "number": 6,
+      "text": "We propose that the connection between transcription by Pol II and pre-mRNA splicing guarantees an extended half-life and proper processing of nascent pre-mRNAs."
+     }
+    ],
+    "abstract": [
+     "RNA processing is carried out in close proximity to the site of transcription, suggesting a regulatory link between transcription and pre-mRNA splicing.",
+     "Using an in vitro transcription/splicing assay, we demonstrate that an association of RNA polymerase II (Pol II) transcription and pre-mRNA splicing is required for efficient gene expression.",
+     "Pol II-synthesized RNAs containing functional splice sites are protected from nuclear degradation, presumably because the local concentration of the splicing machinery is sufficiently high to ensure its association over interactions with nucleases.",
+     "Furthermore, the process of transcription influences alternative splicing of newly synthesized pre-mRNAs.",
+     "Because other RNA polymerases do not provide similar protection from nucleases, and their RNA products display altered splicing patterns, the link between transcription and RNA processing is RNA Pol II-specific.",
+     "We propose that the connection between transcription by Pol II and pre-mRNA splicing guarantees an extended half-life and proper processing of nascent pre-mRNAs."
+    ]
+   },
+   "closest": [],
+   "papers_read": [
+    {
+     "doc_id": "29828242",
+     "title": "Analyzing mechanisms of alternative pre-mRNA splicing using in vitro splicing assays."
+    },
+    {
+     "doc_id": "13384318",
+     "title": "Combinatorial control of exon recognition."
+    },
+    {
+     "doc_id": "21330280",
+     "title": "The Spliceosome: Design Principles of a Dynamic RNP Machine"
+    },
+    {
+     "doc_id": "4067274",
+     "title": "Spliceosome assembly pathways for different types of alternative splicing converge during commitment to splice site pairing in the A complex."
+    },
+    {
+     "doc_id": "16929739",
+     "title": "Corresponding Author:"
+    },
+    {
+     "doc_id": "4162857",
+     "title": "Linking Splicing to Pol II Transcription Stabilizes Pre-mRNAs and Influences Splicing Patterns"
+    }
+   ],
+   "steps": [
+    {
+     "by": "code",
+     "did": "search",
+     "text": "Pre-mRNAs associated with spliceosomal components are less stable than unassociated splicing substrates.",
+     "papers": 5
+    },
+    {
+     "by": "model",
+     "did": "search",
+     "text": "pre-mRNA stability spliceosome association unassociated splicing substrate degradation"
+    },
+    {
+     "by": "code",
+     "did": "search",
+     "text": "pre-mRNA stability spliceosome association unassociated splicing substrate degradation",
+     "papers": 1
+    },
+    {
+     "by": "model",
+     "did": "answer",
+     "text": "The sentences state that association with the splicing machinery protects Pol II-synthesized pre-mRNAs from degradation and extends half-life, contradicting the claim that spliceosomal-associated pre-mRNAs are less stable."
+    },
+    {
+     "by": "code",
+     "did": "confirm source",
+     "text": "Linking Splicing to Pol II Transcription Stabilizes Pre-mRNAs and Influences Splicing Patterns, sentence 3, 6"
+    }
+   ],
+   "calls": 2,
+   "tokens": 3654,
+   "seconds": 16.9,
+   "model": "deepseek-v4.1-flash"
+  }
+ },
+ {
+  "date": "2026-12-23",
+  "note": "A miss: the library has a paper that supports this claim. The model searched again twice and did not find it. In an earlier test run it did.",
+  "answer": {
+   "claim": "Systemic lupus erythematosus is a risk factor for cardiovascular disease.",
+   "status": "checked",
+   "label": "NOT_ENOUGH_INFO",
+   "reason": "The shown papers discuss SLE pathogenesis and atherosclerosis mechanisms but do not directly establish SLE as a risk factor for cardiovascular disease.",
+   "source": null,
+   "closest": [
+    {
+     "doc_id": "14938990",
+     "title": "Upregulated PD-1 Expression Is Associated with the Development of Systemic Lupus Erythematosus, but Not the PD-1.1 Allele of the PDCD1 Gene",
+     "number": 1,
+     "text": "Systemic lupus erythematosus (SLE) is a multisystem autoimmune disease with complicated genetic inheritance."
+    },
+    {
+     "doc_id": "28149602",
+     "title": "The role of neutrophils in the pathogenesis of systemic lupus erythematosus.",
+     "number": 1,
+     "text": "PURPOSE OF REVIEW Recent discoveries implicate neutrophils as important regulators of innate and adaptive immunity and in the development of organ damage in systemic autoimmune diseases, including systemic lupus erythematosus (SLE)."
+    },
+    {
+     "doc_id": "5448119",
+     "title": "A large-scale replication study identifies TNIP1, PRDM1, JAZF1, UHRF1BP1 and IL10 as risk loci for systemic lupus erythematosus",
+     "number": 1,
+     "text": "Genome-wide association studies have recently identified at least 15 susceptibility loci for systemic lupus erythematosus (SLE)."
+    }
+   ],
+   "papers_read": [
+    {
+     "doc_id": "25451374",
+     "title": "Cardiovascular risk and events in 17 low-, middle-, and high-income countries."
+    },
+    {
+     "doc_id": "25300664",
+     "title": "Chronic renal failure accelerates atherogenesis in apolipoprotein E-deficient mice."
+    },
+    {
+     "doc_id": "23785605",
+     "title": "Cardiovascular risk factors and migraine: the GEM population-based study."
+    },
+    {
+     "doc_id": "4506414",
+     "title": "Blood pressure and incidence of twelve cardiovascular diseases: lifetime risks, healthy life-years lost, and age-specific associations in 1·25 million people"
+    },
+    {
+     "doc_id": "471921",
+     "title": "Air pollution and cardiovascular disease: a statement for healthcare professionals from the Expert Panel on Population and Prevention Science of the American Heart Association."
+    },
+    {
+     "doc_id": "16760369",
+     "title": "Comparative determinants of 4-year cardiovascular event rates in stable outpatients at risk of or with atherothrombosis."
+    },
+    {
+     "doc_id": "14938990",
+     "title": "Upregulated PD-1 Expression Is Associated with the Development of Systemic Lupus Erythematosus, but Not the PD-1.1 Allele of the PDCD1 Gene"
+    },
+    {
+     "doc_id": "28149602",
+     "title": "The role of neutrophils in the pathogenesis of systemic lupus erythematosus."
+    },
+    {
+     "doc_id": "38630735",
+     "title": "A prospective natural-history study of coronary atherosclerosis."
+    },
+    {
+     "doc_id": "72933407",
+     "title": "Novel Risk Factors for Systemic Atherosclerosis: A Comparison of C-Reactive Protein, Fibrinogen, Homocysteine, Lipoprotein(a), and Standard Cholesterol Screening as Predictors of Peripheral Arterial Disease"
+    },
+    {
+     "doc_id": "5448119",
+     "title": "A large-scale replication study identifies TNIP1, PRDM1, JAZF1, UHRF1BP1 and IL10 as risk loci for systemic lupus erythematosus"
+    },
+    {
+     "doc_id": "12130200",
+     "title": "A prospective study of plasma homocyst(e)ine and risk of myocardial infarction in US physicians."
+    }
+   ],
+   "steps": [
+    {
+     "by": "code",
+     "did": "search",
+     "text": "Systemic lupus erythematosus is a risk factor for cardiovascular disease.",
+     "papers": 5
+    },
+    {
+     "by": "code",
+     "did": "reject",
+     "text": "the search words \"systemic lupus erythematosus cardiovascular disease risk factor\" were already used, use others or finish"
+    },
+    {
+     "by": "model",
+     "did": "search",
+     "text": "lupus autoimmune disease atherosclerosis cardiovascular events cohort"
+    },
+    {
+     "by": "code",
+     "did": "search",
+     "text": "lupus autoimmune disease atherosclerosis cardiovascular events cohort",
+     "papers": 4
+    },
+    {
+     "by": "model",
+     "did": "search",
+     "text": "systemic lupus erythematosus cardiovascular disease risk"
+    },
+    {
+     "by": "code",
+     "did": "search",
+     "text": "systemic lupus erythematosus cardiovascular disease risk",
+     "papers": 3
+    },
+    {
+     "by": "model",
+     "did": "abstain",
+     "text": "The shown papers discuss SLE pathogenesis and atherosclerosis mechanisms but do not directly establish SLE as a risk factor for cardiovascular disease."
+    }
+   ],
+   "calls": 4,
+   "tokens": 17951,
+   "seconds": 49.1,
+   "model": "deepseek-v4.1-flash"
+  }
+ },
+ {
+  "date": "2026-12-23",
+  "note": "The model searches several times and then says that no paper decides the claim.",
+  "answer": {
+   "claim": "In the UK, drowning affects boys and girls equally.",
+   "status": "checked",
+   "label": "NOT_ENOUGH_INFO",
+   "reason": "The only UK drowning paper shown reports child drowning deaths but gives no sex distribution, so the sentences do not decide whether boys and girls are equally affected.",
+   "source": null,
+   "closest": [
+    {
+     "doc_id": "8428935",
+     "title": "Relationship of physical activity and television watching with body weight and level of fatness among children: results from the Third National Health and Nutrition Examination Survey.",
+     "number": 9,
+     "text": "Twenty percent of US children participated in 2 or fewer bouts of vigorous activity perweek, and the rate was higher in girls (26%) than in boys (17%)."
+    },
+    {
+     "doc_id": "8428935",
+     "title": "Relationship of physical activity and television watching with body weight and level of fatness among children: results from the Third National Health and Nutrition Examination Survey.",
+     "number": 12,
+     "text": "Boys and girls who watch 4 or more hours of television each day had greater body fat (P<.001) and had a greater body mass index (P<.001) than those who watched less than 2 hours per day."
+    },
+    {
+     "doc_id": "2575938",
+     "title": "Relationship between activity levels, aerobic fitness, and body fat in 8- to 10-yr-old children.",
+     "number": 7,
+     "text": "Activity measured by Tritrac or pedometer correlated positively to fitness in the whole group (Tritrac, r = 0.66; pedometer, r = 0.59; P < 0.01) and in boys and girls separately (P < 0.05) and correlated negatively to fatness in the whole group (r = -0.42, P < 0.05)."
+    }
+   ],
+   "papers_read": [
+    {
+     "doc_id": "42291761",
+     "title": "Preventing deaths by drowning in children in the United Kingdom: have we made progress in 10 years? Population based incidence study."
+    },
+    {
+     "doc_id": "8428935",
+     "title": "Relationship of physical activity and television watching with body weight and level of fatness among children: results from the Third National Health and Nutrition Examination Survey."
+    },
+    {
+     "doc_id": "2575938",
+     "title": "Relationship between activity levels, aerobic fitness, and body fat in 8- to 10-yr-old children."
+    },
+    {
+     "doc_id": "41233511",
+     "title": "Bruce treadmill test in children: normal values in a clinic population."
+    },
+    {
+     "doc_id": "9167230",
+     "title": "Global and regional burden of hospital admissions for severe acute lower respiratory infections in young children in 2010: a systematic analysis"
+    },
+    {
+     "doc_id": "27063470",
+     "title": "Sporadic Creutzfeldt-Jakob disease in the United Kingdom: analysis of epidemiological surveillance data for 1970-96."
+    },
+    {
+     "doc_id": "21050357",
+     "title": "Research Priorities in Sudden Unexpected Infant Death: An International Consensus."
+    },
+    {
+     "doc_id": "1102268",
+     "title": "The Incidence and Repetition of Hospital-Treated Deliberate Self Harm: Findings from the World's First National Registry"
+    },
+    {
+     "doc_id": "10209731",
+     "title": "Cardiovascular diseases in Chinese, Malays, and Indians in Singapore. I. Differences in mortality."
+    },
+    {
+     "doc_id": "36178047",
+     "title": "Decrease of learning capacity in offspring with increasing paternal age in the rat."
+    },
+    {
+     "doc_id": "20610390",
+     "title": "Exploring the epidemiological characteristics of cancers of unknown primary site in an Australian population: implications for research and clinical care."
+    },
+    {
+     "doc_id": "14823313",
+     "title": "Changing mortality patterns in East and West Germany and Poland. II: short-term trends during transition and in the 1990s."
+    }
+   ],
+   "steps": [
+    {
+     "by": "code",
+     "did": "search",
+     "text": "In the UK, drowning affects boys and girls equally.",
+     "papers": 5
+    },
+    {
+     "by": "model",
+     "did": "search",
+     "text": "United Kingdom child drowning deaths sex distribution boys girls incidence"
+    },
+    {
+     "by": "code",
+     "did": "search",
+     "text": "United Kingdom child drowning deaths sex distribution boys girls incidence",
+     "papers": 3
+    },
+    {
+     "by": "model",
+     "did": "search",
+     "text": "UK drowning children male female sex ratio mortality"
+    },
+    {
+     "by": "code",
+     "did": "search",
+     "text": "UK drowning children male female sex ratio mortality",
+     "papers": 4
+    },
+    {
+     "by": "model",
+     "did": "abstain",
+     "text": "The only UK drowning paper shown reports child drowning deaths but gives no sex distribution, so the sentences do not decide whether boys and girls are equally affected."
+    }
+   ],
+   "calls": 3,
+   "tokens": 11255,
+   "seconds": 36.1,
+   "model": "deepseek-v4.1-flash"
+  }
+ },
+ {
+  "date": "2026-12-23",
+  "note": "A check of your own text instead of the library.",
+  "answer": {
+   "claim": "Dark mode always reduces eye strain.",
+   "status": "checked",
+   "label": "CONTRADICT",
+   "reason": "Students reported less eye strain in dark mode only in the evening, with no difference during the day, so dark mode does not always reduce eye strain.",
+   "source": {
+    "doc_id": "own-1",
+    "title": "Example text written for this demo (not a real study)",
+    "sentences": [
+     {
+      "number": 3,
+      "text": "In the evening, the students reported less eye strain in dark mode."
+     },
+     {
+      "number": 4,
+      "text": "During the day, they reported no difference between the two modes."
+     }
+    ],
+    "abstract": [
+     "We asked 24 students to read for 30 minutes in dark mode and for 30 minutes in light mode.",
+     "Reading speed was the same in both modes.",
+     "In the evening, the students reported less eye strain in dark mode.",
+     "During the day, they reported no difference between the two modes.",
+     "The group was small, so the test should be repeated."
+    ]
+   },
+   "closest": [],
+   "papers_read": [
+    {
+     "doc_id": "own-1",
+     "title": "Example text written for this demo (not a real study)"
+    }
+   ],
+   "steps": [
+    {
+     "by": "code",
+     "did": "read your papers",
+     "papers": 1
+    },
+    {
+     "by": "model",
+     "did": "answer",
+     "text": "Students reported less eye strain in dark mode only in the evening, with no difference during the day, so dark mode does not always reduce eye strain."
+    },
+    {
+     "by": "code",
+     "did": "confirm source",
+     "text": "Example text written for this demo (not a real study), sentence 3, 4"
+    }
+   ],
+   "calls": 1,
+   "tokens": 538,
+   "seconds": 6.0,
+   "model": "deepseek-v4.1-flash"
+  }
+ },
+ {
+  "date": "2026-12-23",
+  "note": "This matches the experts of SciFact. In an earlier test run the same model with the same prompt said \"contradicted\": its answers are not fully repeatable.",
+  "answer": {
+   "claim": "Normal granulomas form in the absence of TNF in Zebrafish.",
+   "status": "checked",
+   "label": "SUPPORT",
+   "reason": "The paper states that TNF is not required for tuberculous granuloma formation in zebrafish, though it maintains granuloma integrity.",
+   "source": {
+    "doc_id": "16066726",
+    "title": "Tumor necrosis factor signaling mediates resistance to mycobacteria by inhibiting bacterial growth and macrophage death.",
+    "sentences": [
+     {
+      "number": 6,
+      "text": "Thus, TNF is not required for tuberculous granuloma formation, but maintains granuloma integrity indirectly by restricting mycobacterial growth within macrophages and preventing their necrosis."
+     }
+    ],
+    "abstract": [
+     "Tumor necrosis factor (TNF), a key effector in controlling tuberculosis, is thought to exert protection by directing formation of granulomas, organized aggregates of macrophages and other immune cells.",
+     "Loss of TNF signaling causes progression of tuberculosis in humans, and the increased mortality of Mycobacterium tuberculosis-infected mice is associated with disorganized necrotic granulomas, although the precise roles of TNF signaling preceding this endpoint remain undefined.",
+     "We monitored transparent Mycobacterium marinum-infected zebrafish live to conduct a stepwise dissection of how TNF signaling operates in mycobacterial pathogenesis.",
+     "We found that loss of TNF signaling caused increased mortality even when only innate immunity was operant.",
+     "In the absence of TNF, intracellular bacterial growth and granuloma formation were accelerated and was followed by necrotic death of overladen macrophages and granuloma breakdown.",
+     "Thus, TNF is not required for tuberculous granuloma formation, but maintains granuloma integrity indirectly by restricting mycobacterial growth within macrophages and preventing their necrosis."
+    ]
+   },
+   "closest": [],
+   "papers_read": [
+    {
+     "doc_id": "16066726",
+     "title": "Tumor necrosis factor signaling mediates resistance to mycobacteria by inhibiting bacterial growth and macrophage death."
+    },
+    {
+     "doc_id": "30152134",
+     "title": "The ‘definitive’ (and ‘primitive’) guide to zebrafish hematopoiesis"
+    },
+    {
+     "doc_id": "34615397",
+     "title": "Human tuberculous granulomas induce peripheral lymphoid follicle-like structures to orchestrate local host defence in the lung."
+    },
+    {
+     "doc_id": "3495456",
+     "title": "Developmental Analysis of Bone Marrow Neutrophils Reveals Populations Specialized in Expansion, Trafficking, and Effector Functions"
+    },
+    {
+     "doc_id": "9629682",
+     "title": "A Whole Brain Staining, Embedding, and Clearing Pipeline for Adult Zebrafish to Visualize Cell Proliferation and Morphology in 3-Dimensions"
+    }
+   ],
+   "steps": [
+    {
+     "by": "code",
+     "did": "search",
+     "text": "Normal granulomas form in the absence of TNF in Zebrafish.",
+     "papers": 5
+    },
+    {
+     "by": "model",
+     "did": "answer",
+     "text": "The paper states that TNF is not required for tuberculous granuloma formation in zebrafish, though it maintains granuloma integrity."
+    },
+    {
+     "by": "code",
+     "did": "confirm source",
+     "text": "Tumor necrosis factor signaling mediates resistance to mycobacteria by inhibiting bacterial growth and macrophage death., sentence 6"
+    }
+   ],
+   "calls": 1,
+   "tokens": 2162,
+   "seconds": 8.5,
+   "model": "deepseek-v4.1-flash"
+  }
+ }
+]

@@ -1,219 +1,184 @@
-# SciCheck — Evidence-Grounded Scientific Claim Verification
+# SciCheck: does a paper really say this?
 
 [![CI](https://github.com/PengCheng-cloud/scicheck/actions/workflows/ci.yml/badge.svg)](https://github.com/PengCheng-cloud/scicheck/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Give it a scientific claim; it searches a corpus of paper abstracts and returns one of
-**SUPPORT / CONTRADICT / NOT_ENOUGH_INFO** — and every verdict must point to a specific
-sentence in a specific paper. If no sentence backs the verdict, the system abstains
-instead of guessing.
+You write a claim. SciCheck reads papers and answers with one of three results:
 
-```
-claim ──► BM25 ─────────────┐
-     └──► dense (bge + FAISS)┴─► score fusion ─► top-5 abstracts ─► sentence-level evidence
-                                                                          │
-                     ┌────────────────────────────────────────────────────┘
-                     ▼
-        evidence pool = every sentence shown to the model (the citation whitelist)
-                     │
-                     ▼
-   ┌─► multi-round agent: each round the model picks ONE action ───────────────┐
-   │      search  — re-query with a new wording, add sentences to the pool     │
-   │      expand  — reveal the sentences around one sentence of one paper      │
-   │      answer  — SUPPORT / CONTRADICT + doc_id + sentence ids               │
-   │      abstain — NOT_ENOUGH_INFO                                            │
-   └── search / expand (max 4 rounds, repeated actions blocked) ◄──────────────┘
-                     │ answer
-                     ▼
-        citation check: cited sentences must be in the pool
-                     │ fail → feedback, retry once → rule-based fallback
-                     ▼
-        verdict + paper + sentence + step-by-step trace
-```
+- **Supported** or **contradicted**, always together with the exact sentence from the paper.
+- **No proof found**: the papers it read do not decide the claim.
+- **Not checked**: the language model could not be used. SciCheck says so and never guesses.
 
-**The one idea behind the design:** an LLM asked about science will happily invent a
-citation. Here the model is never trusted to remember sources — it can only point at
-sentence ids the system itself showed it, the code checks every id, and when nothing in
-the corpus backs a verdict the answer is "not enough evidence". The agent decides *how to
-look* (search again, read more context); it does not get to decide *what counts as a source*.
+The papers come from a library of 5,183 scientific abstracts, or you bring your own.
 
-Three verifiers share the same retrieval and can be compared on the same test set:
+![The page: a claim, the verdict, and the marked sentence inside the abstract](assets/page.png)
 
-| `judge` | What it does | Needs a key |
-|---|---|---|
-| `rules` | direction/negation rules on the selected sentences | no |
-| `llm` | fixed flow: retrieve → optional rewrite → judge once | yes |
-| `agent` | multi-round loop above: model chooses search / expand / answer / abstain | yes |
+## The idea
 
-## Run it with Docker
+A language model can invent a source, and an invented source looks exactly like a real one. So here the model never writes the source. It only points: "paper P2, sentence 4". The code looks up that sentence and copies it from the stored paper.
 
-The image contains the API, a demo web page, the full SciFact corpus, the embedding model
-and the pre-computed index, so it starts in seconds and needs no network at runtime.
+Three rules follow from this. Each one has tests.
 
-```bash
-docker run -p 8000:8000 ghcr.io/pengcheng-cloud/scicheck:latest
-# open http://localhost:8000  (demo page)  ·  http://localhost:8000/docs  (API)
+1. **A verdict needs a sentence that the model was really shown.** If the model names a paper or sentence that was not in its prompt, the reply is rejected. It gets one second try, then the result is "not checked".
+2. **A failure is never a finding.** No key, a timeout, a full service, a broken reply or a question that got lost on the way: all end as "not checked", with the reason.
+3. **The reader can check it in seconds.** The page shows the whole abstract with the cited sentence marked, and every step that led to it.
+
+What this does **not** promise: that the sentence really proves the claim. That is a judgement of the model, and it is wrong in some cases. The numbers below say how often. The model's short explanation is also not checked, and the page says so.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[Claim] --> B[Word search: BM25]
+    A --> C[Meaning search: embeddings + FAISS]
+    B --> D[Merge both lists, take 5 abstracts]
+    C --> D
+    D --> E{The model picks one action}
+    E -->|search with other words| D
+    E -->|abstain| F[No proof found]
+    E -->|answer: label, paper, sentence numbers| G{Was this sentence in the prompt?}
+    G -->|yes| H[Verdict + sentence copied from the paper]
+    G -->|no: one second try| E
+    G -->|no, twice| I[Not checked]
 ```
 
-With the LLM agent (the key stays in an environment variable and is never baked into the image):
-
-```bash
-docker run -p 8000:8000 \
-  -e SCICHECK_PROVIDER=deepseek -e SCICHECK_API_KEY=sk-... \
-  ghcr.io/pengcheng-cloud/scicheck:latest
-```
-
-Or build from source: `docker compose up --build` (copy `env.example` to `.env` for LLM mode).
-
-### Use your own papers
-
-SciCheck is not tied to SciFact. Point it at any collection of abstracts or notes:
-
-```bash
-# a folder of .txt/.md files (first line = title), or a .csv/.jsonl with title + abstract
-python scripts/build_corpus.py my_papers/ -o my_corpus.jsonl
-
-docker run -p 8000:8000 \
-  -v $PWD/my_corpus.jsonl:/data/corpus.jsonl:ro -e SCICHECK_CORPUS=/data/corpus.jsonl \
-  -e HF_HUB_OFFLINE=0 ghcr.io/pengcheng-cloud/scicheck:latest
-```
-
-The new corpus is embedded once at start-up. For non-English text also set
-`SCICHECK_EMBED_MODEL=BAAI/bge-m3` (`HF_HUB_OFFLINE=0` lets the container download it).
-
-## Production notes
-
-| Concern | What is implemented | Where |
-|---|---|---|
-| **Evaluation** | Retrieval (Recall@k, MRR), verdict (accuracy, macro-F1), evidence overlap and abstention metrics on the held-out SciFact dev set; thresholds tuned on train only; raw runs kept in `results/` | `src/scicheck/evaluate.py`, `make eval`, `make eval-llm` |
-| **Tracing** | Every request gets an `X-Request-ID`, a one-line JSON log, and (on request) a step-by-step trace with tool inputs/outputs and token usage; Prometheus metrics at `/metrics` (requests, verdict mix, latency histogram, LLM calls and tokens) | `trace.py`, `guard.py`, `api.py` |
-| **Deployment** | Multi-stage Docker image with the model and index baked in, health check, `docker compose`; GitHub Actions runs the tests, builds the image, smoke-tests the running container and publishes it to GHCR; version tags create a release | `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml` |
-| **Security** | Model output is never trusted: citations are checked against a whitelist, with retry and rule-based fallback. Per-client rate limit, daily LLM call budget (falls back to the offline verifier instead of failing), optional bearer token, input length limits, non-root read-only container, secrets only via environment variables | `tools.py`, `orchestrator.py`, `guard.py` |
-
-Runtime settings (all optional): `SCICHECK_RATE_LIMIT` (requests per client per minute, default 30),
-`SCICHECK_LLM_DAILY_BUDGET` (default 500 calls per day), `SCICHECK_API_TOKEN`,
-`SCICHECK_TRUST_PROXY=1` when behind a reverse proxy.
-
-## What is in here
-
-| Component | File | Notes |
-|---|---|---|
-| Lexical retrieval | `src/scicheck/bm25.py` | BM25 implemented from scratch, inverted index |
-| Dense retrieval | `src/scicheck/dense.py` | sentence-transformers (`BAAI/bge-small-en-v1.5`) + FAISS, on-disk embedding cache |
-| Hybrid fusion | `src/scicheck/hybrid.py` | min-max normalisation, weighted sum, agreement bonus |
-| Evidence selection | `src/scicheck/locate.py` | picks the 1–2 sentences that carry the claim |
-| Rule-based verifier | `src/scicheck/judge.py`, `polarity.py` | direction/negation matching + abstention thresholds; runs fully offline |
-| Multi-round agent | `src/scicheck/agent.py` | action loop (search / expand / answer / abstain), evidence pool as citation whitelist, repeated-action guard, round limit, rule fallback |
-| Fixed-flow LLM judge | `src/scicheck/orchestrator.py`, `tools.py` | plan / rewrite / judge, JSON output, citation whitelist, retry, fallback, step limit |
-| LLM client | `src/scicheck/llm_client.py` | any OpenAI-compatible endpoint (DeepSeek, OpenAI, Qwen, Ollama) |
-| HTTP API | `src/scicheck/api.py` | FastAPI: `/verify`, `/health`, `/metrics`, `/documents/{id}`, demo page at `/` |
-| Guards | `src/scicheck/guard.py` | rate limiter, daily LLM budget, Prometheus metrics, bearer token |
-| Own corpus | `scripts/build_corpus.py` | turns a folder of text files or a CSV into a corpus |
-| Evaluation | `src/scicheck/evaluate.py` | retrieval, verdict, evidence and abstention metrics + ablations |
-
-## Quick start (macOS / Linux)
-
-```bash
-make install      # venv + dependencies (downloads torch on first run)
-make test         # 66 offline tests
-make data         # downloads SciFact and builds the 5,183-abstract corpus
-make demo         # three example claims with retrieval scores
-make serve        # demo page at http://127.0.0.1:8000, API docs at /docs
-make docker       # build the image locally; make docker-run starts it
-```
-
-```bash
-curl -X POST localhost:8000/verify -H 'content-type: application/json' \
-  -d '{"claim": "ALDH1 expression is associated with poorer prognosis in breast cancer.", "include_trace": true}'
-```
-
-### LLM mode
-
-Without an API key everything runs with the rule-based verifier. To use the agent:
-
-```bash
-export SCICHECK_PROVIDER=deepseek      # or openai / qwen / ollama
-export SCICHECK_API_KEY=sk-...         # never commit this
-make demo
-make eval-llm      # fixed-flow LLM judge
-make eval-agent    # multi-round agent (same 300 claims; prints rounds, tokens, citation pass rate)
-```
-
-`POST /verify` takes `"judge": "rules" | "llm" | "agent"`; `SCICHECK_AGENT_ROUNDS` sets the
-round limit (default 4, hard cap 8).
+The model decides **how to look**: search again with other words, answer, or give up. The code decides **what counts**: which papers are shown, which sentences may be cited, and when to stop (4 rounds, 90 seconds).
 
 ## Results
 
-Benchmark: [SciFact](https://github.com/allenai/scifact) in the open-retrieval setting —
-all 5,183 abstracts as the corpus, the 300 dev claims as the held-out test set.
-Fusion weights and thresholds were chosen on the train split only.
+Data: [SciFact](https://github.com/allenai/scifact), scientific claims written and labelled by experts. Model: `deepseek-v4.1-flash`, the name reported by the gateway that was used. The rules for all tests were written down before the runs: [results/PROTOCOL.md](results/PROTOCOL.md). Every answer is saved in [results/v1.0.0](results/v1.0.0).
 
-**Retrieval** (188 dev claims that have a gold abstract)
+"Source-correct" is the strict number: the label, the paper **and** the sentence match the annotation of the experts.
 
-| Retriever | Recall@1 | Recall@3 | Recall@5 | MRR@10 |
-|---|---|---|---|---|
-| BM25 | 0.729 | 0.840 | 0.878 | 0.800 |
-| Hashed bag-of-words vector | 0.484 | 0.654 | 0.723 | 0.577 |
-| BM25 + hashed vector (starting point) | 0.718 | 0.830 | 0.878 | 0.787 |
-| Dense (bge-small-en-v1.5) | 0.766 | 0.872 | 0.910 | 0.832 |
-| **BM25 + dense (this project)** | **0.793** | **0.910** | **0.947** | **0.856** |
+### Final test: 300 claims, one run
+<!-- test -->
+| Version | Source-correct verdicts | Verdict although nothing is annotated | Source-correct claims | Accuracy / macro-F1 | Not checked | Calls, tokens per claim |
+|---|---|---|---|---|---|---|
+| **Agent** (5 abstracts, may search again) | 136 of 192 = 71% (64% to 77%) | 26 of 112 | 74% | 0.813 / 0.817 | 1 | 1.98, 5,053 |
+| One call, 5 abstracts | 129 of 170 = 76% (69% to 82%) | 19 of 112 | 74% | 0.793 / 0.792 | 0 | 1.06, 2,348 |
+<!-- end -->
 
-**Verdict** (300 dev claims, 3 classes)
+In this run, the gateway lost the claim and the papers of 15 requests, and the model invented some of its own. These 15 claims were found by their token count and asked again. **Without this repair the agent has 131 of 199 = 66% and an accuracy of 0.797.** The whole story is in [results/PROTOCOL.md](results/PROTOCOL.md). SciCheck now notices such a loss.
 
-| Verifier | Accuracy | Macro-F1 |
+What this says:
+- **The source is always real, the judgement is not always right.** Three of ten verdicts do not match the experts. That is why the page shows the marked sentence inside the whole abstract.
+- **The loop did not beat one single call.** Each of them is right on 222 claims: 208 are the same, 14 only the loop gets right, 14 only the single call. The loop misses less evidence (21 against 37 of 188), but it gives more verdicts where nothing is annotated, and it costs twice the tokens. It stays because that was decided before the test. If cost matters most, use one call (`max_rounds=1`).
+- **The rewrite did not clearly raise the score.** Version 0.4 had an accuracy of 0.800 and 123 of 183 = 67% source-correct verdicts. What changed: no more answers by keyword rules when the model fails (16 of 300 before), no citation of papers the model did not see, and a third of the code.
+
+### Which design? 200 training claims
+<!-- tuning -->
+| Version | Source-correct verdicts | Verdict although nothing is annotated | Source-correct claims | Accuracy / macro-F1 | Not checked | Calls, tokens per claim |
+|---|---|---|---|---|---|---|
+| **Agent** (5 abstracts, may search again) | 98 of 132 = 74% (67% to 81%) | 19 of 75 | 77% | 0.830 / 0.827 | 0 | 1.72, 4,785 |
+| One call, 5 abstracts | 89 of 115 = 77% (70% to 85%) | 13 of 75 | 76% | 0.815 / 0.818 | 0 | 1.0, 2,315 |
+| One call, 10 abstracts | 90 of 122 = 74% (66% to 82%) | 17 of 75 | 74% | 0.810 / 0.815 | 0 | 1.0, 4,089 |
+| Agent as in v0.4 (1-2 selected sentences per paper) | 82 of 110 = 74% (66% to 82%) | 11 of 75 | 73% | 0.810 / 0.811 | 0 | 2.28, 2,708 |
+<!-- end -->
+
+The rule before the runs: a difference counts from 12 claims on. So all four are a tie, and the version with the simplest code for reading papers was taken. The last version sees less of each paper, but it can also ask for the sentences around a sentence.
+
+### Does a second search help? The claims whose paper the first search missed
+<!-- missed -->
+| Version | Annotated paper read | Source-correct |
 |---|---|---|
-| Rules, BM25 + hashed vector | 0.537 | 0.481 |
-| Rules, BM25 + dense | 0.553 | 0.505 |
-| Fixed-flow LLM judge (deepseek-chat), BM25 + dense | 0.663 | 0.665 |
-| Fixed-flow LLM judge (deepseek-v4.1-flash), BM25 + dense | 0.653 | 0.657 |
-| **Multi-round agent (deepseek-v4.1-flash), BM25 + dense** | **0.800** | **0.798** |
+| **Agent** (5 abstracts, may search again) | 7 of 19 | 4 of 19 |
+| One call, 10 abstracts | 9 of 19 | 3 of 19 |
+<!-- end -->
 
-Same model, same 300 claims, fixed flow vs. multi-round agent:
+The second search repairs some misses. Showing ten papers at once repairs about as many.
 
-| | Fixed flow | Multi-round agent |
+### Does it read, or does it remember? 50 claims with the right paper hidden
+<!-- removal -->
+| "Not enough evidence" | Same verdict from another paper | Opposite verdict | Not checked |
+|---|---|---|---|
+| 42 | 7 | 1 | 0 |
+<!-- end -->
+
+The claims were ones the agent had answered correctly. With the annotated paper hidden, it mostly says that it found no proof, so it mostly reads. In the 7 cases with the same verdict it cited another paper on the same question.
+
+### Search alone
+<!-- search -->
+| Search | hit@5 on 505 training claims | hit@5 on 188 test claims | MRR@10 training / test |
+|---|---|---|---|
+| Words only (BM25) | 0.891 | 0.899 | 0.829 / 0.808 |
+| Meaning only (bge-small + FAISS) | 0.954 | 0.910 | 0.870 / 0.832 |
+| **Both, merged 0.3 / 0.7** | 0.962 | 0.941 | 0.893 / 0.850 |
+<!-- end -->
+
+hit@5 means: at least one annotated paper is among the first five.
+
+### Read these numbers with care
+- The runs were made with commit `473dd8f`, the 15 repeated claims with `22ae3f0`. After that, only checks and error messages were changed: lost questions are noticed, the key never follows a redirect, wrong input is refused. The prompts are identical.
+- **Not a blind test.** Search weights and the design were chosen on training claims. But three earlier ideas came from looking at results on these same 300 test claims: an agent instead of a fixed flow, no keyword rules as a fallback, and showing whole abstracts.
+- "Nothing is annotated" does not always mean that the verdict is wrong. Another of the 5,183 abstracts may support the claim.
+- The model may have seen SciFact during its training. The test with hidden papers looks at this.
+- The numbers are for English biomedical abstracts. They say nothing about other texts.
+
+## Try it
+
+With Docker (the image contains the papers, the search index and the embedding model):
+
+```bash
+docker run -p 8000:8000 -e SCICHECK_API_KEY=... ghcr.io/pengcheng-cloud/scicheck:1.0.0
+```
+
+Then open http://localhost:8000. Without a key you can still read the recorded checks.
+
+From source (Python 3.14):
+
+```bash
+make install
+make data      # downloads SciFact and builds the library
+make test      # offline, no key needed
+make serve
+```
+
+The default model service is DeepSeek. Any service with the OpenAI chat format works: set `SCICHECK_BASE_URL` and `SCICHECK_MODEL` ([env.example](env.example)).
+
+### Your own papers
+- **On the page:** choose "My papers" and paste a text or open `.txt` files. The papers stay in your browser. With each check they go to the server and from there to the model service. The server does not store or log them. Do not use confidential texts.
+- **In the terminal:** `.venv/bin/scicheck "a claim" --paper paper.txt`
+- **A whole library:** put text files into a folder, then
+  ```bash
+  python scripts/build_corpus.py my_papers/ -o my_library.jsonl
+  .venv/bin/scicheck "a claim" --library my_library.jsonl
+  ```
+
+### On AWS
+[infra/](infra/README.md) puts the same image on AWS Lambda with one template, a cost alarm and the steps to remove everything.
+
+## What is where
+
+| File in `src/scicheck/` | Job |
+|---|---|
+| `corpus.py`, `tokenize.py` | read papers, cut text into sentences and search words |
+| `bm25.py`, `dense.py`, `hybrid.py`, `pipeline.py` | word search (written from scratch), meaning search, merging, the library |
+| `agent.py` | the loop: prompt, actions, rounds |
+| `answer.py` | the gate: a verdict only with a sentence that was shown |
+| `llm_client.py` | the call to the model: time limit, retries, clear errors |
+| `api.py`, `guard.py`, `ui.py`, `cli.py` | web service, limits, page, command line |
+| `evaluate.py` | all numbers in this file |
+
+## Decisions
+
+| Decision | Why | What it costs |
 |---|---|---|
-| Accuracy / macro-F1 | 0.653 / 0.657 | **0.800 / 0.798** |
-| Abstains on claims that do have evidence | 42.6% | **14.9%** |
-| Abstains correctly on no-evidence claims | 85.7% | 79.5% |
-| Correct when committing to SUPPORT/CONTRADICT | 80.6% (100/124) | 82.5% (151/183) |
-| Chosen sentence overlaps annotated evidence | 75.0% | 85.4% |
-| Citation checks passed | — | 171/171 |
-| Fell back to the rule verifier | 16/300 | 16/300 |
-| Tokens per claim | ~1.5k | ~2.7k |
+| The model gives sentence numbers, not quotes | a number can be checked, and the text comes from the paper | the model cannot join half sentences |
+| Two searches | names like IL-6 need exact words, paraphrases need meaning | a second index and an embedding model |
+| 0.3 for words, 0.7 for meaning | best values on 505 training claims | one more thing to choose again for another field |
+| No keyword rules as a fallback | on 809 training claims the rules were right in only 56% of their verdicts | without a model there is no answer |
+| Whole abstracts instead of 1-2 selected sentences per paper | no worse on 200 training claims (154 against 146 right), and it needs one action and two files less | almost twice the tokens |
+| No second model call that checks the verdict | tested on 132 verdicts: it stopped 12 wrong ones but also 19 right ones | wrong verdicts stay visible as they are, the reader has to look |
+| Own papers stay in the browser | nothing private to protect on the server, no accounts | no PDF, 12 papers at most |
+| No vector database | FAISS compares all 5,183 vectors in milliseconds | the time grows with the number of papers; for millions an approximate index would be needed |
 
-The agent used 2.35 rounds per claim on average (273 extra searches, 104 context expansions).
+## Limits
+- Abstracts and short texts only. No PDF, no full papers.
+- One claim at a time, and one paper per verdict. It does not weigh several studies against each other.
+- Limits per visitor and per day are counted in the memory of one server. Several copies would need a shared store.
+- It is a reading help, not medical advice.
 
-When the right paper is selected, the chosen sentence overlaps the annotated evidence
-in 72.8% of cases. Raw outputs are in `results/`.
+## How it was built
+The project started from the teaching project `paper-claim-checker`. The code was written with the help of AI coding tools. The version before the rewrite, with its results, is in [results/v0.4.0](results/v0.4.0).
 
-The fixed-flow LLM judge is deliberately conservative: when it does commit to SUPPORT or CONTRADICT it
-is right 86% of the time (98 of 114 verdicts), and it abstains correctly on 90% of the
-claims that have no evidence in the corpus. The price is recall — it abstains on 45% of the
-claims that do have evidence, mostly because it only sees the 1–2 selected sentences per
-paper. 299 of 300 runs passed citation validation; one fell back to the rule-based verifier.
-Cost: 598 model calls, about 1.5k tokens per claim.
-
-**Reading these numbers honestly:** dense retrieval fixes most retrieval misses
-(Recall@5 0.878 → 0.947). The rule-based verifier only matches surface direction words
-(55% accuracy); the LLM agent lifts accuracy to 66% and macro-F1 from 0.505 to 0.665 while
-keeping every verdict tied to a validated citation. The fixed flow's weak spot is over-abstention,
-because it only sees 1–2 sentences per paper. The multi-round agent can expand the context
-around a sentence or search again before deciding: with the same model it cuts wrong
-abstentions from 43% to 15% and lifts accuracy from 0.653 to 0.800, at about 1.8× the tokens.
-
-## Limitations
-
-- Abstracts only; no full-text or PDF parsing.
-- The rule-based verifier cannot handle paraphrase or multi-sentence reasoning.
-- `data/corpus.jsonl` is a small 330-abstract demo subset; 30 of those abstracts are
-  self-written Chinese examples (marked `selfbuilt-zh-demo`), not real papers.
-- The default embedding model is English-only; set `SCICHECK_EMBED_MODEL=BAAI/bge-m3`
-  for multilingual retrieval.
-
-## Data and acknowledgements
-
-The code is MIT-licensed. SciFact (Wadden et al., 2020) is released under CC BY-NC 2.0; it is
-downloaded by `make data` and during the Docker build, and is not stored in this repository.
-The published image includes the corpus for non-commercial demonstration use under that licence. This project started from the
-`paper-claim-checker` teaching project and extends it with dense retrieval, the full
-SciFact benchmark, the FastAPI service and the LLM-agent evaluation path.
+## Licence
+Code: MIT. SciFact (Wadden et al., 2020) is published under CC BY-NC 2.0. It is downloaded by `make data` and while the image is built. The published image contains it for non-commercial demonstration. The recorded examples on the page show a few of its abstracts.

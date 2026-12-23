@@ -1,0 +1,8 @@
+{
+ "what": "keyword rules on all SciFact training claims, offline",
+ "claims": 809,
+ "accuracy": 0.571,
+ "verdicts": 472,
+ "right_verdicts": 266,
+ "share_right": 0.564
+}

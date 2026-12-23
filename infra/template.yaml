@@ -1,0 +1,45 @@
+# SciCheck on AWS: one Lambda function that runs the published container image.
+# Steps: infra/README.md
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: SciCheck, check a scientific claim against papers
+
+Parameters:
+  ImageUri: { Type: String, Description: "image in your own ECR, for example 123.dkr.ecr.eu-central-1.amazonaws.com/scicheck:1.0.0" }
+  LlmKey: { Type: String, NoEcho: true, Description: "key of the language model, prepaid with a small balance" }
+  LlmBaseUrl: { Type: String, Default: "https://api.deepseek.com/v1" }
+  LlmModel: { Type: String, Default: deepseek-chat }
+  AlertEmail: { Type: String, Description: "gets a mail when the monthly cost passes 5 USD" }
+
+Resources:
+  Function:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      ImageUri: !Ref ImageUri
+      Architectures: [x86_64]
+      MemorySize: 2048            # embedding model + index need about 1 GB; more memory also means more CPU
+      Timeout: 150                # one check may take 90 seconds, a cold start comes on top
+      Environment:
+        Variables:
+          SCICHECK_API_KEY: !Ref LlmKey
+          SCICHECK_BASE_URL: !Ref LlmBaseUrl
+          SCICHECK_MODEL: !Ref LlmModel
+          SCICHECK_RATE_LIMIT: "10"
+          SCICHECK_LLM_DAILY_BUDGET: "200"
+      FunctionUrlConfig: { AuthType: NONE }      # SAM also adds the two permissions a public address needs
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${Function}", RetentionInDays: 14 }
+
+  CostAlert:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget: { BudgetName: scicheck, BudgetType: COST, TimeUnit: MONTHLY, BudgetLimit: { Amount: 5, Unit: USD } }
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100 }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+
+Outputs:
+  Url: { Value: !GetAtt FunctionUrl.FunctionUrl }

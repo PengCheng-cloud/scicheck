@@ -1,16 +1,45 @@
-"""测试的公共设置。
-
-默认把第二路检索固定成哈希向量：这样跑测试不会去下载 embedding 模型，
-整套测试离线、几秒内跑完。需要测 dense 的用例自己注入一个假的编码函数。
-"""
+"""Shared test setup: no real model, no internet, never the key saved on this computer."""
 
 import os
 import sys
+import zlib
 from pathlib import Path
 
-os.environ.setdefault("SCICHECK_RETRIEVER", "hash")
-# 测试不许碰真实的大模型 key
-for _name in ("SCICHECK_API_KEY", "OPENAI_API_KEY"):
-    os.environ.pop(_name, None)
+import numpy as np
+import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tests")]
+for name in list(os.environ):
+    if name.startswith("SCICHECK_"):
+        del os.environ[name]
+
+import scicheck.config  # noqa: E402
+
+scicheck.config.CONFIG_FILE = ROOT / "tests" / "no-such-file.json"
+
+from fake_llm import FakeLLM  # noqa: E402
+from scicheck.corpus import load_corpus  # noqa: E402
+from scicheck.pipeline import Pipeline  # noqa: E402
+from scicheck.tokenize import tokenize  # noqa: E402
+
+
+def fake_encoder(texts):
+    """Stands in for the embedding model: counts words in 64 boxes. Enough to test the plumbing."""
+    out = np.zeros((len(texts), 64), dtype=np.float32)
+    for row, text in enumerate(texts):
+        for w in tokenize(text):
+            out[row, zlib.crc32(w.encode()) % 64] += 1
+    return out + 1e-3
+
+
+@pytest.fixture(scope="session")
+def library():
+    return Pipeline(load_corpus(ROOT / "tests" / "mini_library.jsonl"), encoder=fake_encoder)
+
+
+@pytest.fixture()
+def llm():
+    server = FakeLLM()
+    yield server
+    server.close()
