@@ -137,3 +137,30 @@ def select_evidence(
 
 def best_evidence(evs: Sequence[Evidence]) -> Optional[Evidence]:
     return evs[0] if evs else None
+
+
+class V04Selector:
+    """TUNING ONLY: chooses the 1-2 sentences per paper exactly as v0.4 did."""
+
+    def __init__(self, library):
+        import math
+        from .tokenize import tokenize
+        self._tok = tokenize
+        self.docs = library.docs
+        self.pos = {d.doc_id: i for i, d in enumerate(self.docs)}
+        self.texts, self.where, self.by_doc = [], [], {}
+        for di, d in enumerate(self.docs):
+            for si, s in enumerate(d.sentences):
+                self.by_doc.setdefault(di, []).append(len(self.texts))
+                self.texts.append(s); self.where.append((di, si))
+        self.tokens = [tokenize(s) for s in self.texts]
+        self.index = BM25Index(self.tokens)
+        self.idf = library.bm25.idf
+        self.oov = math.log(1 + (len(self.docs) + 0.5) / 0.5)
+
+    def __call__(self, query, doc):
+        di = self.pos[doc.doc_id]
+        ev = select_evidence(di, self.docs, self.texts, self.where, self.tokens, self.index,
+                             self._tok(query), self.idf, claim_text=query, default_idf=self.oov,
+                             doc_sentences=self.by_doc)
+        return {e.sid + 1 for e in ev}

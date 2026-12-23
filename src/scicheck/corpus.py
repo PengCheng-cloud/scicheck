@@ -1,106 +1,82 @@
-"""论文库的加载与句子切分。
+"""Load papers and split text into sentences.
 
-论文库就是一个 .jsonl 文件，一行一篇摘要：
-    {"doc_id": "...", "title": "...", "abstract": "...",
-     "sentences": ["第一句", "第二句"], "source": "scifact", "year": "2019"}
-
-为什么提前把 sentences 存好：评测要按「第几句」对答案，如果每次现切，
-切分规则一变，标准答案就对不上了。
+A paper is a title plus a list of sentences. Sentence numbers matter: every
+citation in SciCheck is "paper X, sentence N", so the text must never change
+after it is loaded.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+import re
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import List
 
 
-@dataclass
+@dataclass(frozen=True)
 class Document:
     doc_id: str
     title: str
-    abstract: str
-    sentences: List[str] = field(default_factory=list)
+    sentences: tuple          # sentence texts in order; sentence 1 is sentences[0]
     source: str = ""
-    year: Optional[str] = None
 
     @property
     def full_text(self) -> str:
-        return f"{self.title}. {self.abstract}".strip()
+        return f"{self.title}. {' '.join(self.sentences)}".strip()
 
-    def context(self, sid: int, radius: int = 1) -> str:
-        """返回某句前后各 radius 句，拼成一段，用来展示「原句上下文」。"""
-        lo = max(0, sid - radius)
-        hi = min(len(self.sentences), sid + radius + 1)
-        return " ".join(self.sentences[lo:hi])
+
+def one_line(text: str) -> str:
+    """Join all white space, so a line break in a paper can never look like a new prompt line."""
+    return " ".join((text or "").split())
 
 
 def load_corpus(path: str | Path) -> List[Document]:
+    """Read a .jsonl file with one paper per line: doc_id, title, sentences (or abstract)."""
     docs: List[Document] = []
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         for line in f:
-            line = line.strip()
-            if not line:
+            if not line.strip():
                 continue
-            obj = json.loads(line)
-            doc = Document(
-                doc_id=str(obj["doc_id"]),
-                title=obj.get("title", ""),
-                abstract=obj.get("abstract", ""),
-                sentences=obj.get("sentences") or [],
-                source=obj.get("source", ""),
-                year=obj.get("year"),
-            )
-            if not doc.sentences:
-                doc.sentences = split_sentences(doc.abstract)
-            elif not doc.abstract:
-                doc.abstract = " ".join(doc.sentences)
-            docs.append(doc)
+            row = json.loads(line)
+            sentences = [one_line(s) for s in row.get("sentences") or []]
+            if not sentences:
+                sentences = split_sentences(row.get("abstract", ""))
+            docs.append(Document(str(row["doc_id"]), one_line(row.get("title", "")),
+                                 tuple(sentences), row.get("source", "")))
     if not docs:
-        raise ValueError(f"论文库是空的：{path}")
+        raise ValueError(f"the library is empty: {path}")
     return docs
 
 
-_SENT_END = ".!?。！？；;"
+# A full stop after one of these is not the end of a sentence.
+_SHORT_FORMS = {
+    "e.g", "i.e", "vs", "al", "fig", "figs", "eq", "ref", "refs", "no", "nos", "dr", "prof",
+    "mr", "mrs", "ms", "st", "approx", "ca", "cf", "etc", "resp", "vol", "pp", "sp", "spp",
+}
+_POSSIBLE_END = re.compile(r"""[.!?]["')\]]*\s+(?=["'(\[]?[A-Z0-9])""")
 
 
 def split_sentences(text: str) -> List[str]:
-    """按句号/问号/感叹号/分号切句，保留句子本身。只用于没有预切分的文本。"""
-    text = (text or "").strip()
-    if not text:
-        return []
-    out, buf = [], []
-    for ch in text:
-        buf.append(ch)
-        if ch in _SENT_END:
-            s = "".join(buf).strip()
-            if s:
-                out.append(s)
-            buf = []
-    tail = "".join(buf).strip()
+    """Split text into sentences. When unsure, join.
+
+    A joined sentence is still exact text from the paper; a wrong cut is not.
+    We cut only at . ! ? followed by a space and a capital letter or digit,
+    and not after short forms ("e.g.", "Fig.") or a single capital letter ("J.").
+    """
+    text = one_line(text)
+    out, start = [], 0
+    for m in _POSSIBLE_END.finditer(text):
+        before = text[start:m.start()]
+        last_word = before.split(" ")[-1].lstrip("([\"'")
+        if text[m.start()] == ".":
+            if last_word.lower() in _SHORT_FORMS:
+                continue
+            if len(last_word) == 1 and last_word.isupper():
+                continue
+        out.append(text[start:m.end()].strip())
+        start = m.end()
+    tail = text[start:].strip()
     if tail:
         out.append(tail)
     return out
-
-
-def sentence_table(docs: Sequence[Document]) -> Tuple[List[str], List[Tuple[int, int]]]:
-    """把所有句子摊平，返回 (句子列表, [(文档下标, 句子下标)])。
-
-    句子级检索用这个表；拿到结果后再按 (文档下标, 句子下标) 还原出处。
-    """
-    texts: List[str] = []
-    where: List[Tuple[int, int]] = []
-    for di, doc in enumerate(docs):
-        for si, sent in enumerate(doc.sentences):
-            texts.append(sent)
-            where.append((di, si))
-    return texts, where
-
-
-def corpus_stats(docs: Sequence[Document]) -> Dict[str, object]:
-    n_sent = sum(len(d.sentences) for d in docs)
-    sources: Dict[str, int] = {}
-    for d in docs:
-        sources[d.source or "unknown"] = sources.get(d.source or "unknown", 0) + 1
-    return {"documents": len(docs), "sentences": n_sent, "sources": sources}
