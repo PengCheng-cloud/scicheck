@@ -95,6 +95,8 @@ Six gates look at every answer. **A gate must be measured before it may block:**
 | key words | Is one of the 3 rarest words of the claim in the sentence or title? | 14 wrong, 9 right | warns |
 | direction | Does the claim say "increases" and the sentence "reduced"? | 0 wrong, 0 right | warns |
 
+Counted again on the 451 verdicts of v2 (136 wrong, 315 right): strength 8 wrong and 5 right, numbers 4 and 8, key words 22 and 15, direction 1 and 4. No gate reaches the rule, so they still only warn.
+
 **Not promised:** that the sentence really proves the claim. This is a judgement of the model, and it can be wrong. Its short explanation on the page is not checked either.
 
 ## Results
@@ -103,7 +105,19 @@ Data: [SciFact](https://github.com/allenai/scifact), claims written and labelled
 
 **Source-correct** is the strict number: label, paper **and** sentence match the experts. For claims, a right "no deciding sentence" counts too.
 
-**Are the verdicts of v2 better than those of v1, which showed the model five whole abstracts? So far no, it is a tie:** 148 of 200 right training claims, v1 had 154 and 151, and a difference counts from 12 on. The fresh and dev runs follow.
+**Are the verdicts of v2 better than those of v1, which showed the model five whole abstracts? No.**
+
+| Right claims | v2: core sentences | v1: agent, whole abstracts | v1: one call, whole abstracts |
+|---|---|---|---|
+| 200 tuning claims | 148 | 154 | 151 |
+| **200 fresh claims** | **154** | not run | 150 |
+| 300 dev claims | 206 | 222 | 222 |
+
+- **Tuning and fresh claims: a tie.** The rule from before the runs: a difference counts from 12 of 200 claims on.
+- **Dev claims: 16 fewer.** 7 of them were not checked, 6 because the gateway was busy or slow, and count as wrong. On the claims that both answered it is 206 against 216 (p = 0.12 and 0.16).
+- **Taken together, v2 is probably a little worse than the v1 agent:** on the tuning and dev claims that both answered 354 against 370 (p = 0.036, counted after the runs).
+
+**What the core sentences do give:** each verdict rests on a few sentences, and for each one the page shows why it was chosen. For each wrong answer it is known which step failed. v2 needs 23% to 32% fewer tokens than the v1 agent, and one look at 8 sentences needs a third fewer than one call with five abstracts, also a tie.
 
 ### Is the sentence found? Offline, no model
 <details>
@@ -150,10 +164,15 @@ A difference counts from 12 claims on. Below that it is a tie.
 | One look at 20 sentences | 117 of 125 | 117 of 125 | 0 | 0 | 19.4 | 1.01 |
 <!-- end -->
 
+**The hunt did not pay off in verdicts:** 150 right claims with it, 150 with one look. It costs 0.8 calls more. v2 keeps it because one look can neither repair a missed sentence nor look for the other side. That was decided before the runs. On the dev claims the hunt and the counter-check brought the marked sentence into view for 4 more claims (165 instead of 161 of 188).
+
+**The counter-check** showed 19 conflicts in 700 claims. 8 of the 315 right verdicts became a conflict (3%).
+
 ### 200 fresh claims, never used with a model before
 <!-- fresh -->
 | Version | Source-correct verdicts | Verdict although nothing is annotated | Source-correct claims | Accuracy / macro-F1 | Not checked | Calls, tokens per claim | Shown as conflict |
 |---|---|---|---|---|---|---|---|
+| **v2**: hunt on 8 core sentences + counter-check | 97 of 130 = 75% (67% to 82%) | 18 of 75 | 154 of 200 | 0.830 / 0.827 | 0 | 2.23, 3,334 | 4 |
 | v1: one call, 5 whole abstracts | 89 of 121 = 74% (66% to 82%) | 14 of 75 | 150 of 200 | 0.825 / 0.818 | 0 | 1.0, 2,401 | - |
 <!-- end -->
 
@@ -161,6 +180,7 @@ A difference counts from 12 claims on. Below that it is a tie.
 <!-- dev -->
 | Version | Source-correct verdicts | Verdict although nothing is annotated | Source-correct claims | Accuracy / macro-F1 | Not checked | Calls, tokens per claim | Shown as conflict |
 |---|---|---|---|---|---|---|---|
+| **v2**: hunt on 8 core sentences + counter-check | 127 of 196 = 65% (58% to 71%) | 29 of 112 | 206 of 300 | 0.787 / 0.797 | 7 | 2.63, 3,439 | 9 |
 | v1: agent, 5 whole abstracts | 136 of 192 = 71% (64% to 77%) | 26 of 112 | 222 of 300 | 0.813 / 0.817 | 1 | 1.98, 5,053 | - |
 | v1: one call, 5 whole abstracts | 129 of 170 = 76% (69% to 82%) | 19 of 112 | 222 of 300 | 0.793 / 0.792 | 0 | 1.06, 2,348 | - |
 | v0.4: agent (16 of 300 answered by its keyword rules) | 123 of 183 = 67% (60% to 74%) | 23 of 112 | 212 of 300 | 0.800 / 0.798 | 0 | not saved | - |
@@ -170,22 +190,30 @@ The v1 agent has 222 right claims after 15 lost questions were asked again, 213 
 
 ### Which step fails first?
 <!-- errors -->
-| First step that failed | 200 tuning claims |
-|---|---|
-| paper not found | 2 |
-| stopped by the floor | 1 |
-| sentence not on the board | 6 |
-| other sentence or paper than marked | 10 |
-| stopped by a gate | 0 |
-| judged wrong | 33 |
-| not checked | 0 |
-| all wrong claims | 52 |
+| First step that failed | 200 tuning claims | 200 fresh claims | 300 dev claims |
+|---|---|---|---|
+| paper not found | 2 | 0 | 4 |
+| stopped by the floor | 1 | 0 | 0 |
+| sentence not on the board | 6 | 5 | 19 |
+| other sentence or paper than marked | 10 | 9 | 13 |
+| stopped by a gate | 0 | 0 | 0 |
+| judged wrong | 33 | 32 | 51 |
+| not checked | 0 | 0 | 7 |
+| all wrong claims | 52 | 46 | 94 |
 <!-- end -->
+
+Most wrong claims are lost in the judgement, not in the search: the marked sentence was there, and the model judged it differently, or it gave a verdict where the experts marked nothing. The second loss on dev is the cut to 8 sentences (19 claims). Whole abstracts do not have this loss.
 
 ### Does it read, or does it remember? 50 right claims, checked again with the source hidden
 <!-- removal-v2 -->
-(result follows)
+| Hidden | "Not enough evidence" | Same verdict from another sentence | Opposite verdict | Conflict | Not checked |
+|---|---|---|---|---|---|
+| the marked papers | 41 | 9 | 0 | 0 | 0 |
+| only the marked sentences | 20 | 28 | 1 | 0 | 1 |
 <!-- end -->
+
+- **Without the paper** it mostly says that nothing decides the claim. So the verdicts come from the text on the board, not from memory. In 9 cases another paper gave the same verdict.
+- **Without only the marked sentence** it found the same answer in another sentence of the same paper for 24 claims, and in another paper for 4. An abstract often says its result more than once. The sentence that experts marked is a proof, but often not the only one.
 
 ### Read these numbers with care
 - **The dev claims are not a blind test.** Ideas for v1 and v2 came from results on them. The fresh claims are the fairer number, but the idea for the signals and the limit of the floor came from training claims, and the fresh claims are training claims too.

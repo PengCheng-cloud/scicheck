@@ -8,6 +8,7 @@ One folder per version. The rules were written before the runs: [v2/PROTOCOL.md]
 |---|---|---|
 | `PROTOCOL.md` | the test rules and, at the end, what happened | by hand |
 | `core.json` | offline, no model: is the marked sentence found, and is it still there after the cut? 505 training claims and 188 dev claims, four rankings, three cuts, the floor | `python -m scicheck.evaluate core` |
+| `off_topic.json` | 12 claims written by hand about other topics: does the floor stop them before the model is asked? | `scripts/off_topic.py` |
 | `core_folds.json` | the weights of each fold, so that no training claim is scored with weights that have seen it | `scripts/train_core.py` |
 | `gates.json` | how many right and wrong old verdicts each gate would stop | `scripts/measure_gates.py` |
 | `fresh_ids.txt` | 200 training claims that no run with a model has used before | `scripts/pick_fresh_claims.py` |
@@ -17,7 +18,7 @@ One folder per version. The rules were written before the runs: [v2/PROTOCOL.md]
 | `test_<version>.jsonl` | the chosen version on the 300 dev claims | the same |
 | `removal_papers_50.jsonl`, `removal_sentences_50.jsonl` | 50 right claims again, with the marked papers or only the marked sentences hidden | `scripts/removal_test.py` |
 
-The runs with a model: (result follows). A file that is missing here has not been run yet. The README shows a run only when all its claims are there.
+The README shows a run only when all its claims are there. What came out, also where v2 is below v1, is at the end of [v2/PROTOCOL.md](v2/PROTOCOL.md).
 
 Each line of a `.jsonl` file is one answer: all sentences the model could see (as paper and sentence number, not as text), their grades, the gates, the steps, and the hash of the prompt. A claim can have several lines, because failed calls are asked again. The last line counts.
 

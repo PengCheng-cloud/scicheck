@@ -140,3 +140,22 @@ The gates were measured again after that (`gates.json`): strength stops 17 wrong
 - **Chance:** `v2` and `v2-hunt` are 2 claims apart.
 - **Counter-check:** 4 of the 91 source-correct verdicts of `v2` became a CONFLICT (4%), below the limit of 10%. So CONFLICT stays a result of its own.
 - No lost questions were found in the four runs.
+
+**17:00, step 2.** The frozen version `v2` was run once on each set. Source-correct claims, all numbers after the repeats:
+
+| | `v2` | `W-loop` (v1) | `W-one` (v1) |
+|---|---|---|---|
+| 200 fresh claims | **154** | not run | 150 |
+| 300 dev claims | **206** | 222 | 222 |
+
+- **Fresh claims: a tie.** Only `v2` right 15, only `W-one` right 11 (p = 0.56).
+- **Dev claims: 16 fewer than v1.** On the claims both answered: 206 against 216 for `W-loop` (12 and 22, p = 0.12) and 206 against 216 for `W-one` (16 and 26, p = 0.16). Against v0.4: 206 and 206 (212 of 300 in the old table). As written above, these numbers are published, with no new run and no prompt change.
+- **Not checked.** Dev: 26 claims after the first pass, 7 after the repeats. In 4 of the 7 the 90 seconds were over, in 2 the gateway was busy, in 1 the model gave two unusable replies. In v1 it was 1. `v2` asks more often per claim, so a slow gateway hurts it more. Before the repeats 197 dev claims were right. Fresh: 3 after the first pass (153 right), 0 after the repeats.
+- **Not planned, counted after the runs:** tuning and dev claims together, on the claims both answered: `v2` 354, `W-loop` 370, only one of them right 18 and 34 (p = 0.036). So `v2` is probably a little worse than the agent of v1. Against `W-one` on all 700 claims: 508 and 517 (p = 0.41).
+- **Hunt.** On dev it brought a marked sentence onto the board for 4 more claims, together with the counter-check (161, then 165 of 188). Verdicts after the first search were right in 116 of 166 cases, after a later search in 11 of 30.
+- **Counter-check.** 9 conflicts on dev and 4 on the fresh claims. 2 of 127 and 2 of 97 source-correct verdicts became a conflict.
+- **Gates**, on the 451 verdicts of the three runs (136 wrong, 315 right): strength would stop 8 wrong and 5 right, numbers 4 and 8, key words 22 and 15, direction 1 and 4. None may block.
+- No lost questions were found, also not in the removal test.
+- **Removal test, 17:30.** 50 claims with a source-correct verdict on dev. Marked papers hidden: 41 "not enough evidence", 9 the same verdict from another paper, 0 opposite (v1: 42, 7, 1). Only the marked sentences hidden: 20 "not enough evidence", 24 the same verdict from another sentence of the marked paper, 4 from another paper, 1 opposite, 1 not checked. Before the repeats 4 and 7 claims were not checked.
+
+**Repaired after the runs,** with no effect on what the model saw in them (checked: the first board and the first question of all 700 claims are the same before and after): a crash in a warning for a rare wording of a fraction ("two third" without the s); a reply of the counter-check without grades now counts as unusable; two own papers with the same sentences count as one; own papers are no longer ranked by the order they were given; the floor in `core.json` now counts the 8 shown sentences. One count changed: a paper that only the counter-check brought no longer counts as found. In the error table for dev this moves 3 claims from "sentence not on the board" (19, now 16) to "paper not found" (4, now 7).
