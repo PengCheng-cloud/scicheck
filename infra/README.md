@@ -2,7 +2,7 @@
 
 One Lambda function runs the same container image that is tested in CI. You pay only while a check runs.
 
-**Why Lambda?** A demo is used a few times a day. A server that runs all day (ECS, EC2) would cost money while nobody uses it. The price is a slow first request after a pause (a "cold start"), because Lambda then has to start the container and load the model. The recorded checks on the page need no model call, so a visitor has something to read meanwhile.
+**Why Lambda?** A demo is used a few times a day. A server that runs all day (ECS, EC2) would cost money while nobody uses it. The price is a slow first request after a pause (a "cold start"), because Lambda then has to start the container and load the model. Everything comes from this one function, so the page itself also waits for it.
 
 ## What you need
 - your own AWS account and the tools `aws`, `sam` and `docker`
@@ -35,7 +35,7 @@ time curl -s $URL/health        # second call = warm
 ```
 
 ## Limit the number of parallel copies
-Parallel requests start more copies of the function. Look at your limit with `aws lambda get-account-settings`. New accounts are often capped at 10, which is enough protection. If yours is higher, allow at most 5 copies:
+Parallel requests start more copies of the function. Look at your limit with `aws lambda get-account-settings`. New accounts are often capped at 10, which is enough protection. AWS always keeps 100 copies unreserved, so from a limit of 105 on you can allow at most 5 for SciCheck:
 ```bash
 aws lambda put-function-concurrency --function-name <name printed by sam> --reserved-concurrent-executions 5
 ```

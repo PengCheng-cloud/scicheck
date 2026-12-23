@@ -25,7 +25,10 @@ def main() -> None:
     ap.add_argument("-o", "--output", type=Path, default=Path("my_library.jsonl"))
     args = ap.parse_args()
     files = sorted(p for p in args.folder.rglob("*") if p.suffix.lower() in (".txt", ".md"))
-    papers = [paper_from_text(str(p.relative_to(args.folder)), p.read_text(encoding="utf-8")) for p in files]
+    try:
+        papers = [paper_from_text(str(p.relative_to(args.folder)), p.read_text(encoding="utf-8")) for p in files]
+    except ValueError as e:
+        sys.exit(str(e))                             # an empty file, or not UTF-8 text
     if not papers:
         sys.exit(f"no .txt or .md files in {args.folder}")
     with open(args.output, "w", encoding="utf-8") as f:

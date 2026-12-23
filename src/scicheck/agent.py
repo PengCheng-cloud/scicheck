@@ -45,7 +45,6 @@ Rules:
 ANSWER = '{"action": "answer", "label": "SUPPORT" or "CONTRADICT", "paper": "P1", "sentences": [2], "reason": "..."}'
 ABSTAIN = '{"action": "abstain", "reason": "..."}   if the shown papers do not decide the claim'
 ABSTAIN_LATER = ABSTAIN + ". Search at least once with other words before you abstain"
-EXPAND = '{"action": "expand", "paper": "P1", "sentence": 2}   show the sentences around one sentence'
 SEARCH = '{"action": "search", "query": "..."}   look for more papers, with other words than before'
 
 
@@ -55,28 +54,17 @@ class Desk:
     Papers keep the order in which they were found and are called P1, P2, ...
     """
 
-    def __init__(self, select=None) -> None:
+    def __init__(self, papers: Sequence[Document] = ()) -> None:
         self.papers: List[Document] = []
-        self.select = select                          # TUNING: function (query, doc) -> sentence numbers
-        self.open: Dict[str, Set[int]] = {}           # TUNING: sentences shown per paper
-
-    def pick(self, query: str, docs: Sequence[Document]) -> None:
-        if self.select:
-            for d in docs:
-                if d in self.papers:
-                    self.open.setdefault(d.doc_id, set()).update(self.select(query, d))
-
-    def expand(self, doc: Document, n: int) -> int:
-        have = self.open[doc.doc_id]
-        new = set(range(max(1, n - 2), min(len(doc.sentences), n + 2) + 1)) - have
-        have |= new
-        return len(new)
+        self.add(papers)
 
     def add(self, docs: Sequence[Document]) -> int:
-        known = {d.doc_id for d in self.papers}
-        new = [d for d in docs if d.doc_id not in known][:MAX_PAPERS - len(self.papers)]
-        self.papers += new
-        return len(new)
+        """Put new papers on the table; return how many were new."""
+        before = len(self.papers)
+        for d in docs:
+            if len(self.papers) < MAX_PAPERS and all(d.doc_id != p.doc_id for p in self.papers):
+                self.papers.append(d)
+        return len(self.papers) - before
 
     def render(self) -> Tuple[str, Set[Tuple[str, int]]]:
         """Return the text for the prompt and exactly the sentences it contains."""
@@ -85,8 +73,6 @@ class Desk:
             lines.append(f"[P{p}] {doc.title[:300]}")
             used = 0
             for n, sentence in enumerate(doc.sentences, 1):
-                if self.select and n not in self.open[doc.doc_id]:
-                    continue
                 if used + len(sentence) > MAX_CHARS:
                     lines.append(f"  (only the first {n - 1} of {len(doc.sentences)} sentences are shown)")
                     break
@@ -104,15 +90,12 @@ class Desk:
 
 def check_claim(claim: str, library: Pipeline, client: LLMClient, max_rounds: int = MAX_ROUNDS,
                 top_k: int = PAPERS_PER_SEARCH, exclude: Sequence[str] = (),
-                time_limit: float = TIME_LIMIT, select=None) -> Answer:
-    """Check a claim against the library."""
-    first = library.retrieve(claim, top_k, exclude)
-
+                time_limit: float = TIME_LIMIT) -> Answer:
+    """Check a claim against the library. exclude: papers to hide, only used in tests of the system."""
     def search(query: str) -> List[Document]:
         return library.retrieve(query, top_k, exclude)
 
-    return _run(claim, first, search, client, max_rounds,
-                library.bm25.idf, time_limit, select)
+    return _run(claim, search(claim), search, client, max_rounds, library.bm25.idf, time_limit)
 
 
 def check_papers(claim: str, papers: Sequence[Document], client: LLMClient,
@@ -122,17 +105,14 @@ def check_papers(claim: str, papers: Sequence[Document], client: LLMClient,
 
 
 def _run(claim: str, papers: Sequence[Document], search, client: LLMClient, max_rounds: int,
-         idf: Optional[Dict[str, float]], time_limit: float, select=None) -> Answer:
+         idf: Optional[Dict[str, float]], time_limit: float) -> Answer:
     started = time.monotonic()
     deadline = started + time_limit
-    desk = Desk(select)
-    desk.add(papers)
-    desk.pick(claim, papers)
+    desk = Desk(papers)
     steps: List[Dict[str, Any]] = [{"by": "code", "did": "search", "text": claim, "papers": len(desk.papers)}
                                    if search else
                                    {"by": "code", "did": "read your papers", "papers": len(desk.papers)}]
-    asked = {_same_words(claim)}
-    history: List[str] = []
+    history: List[str] = []                  # earlier searches, as sentences for the model
 
     def done(status: str, label: Optional[str], reason: str, source=None) -> Answer:
         near = [] if source else similar(closest_sentences(claim, desk.papers, idf))
@@ -146,23 +126,14 @@ def _run(claim: str, papers: Sequence[Document], search, client: LLMClient, max_
     try:
         for round_no in range(1, max_rounds + 1):
             last = round_no == max_rounds
-            text, shown = desk.render()
-            action, source = _decide(claim, text, shown, desk, history, asked, client, deadline,
-                                     can_search=bool(search) and not last, steps=steps)
+            action, source = _decide(claim, desk, history, steps, client, deadline,
+                                     can_search=bool(search) and not last)
             if action["action"] == "abstain":
                 return done(CHECKED, NOT_ENOUGH, action["reason"])
             if action["action"] == "answer":
                 return done(CHECKED, action["label"], action["reason"], source)
-            if action["action"] == "expand":
-                opened = desk.expand(action["doc"], action["number"])
-                steps.append({"by": "code", "did": "expand", "text": action["doc"].title, "sentences": opened})
-                history.append(f'You opened the text around sentence {action["number"]} of "{action["doc"].title[:80]}": {opened} new sentences.')
-                continue
             query = action["query"]
-            asked.add(_same_words(query))
-            found = search(query)
-            added = desk.add(found)
-            desk.pick(query, found)
+            added = desk.add(search(query))
             steps.append({"by": "code", "did": "search", "text": query, "papers": added})
             full = " The list of papers is full." if len(desk.papers) >= MAX_PAPERS else ""
             history.append(f'You searched for "{query}": {added} new papers.{full}')
@@ -173,9 +144,12 @@ def _run(claim: str, papers: Sequence[Document], search, client: LLMClient, max_
     raise AssertionError("the last round always ends with a result")      # search is not offered there
 
 
-def _decide(claim, text, shown, desk, history, asked, client, deadline, can_search, steps):
-    """Ask the model for one action. A wrong answer gets one second try with the reason."""
-    actions = "\n".join([ANSWER, ABSTAIN_LATER if can_search else ABSTAIN] + ([SEARCH] if can_search else []) + ([EXPAND] if can_search and desk.select else []))
+def _decide(claim: str, desk: Desk, history: List[str], steps: List[Dict[str, Any]], client: LLMClient,
+            deadline: float, can_search: bool):
+    """Ask the model for one action. A wrong reply gets one second try with the reason."""
+    text, shown = desk.render()
+    asked = {_same_words(s["text"]) for s in steps if s["did"] == "search" and s["by"] == "code"}
+    actions = "\n".join([ANSWER, ABSTAIN_LATER, SEARCH] if can_search else [ANSWER, ABSTAIN])
     user = f"Claim: {claim}\n\nPapers:\n{text}\n"
     if history:
         user += "\nEarlier in this check:\n" + "\n".join(history) + "\n"
@@ -199,7 +173,7 @@ def _decide(claim, text, shown, desk, history, asked, client, deadline, can_sear
         return action, source
 
 
-def _read_action(reply: Dict, desk: Desk, shown, asked, can_search: bool):
+def _read_action(reply: Dict[str, Any], desk: Desk, shown: Set[Tuple[str, int]], asked: Set[str], can_search: bool):
     """Check one reply. Returns (action, source); raises BadOutput or NotShown."""
     name = str(reply.get("action", "")).strip().lower()
     reason = " ".join(str(reply.get("reason") or "").split())[:300]
@@ -224,11 +198,6 @@ def _read_action(reply: Dict, desk: Desk, shown, asked, can_search: bool):
         if _same_words(query) in asked:
             raise BadOutput(f'the search words "{query}" were already used, use others or finish')
         return {"action": "search", "query": query}, None
-    if name == "expand" and can_search and desk.select:
-        doc, n = desk.find(reply.get("paper")), reply.get("sentence")
-        if type(n) is not int or (doc.doc_id, n) not in shown:
-            raise BadOutput("this sentence was not shown")
-        return {"action": "expand", "doc": doc, "number": n}, None
     if name == "search":
         raise BadOutput("no more searches are possible, answer or abstain")
     raise BadOutput(f"unknown action {name[:20]!r}")

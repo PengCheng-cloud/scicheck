@@ -15,10 +15,10 @@ from typing import Callable, Deque, Dict
 
 
 def env_int(name: str, default: int) -> int:
-    try:
-        return int(os.environ.get(name, default))
-    except ValueError:
-        return default
+    value = os.environ.get(name, "")
+    if value and not value.isdigit():
+        raise ValueError(f"{name} must be a whole number, not {value!r}")
+    return int(value or default)
 
 
 class RateLimiter:

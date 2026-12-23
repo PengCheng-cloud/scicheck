@@ -53,3 +53,20 @@ Four versions with the same rules, model and search. Only the text shown and the
 - "Not annotated" does not always mean "wrong": another of the 5,183 abstracts may support the claim.
 - English biomedical abstracts only. The number does not apply to other texts.
 - The model name is what the gateway reported.
+
+---
+
+# What happened (added after the tuning runs, before the final run)
+
+200 tuning claims, one pass, no claim ended as "not checked", so no repeats were needed. Files: `v1.0.0/tuning_*.jsonl`. The prompt was not changed.
+
+| Compared with `W-loop` (154 right) | Right | Only W-loop right | Only the other right |
+|---|---|---|---|
+| `W-one` | 151 | 9 | 6 |
+| `W-ten` | 148 | 11 | 5 |
+| `S-loop` | 146 | 19 | 11 |
+
+- **View:** whole abstracts. By the rule above this is a tie (S-loop would have needed 12 more, it had 8 fewer), and a tie goes to whole abstracts. We do not claim that whole abstracts are better.
+- **Loop:** stays, as decided before. It is **not** really better than one call: 154 against 151. It gives more verdicts (132 against 115), so it misses less annotated evidence (12 against 23 of 125) but also gives more verdicts where nothing is annotated (19 against 13 of 75), and it needs about twice the tokens.
+- **Missed set (19 claims):** the second search brought the annotated paper into view for 7, showing 10 papers at once for 9. Source-correct: 4 against 3. So a second search repairs some misses, and ten papers at once repair as many.
+- **Second check:** not adopted. A second call that saw only the claim, the title and the cited sentences was run on the 132 verdicts of `W-loop` (`v1.0.0/second_check.jsonl`). It would have stopped 12 wrong verdicts (7 without annotated evidence, 2 reversed, 3 with another source) but also 19 right ones. The rule asked for at least 2 wrong per right one. Its code is in commit c73bf08.

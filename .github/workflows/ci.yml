@@ -45,6 +45,7 @@ jobs:
         with: { python-version: "3.14" }
       - name: Test the running container
         run: |
+          pip install numpy -c constraints.txt       # the test script also builds a small library outside the container
           bash scripts/container_test.sh scicheck:ci
       - name: Names for the image
         id: meta

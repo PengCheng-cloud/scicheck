@@ -71,6 +71,7 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
     @app.middleware("http")
     async def every_request(request: Request, call_next):
         started, rid = time.perf_counter(), uuid.uuid4().hex[:12]
+        request.state.id = rid
         size = request.headers.get("content-length", "")
         if request.method == "POST" and (not size.isdigit() or "transfer-encoding" in request.headers):
             response = JSONResponse({"detail": "The request needs a content-length."}, 411)
@@ -107,7 +108,7 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
             answer: Answer = check_papers(claim, own_papers(req.papers), client)
         else:
             answer = check_claim(claim, request.app.state.library, client)
-        log.info(json.dumps({"event": "check", "own_papers": len(req.papers or []), "status": answer.status,
+        log.info(json.dumps({"event": "check", "id": request.state.id, "own_papers": len(req.papers or []), "status": answer.status,
                              "label": answer.label, "calls": answer.calls, "tokens": answer.tokens,
                              "seconds": answer.seconds}))
         return answer.to_dict()

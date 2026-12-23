@@ -87,6 +87,9 @@ def test_a_normal_start_has_limits(library, monkeypatch):
     assert scicheck.api.create_app(library).state.budget.limit == 500
     monkeypatch.setenv("SCICHECK_LLM_DAILY_BUDGET", "7")
     assert scicheck.api.create_app(library).state.budget.limit == 7
+    monkeypatch.setenv("SCICHECK_LLM_DAILY_BUDGET", "many")
+    with pytest.raises(ValueError, match="whole number"):
+        scicheck.api.create_app(library)
 
 
 def test_the_key_is_sent_only_in_the_header(service, llm):

@@ -31,7 +31,7 @@ def read_papers(paths: List[Path]) -> List[Document]:
     papers = []
     for path in paths:
         try:
-            doc = paper_from_text(path.name, path.read_text(encoding="utf-8"))
+            doc = paper_from_text(str(path), path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
             raise SystemExit(str(e)) from None
         if sum(map(len, doc.sentences)) > MAX_CHARS:

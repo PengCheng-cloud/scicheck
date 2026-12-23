@@ -24,8 +24,9 @@ from .config import PROJECT_ROOT, load_settings
 DATA = PROJECT_ROOT / "data" / "full"
 RESULTS = PROJECT_ROOT / "results" / "v1.0.0"
 LABELS = (SUPPORT, CONTRADICT, NOT_ENOUGH)
-# setup -> (whole abstracts?, papers per search, rounds)
-SETUPS = {"S-loop": (False, 5, 4), "W-one": (True, 5, 1), "W-ten": (True, 10, 1), "W-loop": (True, 5, 4)}
+# setup -> (papers per search, rounds). W = whole abstracts. The old view with selected sentences
+# (S-loop in results/v1.0.0) was removed after the comparison; its code is in commit 2208dc7.
+SETUPS = {"W-loop": (5, 4), "W-one": (5, 1), "W-ten": (10, 1)}
 
 
 def read_jsonl(path: str | Path) -> List[dict]:
@@ -132,13 +133,9 @@ def run(setup: str, claims: List[dict], out: Path, workers: int = 3, passes: int
     from .llm_client import LLMClient
     from .pipeline import Pipeline
 
-    whole, top_k, rounds = SETUPS[setup]
+    top_k, rounds = SETUPS[setup]
     library = Pipeline.load()
     library.dense.load_model()
-    select = None
-    if not whole:
-        from .locate import V04Selector
-        select = V04Selector(library)
     settings = load_settings()
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
                             cwd=PROJECT_ROOT).stdout.strip()
@@ -158,7 +155,7 @@ def run(setup: str, claims: List[dict], out: Path, workers: int = 3, passes: int
         with open(out, "a", encoding="utf-8") as f, ThreadPoolExecutor(workers) as pool:
             def one(c: dict) -> dict:
                 a = agent.check_claim(c["claim"], library, LLMClient(settings, retries=4), rounds, top_k,
-                                      (exclude or {}).get(c["id"], ()), select=select)
+                                      (exclude or {}).get(c["id"], ()))
                 return {"id": c["id"], "status": a.status, "label": a.label, "reason": a.reason,
                         "doc_id": a.source["doc_id"] if a.source else None,
                         "sentences": [s["number"] for s in a.source["sentences"]] if a.source else [],

@@ -4,7 +4,7 @@ Every paper (title + abstract) becomes a vector of 384 numbers. Texts with a
 similar meaning get similar vectors, even when they use different words.
 The vectors have length 1, so their inner product is the cosine similarity.
 FAISS compares the claim with every paper exactly; for 5,183 papers that takes
-about a millisecond, so no approximate index is needed.
+less than a millisecond, so no approximate index is needed.
 """
 
 from __future__ import annotations

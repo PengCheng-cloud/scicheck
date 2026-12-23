@@ -51,7 +51,7 @@ def load_corpus(path: str | Path) -> List[Document]:
 
 # A full stop after one of these is not the end of a sentence.
 _SHORT_FORMS = {
-    "vs", "al", "fig", "figs", "eq", "ref", "refs", "no", "nos", "dr", "prof",
+    "p", "pp", "vs", "al", "fig", "figs", "eq", "ref", "refs", "no", "nos", "dr", "prof",
     "mr", "mrs", "ms", "st", "approx", "ca", "cf", "etc", "resp", "vol", "pp", "sp", "spp",
 }
 _LETTERS = re.compile(r"[A-Z]|([A-Za-z]\.)+[A-Za-z]")          # "J", "U.S", "e.g", "i.p"

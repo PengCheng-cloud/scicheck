@@ -59,6 +59,11 @@ def test_papers_beyond_the_limit_are_not_citable():
         desk.find(f"P{MAX_PAPERS + 1}")
 
 
+def test_two_papers_with_the_same_id_are_one_paper():
+    desk = Desk([Document("a.txt", "One", ("s1", "s2")), Document("a.txt", "Two", ("t1",))])
+    assert [d.title for d in desk.papers] == ["One"]
+
+
 def test_a_cut_paper_says_so_and_the_rest_is_not_citable():
     doc = Document("x", "Long", tuple("a" * 1000 for _ in range(10)))
     desk = Desk()
