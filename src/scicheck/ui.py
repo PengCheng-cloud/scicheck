@@ -260,7 +260,10 @@ const abstracts = v => Object.assign({}, ...Object.values(v.finds).map(f => f.ab
 const sides = v => v.answer ? [v.answer.source, v.answer.against].filter(Boolean) : [];
 const cited = v => sides(v).flatMap(s => s.sentences.map(x => ({ doc_id: s.doc_id, number: x.number })));
 const wins = (v, s) => cited(v).some(c => same(c, s));
-const lead = v => sentences(v).find(s => wins(v, s)) || cited(v)[0];             // of several cited sentences the one that the search ranked best
+// Of several cited sentences the one that the search ranked best. If all came later, the one with the highest score.
+const lead = v => sentences(v).find(s => wins(v, s)) || board(v).filter(s => wins(v, s)).sort((x, y) => y.score - x.score)[0] || cited(v)[0];
+// The points as reasons. Nobody searched for own papers, so there "paper found early" is the same for every sentence and no reason.
+const reasons = c => c.doc_id.startsWith("own-") ? Object.fromEntries(Object.entries(c.parts).filter(([k]) => k !== "paper_rank")) : c.parts;
 const shownSet = v => ((v.finds.learned || {}).sentences || []).filter(s => s.shown);
 
 // The floor of the agent: if even the nearest sentence is too far from the claim, the model is not asked.
@@ -383,11 +386,11 @@ function conflict(v) {
     const words = board(v).find(b => b.doc_id === doc.doc_id && numbers.includes(b.number) && b.why);
     return el("section", "side " + cls, el("h3", "", title), quote(v, doc, numbers, true), from(v, doc, numbers),
       el("p", "small", words ? "The model says why (not a quote): " + words.why : ""),
-      core && core.parts ? el("div", "related", el("h3", "", "Why this sentence, score " + two(core.score)), bars(core.parts, 4)) : el("div"),
+      core && core.parts ? el("div", "related", el("h3", "", "Why this sentence, score " + two(core.score)), bars(reasons(core), 4)) : el("div"),
       el("div", "row", hideButton(v, doc, numbers)));
   };
   return el("div", "", el("p", "words plainwords", "One paper supports the claim, another one contradicts it. SciCheck shows both and does not pick a winner: compare who was studied, how, and when. "
-    + "Both sentences are copied from the papers by the program, not written by the model."),
+    + "All sentences are copied from the papers by the program, not written by the model."),
     el("div", "two sides", side(yes, "", "For the claim"), side(no, "against", "Against the claim")));
 }
 
@@ -435,14 +438,15 @@ function why(v) {
   const id = lead(v) || sentences(v)[0], core = id && scored(v, id), several = cited(v).length > 1;
   if (!core || !core.parts || tooFar(v) || (v.answer && (v.answer.label === "CONFLICT" || v.answer.label === "NOT_ENOUGH_INFO"))) return null;
   const all = sentences(v), rank = all.findIndex(s => same(s, id)) + 1, others = all.filter(s => !wins(v, s) && !same(s, id)).slice(0, 3);
+  const how = (board(v).find(s => same(s, id)) || {}).how;
   let text = "";
   if (rank === 1 && others[0] && others[0].parts) {
     const ahead = Object.keys(core.parts).map(k => [k, core.parts[k] - (others[0].parts[k] || 0)]).filter(x => x[1] > 0.3).sort((x, y) => y[1] - x[1]).slice(0, 2);
-    if (ahead.length) text = "It beat number 2 mainly through " + ahead.map(([k, d]) => "\u201c" + SIGNALS[k][0] + "\u201d (" + signed(d) + ")").join(" and ") + ".";
-  } else if (!rank) text = "The first search did not find it. " + ((board(v).find(s => same(s, id)) || {}).how === "neighbour" ? "The model asked for the sentences around another one." : "It came with a later search.");
+    if (ahead.length) text = "It beat number " + (all.indexOf(others[0]) + 1) + " mainly through " + ahead.map(([k, d]) => "\u201c" + SIGNALS[k][0] + "\u201d (" + signed(d) + ")").join(" and ") + ".";
+  } else if (!rank || (how && how !== "found")) text = (rank ? "The first search had it at number " + rank + " and did not show it. " : "The first search did not find it. ") + (how === "neighbour" ? "The model asked for the sentences around another one." : "It came with a later search.");
   else if (rank > 1 && cited(v).length) text = "The search had it at number " + rank + ". The model read all core sentences and chose this one. That is why " + SHOW + " are shown and not only the first.";
   return el("section", "card", el("h2", "", "Why this sentence?"), el("div", "two",
-    el("div", "", el("h3", "", "Its biggest signals"), bars(core.parts, 7)),
+    el("div", "", el("h3", "", "Its biggest signals"), bars(reasons(core), 7)),
     el("div", "", several && el("p", "small", "This is about sentence " + id.number + " of the paper, the best ranked of the " + cited(v).length + " cited ones."),
       el("h3", "", v.finds.learned && rank ? "Number " + rank + " of " + all.length + " sentences, score " + two(core.score) : "Score " + two(core.score)),
       text && el("p", "small", text), others.length ? el("h3", "next", rank === 1 ? "The runners-up it beat" : "Others at the top") : null, ranks(v, others, { rank: s => all.indexOf(s) + 1 }))), allSignals(core));
@@ -460,7 +464,7 @@ function checks(v) {
       return el("li", state, el("span", "sign", g.passed ? "\u2713" : g.blocks ? "\u2715" : "!"), el("b", "", g.name[0].toUpperCase() + g.name.slice(1)),
         el("span", "", el("span", "unseen", g.passed ? "Passed. " : g.blocks ? "Stopped the verdict. " : "Warning. "), text[0] ? text[0].toUpperCase() + text.slice(1) : ""),
         el("span", "limit", el("b", "", g.value), !g.limit || g.limit === g.value ? "" : g.limit === "not checked" ? ", compared only for \u201csupported\u201d" : ", needed: " + g.limit));
-    })), v.answer.label === "CONFLICT" && el("p", "small", "These checks belong to the sentence " + (v.answer.source.says === "CONTRADICT" ? "against" : "for") + " the claim. The other sentence passed the checks that can stop a verdict."),
+    })), v.answer.label === "CONFLICT" && el("p", "small", "These checks belong to the side " + (v.answer.source.says === "CONTRADICT" ? "against" : "for") + " the claim. The other side passed the checks that can stop a verdict."),
     el("p", "small", bad.length ? "A warning does not change the verdict. It tells you where to look twice." : "All checks passed. They catch simple mistakes; they do not prove that the paper is right."));
 }
 

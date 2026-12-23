@@ -19,7 +19,7 @@ A paper does not prove a claim. One sentence in it does. The rest of an abstract
 4. **To 8 sentences:** the sentences of all papers compete for 8 places.
 5. **To the core sentence:** the model judges the 8 and names the one that decides, or up to 3 of the same paper. Code checks the answer and copies the text.
 
-**Does the ranking lead the model to the sentence?** In the 451 verdicts of the final runs, the model named the sentence that the ranking had put first in 56%, and one of the first three in 83%.
+**Does the ranking lead the model to the sentence?** In the 451 verdicts of v2 (tuning, fresh and dev claims), the model named the sentence that the ranking had put first in 56%, and one of the first three in 83%.
 
 ### 13 signals that a person can read
 
@@ -124,7 +124,7 @@ Data: [SciFact](https://github.com/allenai/scifact), claims written and labelled
 
 **The hunt did not pay off in verdicts:** 150 right tuning claims with it, 150 with one look. It costs 0.8 calls more. On the dev claims it brought a marked sentence into view for 4 more claims (165 instead of 161 of 188). v2 keeps it because one look can neither repair a missed sentence nor look for the other side. That was decided before the runs.
 
-**The counter-check** showed 19 conflicts in 700 claims. 8 of the 315 right verdicts became a conflict (3%).
+**Conflicts:** v2 showed 19 in 700 claims. In 14 of them the model had already graded a sentence of another paper as the opposite. The counter-check itself added only 5: 4 on the tuning claims, 1 on the fresh claims, none on dev. 8 of the 315 right verdicts became a conflict (3%).
 
 ### Is the sentence found? Offline, no model
 <details>

@@ -161,6 +161,15 @@ def test_after_ctrl_c_no_new_claim_is_asked_and_every_answer_is_saved(lab, llm):
     assert len(llm.prompts) == len(read_jsonl(out)) == len(load_run(out)[1]) == 30
 
 
+def test_an_error_in_the_program_stops_a_run(lab, llm, monkeypatch):
+    """A bug is no "not checked": it must stop the run and not look like a finished one."""
+    def broken(*args, **kwargs):
+        raise ZeroDivisionError("a bug")
+    monkeypatch.setattr("scicheck.agent.check_claim", broken)
+    with pytest.raises(ZeroDivisionError):
+        run("v2-one", CLAIMS, lab / "run.jsonl")
+
+
 def test_a_broken_character_in_a_reply_does_not_stop_a_run(lab, llm):
     llm.replies = [{"grades": [{"id": "S1", "says": "supports", "why": "half an emoji \ud83d"}],
                     "next": {"action": "answer", "label": "SUPPORT", "ids": ["S1"]}}]

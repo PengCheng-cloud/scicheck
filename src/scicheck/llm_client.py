@@ -19,7 +19,7 @@ from typing import Callable, Dict, List, Optional
 from .config import Settings
 
 BUSY = (429, 500, 502, 503, 504)     # worth trying again
-MAX_CHARS_PER_TOKEN = 6              # English has about 4 characters per token, measured 3.8 to 4.6 here
+MAX_CHARS_PER_TOKEN = 6              # English has about 4 characters per token, measured 3.3 to 4.9 in the runs of v2
 
 
 class Unavailable(Exception):

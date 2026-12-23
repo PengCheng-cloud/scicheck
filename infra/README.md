@@ -32,8 +32,8 @@ SAM prints the public address (`Url`) and the name of the function (`FunctionNam
 ## Check it
 ```bash
 URL=<the printed address>
-time curl -s $URL/health        # first call = cold start
-time curl -s $URL/health        # second call = warm
+time curl -s ${URL%/}/health        # first call = cold start
+time curl -s ${URL%/}/health        # second call = warm
 ```
 
 ## Limit the number of parallel copies
