@@ -5,7 +5,7 @@
     python scripts/readme_tables.py --show    print all tables, change nothing
 
 A table goes between two comments in the README: <!-- name --> and <!-- end -->. Tables without a
-place in the README are left out. A run that does not exist yet is not in its table.
+place in the README are left out. A run that does not exist yet or is still going on is not in its table.
 """
 
 import json
@@ -29,7 +29,7 @@ NAMES = {"v2": "**v2**: hunt on 8 core sentences + counter-check", "v2-hunt": "v
          "W-loop": "v1: agent, 5 whole abstracts", "W-one": "v1: one call, 5 whole abstracts"}
 MODES = {"words": "same words (BM25)", "meaning": "similar meaning (embedding)", "both": "both, fixed weights",
          "learned": "**13 signals, learned weights**"}
-NOT_YET = "*This test has not been run yet.*"
+NOT_YET = "(result follows)"
 
 
 def percent(x: float) -> str:
@@ -64,9 +64,16 @@ def run_table(files, split: str, new: bool = False) -> str:
     return table(head + ["Shown as conflict"] if new else head, out)
 
 
+def claims_in(prefix: str) -> int:
+    """How many claims a complete run of this set has."""
+    ids = {"tuning": OLD_RESULTS / "tuning_ids.txt", "fresh": RESULTS / "fresh_ids.txt"}.get(prefix)
+    return len(ids.read_text().split()) if ids else len(load_claims("test"))
+
+
 def runs(prefix: str, setups, folder: Path | None = None) -> list:
-    """[(name in the table, result file)], normally in results/v2."""
-    return [(NAMES[s], (folder or RESULTS) / f"{prefix}_{s}.jsonl") for s in setups]
+    """[(name in the table, result file)], normally in results/v2. Only complete runs: half a run would mislead."""
+    files = [(NAMES[s], (folder or RESULTS) / f"{prefix}_{s}.jsonl") for s in setups]
+    return [(name, path) for name, path in files if path.exists() and len(load_run(path)[1]) >= claims_in(prefix)]
 
 
 def core_table() -> str:
@@ -84,7 +91,7 @@ def core_table() -> str:
                           for cut in ("8 together", "10 together", "2 per paper"))])
         out.append([name, "upper limit (paper found)", *[f"{t['upper limit: a marked paper is among the five']:.1%}"] * 6])
     return table(["Claims", "Ranking of all sentences", "Marked sentence first", "in the top 3", "in the top 5",
-                  "kept: 8 places for all papers together", "kept: 10 places together", "kept: 2 per paper (as in v0.4)"], out)
+                  "kept: 8 places for all papers together", "kept: 10 places together", "kept: 2 per paper (close to v0.4)"], out)
 
 
 def hunt_table() -> str:
@@ -143,7 +150,7 @@ def removal_table(files, first_column: bool = True) -> str:
     gold = {c["id"]: c for c in load_claims("test")}
     out = []
     for name, path in files:
-        if not path.exists():
+        if not path.exists() or len(load_run(path)[1]) < int(path.stem.rsplit("_", 1)[1]):       # the number in the file name
             continue
         count = Counter("not checked" if r["label"] is None else "no evidence" if verdict(r) == "NOT_ENOUGH_INFO" else
                         "conflict" if r["label"] == CONFLICT else

@@ -13,18 +13,34 @@ start() {   # extra docker options
   docker run -d --name $NAME -p $PORT:8000 --read-only --tmpfs /tmp:size=512m --memory 2g --user 993:990 \
     --cap-drop ALL --security-opt no-new-privileges --add-host=host.docker.internal:host-gateway \
     -e SCICHECK_API_KEY=test -e SCICHECK_BASE_URL=http://host.docker.internal:8099/v1 "$@" "$IMAGE" >/dev/null
-  for _ in $(seq 1 90); do curl -fsS localhost:$PORT/health 2>/dev/null && { echo; return; }; sleep 1; done
+  local began=$SECONDS
+  for _ in $(seq 1 90); do
+    curl -fsS localhost:$PORT/health 2>/dev/null && { echo "  (ready after about $((SECONDS - began)) s)"; return; }; sleep 1
+  done
   docker logs $NAME; echo "the service did not start"; exit 1
 }
-check() {   # claim, python condition on the answer "a"
-  curl -fsS localhost:$PORT/verify -H 'content-type: application/json' -d "{\"claim\": \"$1\"}" |
-    "$PY" -c "import json,sys; a=json.load(sys.stdin); print(a['status'], a['label'], a['source'] and a['source']['title'][:60]); assert $2"
+ask() {     # path, claim, python condition on the reply "a"
+  curl -fsS -w '\n%{time_total}' localhost:$PORT/$1 -H 'content-type: application/json' -d "{\"claim\": \"$2\"}" | "$PY" -c "
+import json, sys
+body, seconds = sys.stdin.read().rsplit('\n', 1)
+a = json.loads(body)
+print('  /$1', seconds, 's:', a.get('label', 'search only'), '|', a['claim'][:70])
+assert $3, body[:1500]"
 }
+ALDH1="ALDH1 expression is associated with poorer prognosis in breast cancer."
+COPIED="[s['text'] for s in a['source']['sentences']] == [a['source']['abstract'][s['number'] - 1] for s in a['source']['sentences']]"
 
 echo "1) SciFact library"
 start
-check "ALDH1 expression is associated with poorer prognosis in breast cancer." "a['label']=='SUPPORT' and a['source']['sentences'][0]['text']==a['source']['abstract'][0]"
-check "UNSEEN claim that makes the model cite a paper it was not shown" "a['status']=='not_checked' and a['label'] is None and a['source'] is None and 'unusable answer twice' in a['reason']"
+echo "  the vectors of all sentences are in the image, so a search encodes only the claim"
+docker exec $NAME python -c "from scicheck.pipeline import Pipeline; assert Pipeline.load()._vector_file().exists()"
+ask find "$ALDH1" "len(a['sentences']) > 20 and sum(s['shown'] for s in a['sentences']) == 8 and a['above_floor']"
+ask verify "$ALDH1" "a['label'] == 'SUPPORT' and a['calls'] > 0 and $COPIED"
+echo "  far from every sentence: the model is not asked"
+ask verify "The moon is made of cheese." "a['label'] == 'NOT_ENOUGH_INFO' and a['calls'] == 0"
+echo "  the model names a sentence it was not shown"
+ask verify "UNSEEN: $ALDH1" "a['status'] == 'not_checked' and a['label'] is None and a['source'] is None and 'unusable answer twice' in a['reason']"
+docker stats --no-stream --format '  memory in use: {{.MemUsage}}' $NAME
 
 echo "2) your own library: three text files, then a fourth"
 mkdir "$WORK/papers"; chmod 755 "$WORK"
@@ -35,5 +51,5 @@ for n in 3 4; do
   start -v "$WORK/library.jsonl:/data/library.jsonl:ro" -e SCICHECK_CORPUS=/data/library.jsonl
   curl -fsS localhost:$PORT/health | grep -q "\"papers\":$n,"
 done
-check "Bananas are yellow" "a['source']['title']=='Paper 4' and a['source']['sentences'][0]['text']=='Bananas are yellow.'"
+ask verify "Bananas are yellow" "a['source']['title'] == 'Paper 4' and a['source']['sentences'][0]['text'] == 'Bananas are yellow.'"
 echo "all container checks passed"

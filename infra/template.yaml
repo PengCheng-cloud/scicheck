@@ -5,7 +5,7 @@ Transform: AWS::Serverless-2016-10-31
 Description: SciCheck, check a scientific claim against papers
 
 Parameters:
-  ImageUri: { Type: String, Description: "image in your own ECR, for example 123.dkr.ecr.eu-central-1.amazonaws.com/scicheck:1.0.0" }
+  ImageUri: { Type: String, Description: "image in your own ECR, for example 123.dkr.ecr.eu-central-1.amazonaws.com/scicheck:2.0.0" }
   LlmKey: { Type: String, NoEcho: true, Description: "key of the language model, prepaid with a small balance" }
   LlmBaseUrl: { Type: String, Default: "https://api.deepseek.com/v1" }
   LlmModel: { Type: String, Default: deepseek-chat }
@@ -25,7 +25,7 @@ Resources:
           SCICHECK_API_KEY: !Ref LlmKey
           SCICHECK_BASE_URL: !Ref LlmBaseUrl
           SCICHECK_MODEL: !Ref LlmModel
-          SCICHECK_RATE_LIMIT: "10"
+          SCICHECK_RATE_LIMIT: "20"           # one check on the page is two requests: search, then check
           SCICHECK_LLM_DAILY_BUDGET: "200"
       FunctionUrlConfig: { AuthType: NONE }      # SAM also adds the two permissions a public address needs
 

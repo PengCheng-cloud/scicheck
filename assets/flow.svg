@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d" font-family="'Helvetica Neue', Helvetica, Arial, 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+<title id="t">From 5,183 papers to one sentence</title>
+<desc id="d">Funnel for the claim: ALDH1 expression is associated with better prognosis in breast cancer. 5,183 papers, 37 candidates, 5 papers, 49 sentences, 8 core sentences, 1 sentence. The sentence: In a series of 577 breast carcinomas, expression of ALDH1 detected by immunostaining correlated with poor prognosis.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6675"/></marker></defs>
+<rect width="1200" height="800" rx="18" fill="#fbfcfb"/>
+<text x="50" y="62" font-size="34" font-weight="700" fill="#17212f">From 5,183 papers to one sentence</text>
+<text x="50" y="102" font-size="21" fill="#4a5568">Claim: “ALDH1 expression is associated with better prognosis in breast cancer.”</text>
+<path d="M50.0 135.0L228.0 152.0L228.0 348.0L50.0 365.0Z" fill="#dcecea"/>
+<text x="139.0" y="265" font-size="42" font-weight="700" fill="#17212f" text-anchor="middle">5,183</text>
+<text x="139.0" y="400" font-size="20" font-weight="700" fill="#17212f" text-anchor="middle">papers</text>
+<text x="139.0" y="426" font-size="17" fill="#4a5568" text-anchor="middle">in the library</text>
+<path d="M234.4 152.0L412.4 169.0L412.4 331.0L234.4 348.0Z" fill="#c3dfdb"/>
+<text x="323.4" y="265" font-size="42" font-weight="700" fill="#17212f" text-anchor="middle">37</text>
+<text x="323.4" y="400" font-size="20" font-weight="700" fill="#17212f" text-anchor="middle">candidates</text>
+<text x="323.4" y="426" font-size="17" fill="#4a5568" text-anchor="middle">found by words</text>
+<text x="323.4" y="449" font-size="17" fill="#4a5568" text-anchor="middle">or by meaning</text>
+<path d="M418.8 169.0L596.8 186.0L596.8 314.0L418.8 331.0Z" fill="#9ccac3"/>
+<text x="507.8" y="265" font-size="42" font-weight="700" fill="#17212f" text-anchor="middle">5</text>
+<text x="507.8" y="400" font-size="20" font-weight="700" fill="#17212f" text-anchor="middle">papers</text>
+<text x="507.8" y="426" font-size="17" fill="#4a5568" text-anchor="middle">the best after</text>
+<text x="507.8" y="449" font-size="17" fill="#4a5568" text-anchor="middle">merging both lists</text>
+<path d="M603.2 186.0L781.2 201.0L781.2 299.0L603.2 314.0Z" fill="#6aaba2"/>
+<text x="692.2" y="265" font-size="42" font-weight="700" fill="#17212f" text-anchor="middle">49</text>
+<text x="692.2" y="400" font-size="20" font-weight="700" fill="#17212f" text-anchor="middle">sentences</text>
+<text x="692.2" y="426" font-size="17" fill="#4a5568" text-anchor="middle">each with 13 signals</text>
+<text x="692.2" y="449" font-size="17" fill="#4a5568" text-anchor="middle">and one score</text>
+<path d="M787.6 201.0L965.6 213.0L965.6 287.0L787.6 299.0Z" fill="#2f8379"/>
+<text x="876.6" y="265" font-size="42" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<text x="876.6" y="400" font-size="20" font-weight="700" fill="#17212f" text-anchor="middle">core sentences</text>
+<text x="876.6" y="426" font-size="17" fill="#4a5568" text-anchor="middle">they compete across</text>
+<text x="876.6" y="449" font-size="17" fill="#4a5568" text-anchor="middle">all papers</text>
+<path d="M972.0 213.0L1150.0 221.0L1150.0 279.0L972.0 287.0Z" fill="#0b5e56"/>
+<text x="1061.0" y="265" font-size="42" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="1061.0" y="400" font-size="20" font-weight="700" fill="#17212f" text-anchor="middle">sentence</text>
+<text x="1061.0" y="426" font-size="17" fill="#4a5568" text-anchor="middle">judged by the model,</text>
+<text x="1061.0" y="449" font-size="17" fill="#4a5568" text-anchor="middle">copied by code</text>
+<path d="M1061.0 464V500" stroke="#0b5e56" stroke-width="3" fill="none"/>
+<rect x="50" y="500" width="1100" height="252" rx="14" fill="#ffffff" stroke="#0b5e56" stroke-width="2.5"/>
+<rect x="76" y="524" width="584" height="176" rx="6" fill="#d9eeea"/>
+<text x="90" y="558" font-size="31" font-weight="700" fill="#17212f">In a series of 577 breast carcinomas,</text>
+<text x="90" y="600" font-size="31" font-weight="700" fill="#17212f">expression of ALDH1 detected by</text>
+<text x="90" y="642" font-size="31" font-weight="700" fill="#17212f">immunostaining correlated with</text>
+<text x="90" y="684" font-size="31" font-weight="700" fill="#17212f">poor prognosis.</text>
+<text x="78" y="730" font-size="17" fill="#4a5568">Sentence 5 of 6 in its abstract, copied word for word.</text>
+<path d="M676 526V728" stroke="#d5dcdb" stroke-width="2"/>
+<text x="704" y="546" font-size="18" font-weight="700" fill="#17212f">Why it is number 1 of 49: its largest points</text>
+<text x="876" y="584" font-size="17" fill="#17212f" text-anchor="end">meaning with title</text>
+<rect x="890" y="567" width="193" height="22" rx="4" fill="#2f8379"/>
+<text x="1091" y="584" font-size="17" font-weight="700" fill="#17212f">+6.9</text>
+<text x="876" y="618" font-size="17" fill="#17212f" text-anchor="end">late in the abstract</text>
+<rect x="890" y="601" width="174" height="22" rx="4" fill="#2f8379"/>
+<text x="1072" y="618" font-size="17" font-weight="700" fill="#17212f">+6.2</text>
+<text x="876" y="652" font-size="17" fill="#17212f" text-anchor="end">similar meaning</text>
+<rect x="890" y="635" width="146" height="22" rx="4" fill="#2f8379"/>
+<text x="1044" y="652" font-size="17" font-weight="700" fill="#17212f">+5.2</text>
+<text x="876" y="686" font-size="17" fill="#17212f" text-anchor="end">paper found early</text>
+<rect x="890" y="669" width="140" height="22" rx="4" fill="#2f8379"/>
+<text x="1038" y="686" font-size="17" font-weight="700" fill="#17212f">+5.0</text>
+<text x="876" y="720" font-size="17" fill="#17212f" text-anchor="end">rare words covered</text>
+<rect x="890" y="703" width="109" height="22" rx="4" fill="#2f8379"/>
+<text x="1007" y="720" font-size="17" font-weight="700" fill="#17212f">+3.9</text>
+<text x="50" y="782" font-size="16" fill="#4a5568">Real numbers of the search for this claim. Whether the sentence decides the claim is judged by the model.</text>
+</svg>

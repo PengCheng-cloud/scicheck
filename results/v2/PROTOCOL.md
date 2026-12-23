@@ -120,4 +120,14 @@ python -m scicheck.evaluate errors results/v2/fresh_v2.jsonl
 
 # What happened
 
-Nothing yet.
+**2026-12-23, 13:45, before the first model run.** The table above is a little older than the code that was tested. Two repairs came first:
+- The floor compared a relative score, so it never stopped anything: among five wrong papers there is always a best sentence. It now uses the absolute signal "closeness" (limit 0.692). It stops 3 of 505 training and 0 of 188 dev claims with a marked sentence, and 16 of 304 and 10 of 112 without one. So it **can** change a few numbers. `core.json` counts all sentences of the five papers. The agent looks at the 8 on the board and stops 19 and 11 of the claims without a marked sentence.
+- The signal "numbers" no longer counts digits in names (IL-6, ALDH1). The weights were learned again: 91.5% kept on training claims, 85.6% on dev claims, learned against fixed 28 to 6 and 6 to 5. All current numbers are in `core.json`.
+
+The gates were measured again after that (`gates.json`): strength stops 17 wrong and 4 right verdicts (first five papers: 7 and 4). The comment in `gates.py` still has the counts from before. It stays until the runs are over, because the file is part of the version hash.
+
+**No prompt change was used.** Six of the 100 old claims were tried once with the real model. The prompt stayed as it was.
+
+**Commit names.** The runs started at commit 5372e7d. Page, documents and packaging were changed while they ran, so some rows say "5372e7d-dirty" or have a later commit. The version hash in every row covers all files that decide an answer. It is the same in all runs of this page.
+
+**W-one of v1.0.0 on the fresh claims** is run directly after the tuning runs, before any answer of v2 on these claims exists.

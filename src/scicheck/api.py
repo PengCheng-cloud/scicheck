@@ -139,7 +139,8 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
         found = find_core(one_line(req.claim), state.library, state.finder,
                           own_papers(req.papers) if req.papers else None, req.hidden(), req.mode)
         log.info(json.dumps({"event": "find", "id": request.state.id, "own_papers": len(req.papers or []),
-                             "mode": req.mode, "sentences": found["funnel"]["sentences"], "best": found["best"]}))
+                             "mode": req.mode, "sentences": found["funnel"]["sentences"], "best": found["best"],
+                             "above_floor": found["above_floor"]}))
         return found
 
     @app.post("/verify")
@@ -170,7 +171,8 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
     @app.get("/demo-runs")
     async def demo_runs(request: Request) -> list:
         runs = json.loads(DEMO_RUNS.read_text(encoding="utf-8")) if DEMO_RUNS.exists() else []
-        return [{**run, "answer": with_abstracts(run["answer"], request.app.state.by_id)} for run in runs]
+        # A recording of version 1 has no board. This page would say wrong things about it, so it is left out.
+        return [{**run, "answer": with_abstracts(run["answer"], request.app.state.by_id)} for run in runs if "board" in run["answer"]]
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     async def page() -> str:
@@ -202,14 +204,16 @@ def find_core(claim: str, library: Pipeline, finder: CoreFinder, papers: Optiona
         in_library = candidates = len(papers)
         places = max(SHOW, len(papers))                    # every own paper keeps its place
     ranked = [c for c in finder.rank(claim, read, mode) if c.key not in hide]
-    shown = {c.key for c in pick(ranked, places)}
-    best = ranked[0].score if ranked else 0.0
+    picked = pick(ranked, places)
+    shown, near = {c.key for c in picked}, closest(picked)      # the agent, too, compares only the shown sentences with the floor
     return {
         "claim": claim, "mode": mode,
         "funnel": {"papers": in_library, "candidates": candidates, "read": len(read),
                    "sentences": len(ranked), "shown": len(shown)},
-        # Below the floor no sentence is about the claim, and the model is not even asked.
-        "best": best, "floor": finder.floor, "above_floor": closest(ranked) >= finder.floor,
+        "best": ranked[0].score if ranked else 0.0,
+        # Two different scales: "best" is a core score, "closest" is the closeness of the nearest shown sentence.
+        # Only "closest" is compared with the floor. Below it no sentence is about the claim, and the model is not asked.
+        "closest": near, "floor": finder.floor, "above_floor": near >= finder.floor,
         "sentences": [{"rank": k, "doc_id": c.doc.doc_id, "title": c.doc.title, "number": c.n, "text": c.text,
                        "score": c.score, "shown": c.key in shown, "signals": c.signals, "parts": c.parts}
                       for k, c in enumerate(ranked, 1)],

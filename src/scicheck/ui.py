@@ -152,10 +152,10 @@ _HTML = r"""<!doctype html>
   .checks .limit { text-align:right; font-size:14px; color:var(--soft); } .checks .limit b { color:var(--ink); }
 
   /* what the model saw, and the hunt */
-  .sheet { border-top:1px solid var(--line); padding:14px 0 10px; } .sheet:first-of-type { border-top:0; padding-top:4px; }
+  .sheet { border-top:1px solid var(--line); padding:14px 0 10px; } .sheet:first-of-type { border-top:0; padding-top:12px; }
   .sheet .paper { margin:6px 0; } .sheet h3 { font-weight:600; } .line { display:flex; gap:10px; align-items:baseline; }
   .line .id { flex:none; width:34px; font-size:13px; color:var(--soft); text-align:right; }
-  .blank { height:8px; border-radius:4px; background:#e6eaee; margin:7px 0 7px 44px; } .late { color:#66717d; }
+  .blank { height:8px; border-radius:4px; background:#e6eaee; margin:7px 0 7px 44px; max-width:calc(100% - 44px); } .late { color:#66717d; }
   .hunt { list-style:none; margin:0; padding:0; } .hunt li { display:grid; grid-template-columns:62px 1fr auto; gap:12px; padding:8px 0; border-top:1px solid var(--line); font-size:15px; }
   .hunt li.round { display:block; border:0; font-weight:600; font-size:14px; color:var(--soft); padding:14px 0 4px; } .hunt li.round + li { border-top:0; }
   .hunt .tag { justify-self:start; align-self:start; margin-top:1px; } .hunt div { overflow-wrap:anywhere; }
@@ -256,6 +256,17 @@ const abstracts = v => Object.assign({}, ...Object.values(v.finds).map(f => f.ab
 const sides = v => v.answer ? [v.answer.source, v.answer.against].filter(Boolean) : [];
 const cited = v => sides(v).flatMap(s => s.sentences.map(x => ({ doc_id: s.doc_id, number: x.number })));
 const wins = (v, s) => cited(v).some(c => same(c, s));
+const shownSet = v => ((v.finds.learned || {}).sentences || []).filter(s => s.shown);
+
+// The floor of the agent: if even the nearest sentence is too far from the claim, the model is not asked.
+const tooFar = v => v.answer ? v.answer.status === "checked" && !v.answer.calls && board(v).length > 0
+  : (v.finds.learned || {}).above_floor === false && shownSet(v).length > 0;
+const unasked = v => tooFar(v) || (!!v.answer && !v.answer.calls);
+const nearness = s => s.signals ? s.signals.closeness : 0;
+function distance(v) {
+  const f = v.finds.learned;
+  return f && f.closest < f.floor ? "The nearest sentence has a closeness of " + two(f.closest) + "; at least " + two(f.floor) + " is needed." : "";
+}
 
 // Score and points of one sentence, from the search or from the board.
 function scored(v, id) {
@@ -266,9 +277,9 @@ function scored(v, id) {
 
 function funnel(v) {
   const f = { ...((v.finds.learned || {}).funnel), ...((v.answer || {}).funnel) }, a = v.answer;
-  const shown = v.stopped || (a && !a.calls) ? "core sentences found" : "core sentences shown to the model";      // no call, nothing shown
+  const shown = v.stopped || unasked(v) ? "core sentences found" : "core sentences shown to the model";      // no call, nothing shown
   const steps = v.body.papers
-    ? [["papers", "your papers"], ["sentences", "sentences, each scored"], ["shown", shown]]
+    ? [["papers", f.papers === 1 ? "your paper" : "your papers"], ["sentences", "sentences, each scored"], ["shown", shown]]
     : [["papers", "papers in the library"], ["candidates", "candidates by words and by meaning"], ["read", "best papers, read by code"],
        ["sentences", "sentences, each scored"], ["shown", shown]];
   const list = el("ol", "funnel" + (v.fresh ? " fresh" : ""));
@@ -279,7 +290,7 @@ function funnel(v) {
   };
   for (const [key, label] of steps) if (f[key] !== undefined && f[key] !== null) add("", Number(f[key]).toLocaleString("en"), label);
   const n = f.cited ?? cited(v).length;
-  if (!a) add("end no", v.stopped ? "\u2013" : el("span", "busy", "\u2026"), v.stopped ? "not judged" : "the model is judging");
+  if (!a) add("end no", v.stopped || tooFar(v) ? "\u2013" : el("span", "busy", "\u2026"), v.stopped ? "not judged" : tooFar(v) ? "none is close enough" : "the model is judging");
   else if (a.status === "not_checked") add("end no", "\u2013", "not judged");
   else add("end" + (n ? "" : " no"), n, a.label === "CONFLICT" ? "sentences that disagree" : n === 1 ? "sentence that decides" : n ? "sentences that decide" : "sentences that decide");
   v.fresh = false;
@@ -336,7 +347,7 @@ function result(v) {
   if (!a) {                                              // the search is done, the model is still reading
     card.append(v.wait || el("span", "verdict not_checked", "Not checked"));
     if (v.stopped) card.append(el("p", "words", v.stopped + " This says nothing about the claim. ", button("link", "Try again", () => run(v.body, v.before))));
-    if (best) card.append(quote(v, best, [best.number], false), from(v, best, [best.number]), el("p", "small", "Best core sentence of the search. Not judged" + (v.stopped ? "." : " yet.")));
+    if (best && !tooFar(v)) card.append(quote(v, best, [best.number], false), from(v, best, [best.number]), el("p", "small", "Best core sentence of the search. Not judged" + (v.stopped ? "." : " yet.")));
     return card;
   }
   if (a.status === "not_checked") {
@@ -378,13 +389,18 @@ function notFound(v) {
   const add = (name, ...value) => facts.append(el("dt", "", name), el("dd", "", ...value));
   const searches = done.filter(s => s.did === "search").map(s => "\u201c" + s.text + "\u201d"), opened = done.filter(s => s.did === "look_around").map(s => board(v).find(b => b.id === s.text.split(":")[0])).filter(Boolean);
   const missing = a.missing || "a sentence that says whether the claim is true or false";
+  const far = tooFar(v), mine = !!v.body.papers;
   add("What was missing", missing[0].toUpperCase() + missing.slice(1) + (/[.!?]$/.test(missing) ? "" : "."));
-  if (a.reason) add("Why it stopped", a.reason);
+  if (a.reason) add("Why it stopped", a.reason, far && distance(v) ? " " + distance(v) : "");
   if (searches.length || opened.length) add("What was tried", ...searches.map((s, i) => el("div", "", "Search " + (i + 1) + ": " + s)),
     ...opened.map(b => el("div", "", "Opened the sentences before and after \u201c" + (b.text.length > 70 ? b.text.slice(0, 68) + "\u2026" : b.text) + "\u201d")));
-  add("What this means", "The papers that were read do not decide the claim. It can still be true or false.");
+  add("What this means", (far ? (mine ? "Your papers probably have" : "The library probably has") + " no sentence about this." : "The papers that were read do not decide the claim.") + " The claim can still be true or false.");
+  if (far && shownSet(v).length) {                       // the core score compares sentences with each other, so here it would look too good
+    const nearest = shownSet(v).sort((x, y) => nearness(y) - nearness(x)).slice(0, 3);
+    return el("div", "", facts, el("div", "related", el("h3", "", "The nearest sentences, with their closeness: too far from the claim"), ranks(v, nearest, { full: true, value: nearness })));
+  }
   const near = [...(board(v).length ? board(v) : sentences(v))].sort((x, y) => y.score - x.score).slice(0, 3);
-  return el("div", "", facts, near.length ? el("div", "related", el("h3", "", "Closest sentences: related, but not a proof"), ranks(v, near, { full: true })) : null);
+  return el("div", "", facts, near.length ? el("div", "related", el("h3", "", far ? "The best sentences of the search: too far from the claim" : "Closest sentences: related, but not a proof"), ranks(v, near, { full: true })) : null);
 }
 
 // ---------------------------------------------------------------- 3. why this sentence
@@ -410,7 +426,7 @@ function allSignals(core) {
 
 function why(v) {
   const id = cited(v)[0] || sentences(v)[0], core = id && scored(v, id);
-  if (!core || !core.parts || (v.answer && (v.answer.label === "CONFLICT" || v.answer.label === "NOT_ENOUGH_INFO"))) return null;
+  if (!core || !core.parts || tooFar(v) || (v.answer && (v.answer.label === "CONFLICT" || v.answer.label === "NOT_ENOUGH_INFO"))) return null;
   const all = sentences(v), rank = all.findIndex(s => same(s, id)) + 1, others = all.filter(s => !wins(v, s) && !same(s, id)).slice(0, 3);
   let text = "";
   if (rank === 1 && others[0] && others[0].parts) {
@@ -435,22 +451,22 @@ function checks(v) {
       const state = g.passed ? "ok" : g.blocks ? "stop" : "warn", text = String(g.text || "").replace(new RegExp("^" + g.name + ": ", "i"), "");
       return el("li", state, el("span", "sign", g.passed ? "\u2713" : g.blocks ? "\u2715" : "!"), el("b", "", g.name[0].toUpperCase() + g.name.slice(1)),
         el("span", "", el("span", "unseen", g.passed ? "Passed. " : g.blocks ? "Stopped the verdict. " : "Warning. "), text[0] ? text[0].toUpperCase() + text.slice(1) : ""),
-        el("span", "limit", el("b", "", g.value), g.limit && g.limit !== g.value ? ", needed: " + g.limit : ""));
+        el("span", "limit", el("b", "", g.value), !g.limit || g.limit === g.value ? "" : g.limit === "not checked" ? ", compared only for \u201csupported\u201d" : ", needed: " + g.limit));
     })), v.answer.label === "CONFLICT" && el("p", "small", "These checks belong to the sentence " + (v.answer.source.says === "CONTRADICT" ? "against" : "for") + " the claim. The other sentence passed the checks that can stop a verdict."),
     el("p", "small", bad.length ? "A warning does not change the verdict. It tells you where to look twice." : "All checks passed. They catch simple mistakes; they do not prove that the paper is right."));
 }
 
 // ---------------------------------------------------------------- 5. all core sentences, with the switch
 
-function ranks(v, list, { rank, full } = {}) {
+function ranks(v, list, { rank, full, value = s => s.score } = {}) {
   return el("ol", "ranks", ...list.map((s, i) => {
     const b = board(v).find(x => same(x, s)), fill = el("i"), text = el("span", "paper", s.text);
-    fill.style.width = Math.round(100 * Math.min(1, s.score)) + "%";
+    fill.style.width = Math.round(100 * Math.min(1, value(s))) + "%";
     const grade = b && b.grade && el("span", "tag " + String(b.grade).toLowerCase(), b.grade);
     return el("li", wins(v, s) ? "won" : "", el("span", "no", rank ? rank(s) : i + 1),
       el("div", "", el("div", full ? "" : "short", text),
         el("div", "meta", grade, grade && " ", "Sentence " + s.number + " in ", s.title), full && b && b.why && el("div", "small", "Model: " + b.why)),
-      el("div", "meter", two(s.score), el("div", "", fill)));
+      el("div", "meter", two(value(s)), el("div", "", fill)));
   }));
 }
 
@@ -485,11 +501,11 @@ function core(v) {
     const id = cited(v)[0], at = f => f ? f.sentences.findIndex(s => same(s, id)) + 1 : 0;
     if (id && v.mode !== "learned" && at(found)) {
       const name = MODES.find(m => m[0] === v.mode)[1], here = at(found), lost = found.sentences[here - 1].shown ? "" : " The model would not have seen it.";
-      moved = el("p", "moved", "Ranked by \u201c" + name + "\u201d, the deciding sentence is number " + here + " of " + list.length + "."
-        + (at(v.finds.learned) ? " With learned weights it is number " + at(v.finds.learned) + "." : "") + lost);
+      moved = el("p", "moved", "Ranked by \u201c" + name + "\u201d, the deciding sentence is number " + here + " of " + list.length + "." + lost
+        + (at(v.finds.learned) ? " With learned weights it is number " + at(v.finds.learned) + "." : ""));
     }
     const top = found ? list.filter(s => all || s.shown) : list;
-    place.replaceChildren(...[moved, map(v, found), el("p", "key small", swatch("", "darker = higher score"), swatch("shown", "core sentence for the model"),
+    place.replaceChildren(...[moved, map(v, found), el("p", "key small", swatch("", "darker = higher score"), swatch("shown", unasked(v) ? "core sentence" : "core sentence for the model"),
         cited(v).length ? swatch("won", "decides the claim") : null, (v.body.hide || []).length ? swatch("gone", "hidden by you") : null),
       ranks(v, top, { rank: s => found ? s.rank : list.indexOf(s) + 1 }),
       found && found.sentences.length > top.length || all ? button("link", all ? "Show only the core sentences" : "Show all " + list.length + " sentences", () => { all = !all; draw(); }) : null].filter(Boolean));
@@ -508,7 +524,8 @@ function core(v) {
   draw();
   const f = v.finds.learned, n = f ? f.funnel.shown : board(v).length;
   return el("section", "card", el("h2", "", f ? f.funnel.sentences + " sentences competed for " + n + " places" : "The core sentences"), v.canFind ? pick : null, note, place,
-    el("p", "small rule", "Every paper keeps one place, so a second opinion is not lost. A search never shows more than half of an abstract. The other places go to the best sentences of all papers."));
+    el("p", "small rule", "Every paper keeps one place, so a second opinion is not lost. The other places go to the best sentences of all papers. From one paper a search takes at most half of the sentences (rounded up)."
+      + (tooFar(v) ? " This score mostly compares the sentences with each other, so there is always a best one, also when none is about the claim. That is why the code looks at the closeness before it asks the model." : "")));
 }
 
 // ---------------------------------------------------------------- 6. what the model saw
@@ -516,6 +533,9 @@ function core(v) {
 function saw(v) {
   const items = board(v), texts = abstracts(v), hidden = v.body.hide || [];
   if (!items.length) return null;
+  if (unasked(v)) return el("details", "card", el("summary", "", "What the model saw", el("span", "small", "nothing, it was not asked")),
+    el("div", "", el("p", "", tooFar(v) ? "The code stopped before the first question. " + (distance(v) || "Even the nearest sentence is too far from the claim.") + " With sentences this far from the claim, a question to the model would only cost time and money."
+      : "No question was sent to the model. " + v.answer.reason.replace(/^Not checked: (.)/, (_, c) => "Reason: " + c))));
   const ids = [...new Set(items.map(i => i.doc_id))];
   const known = ids.filter(id => texts[id]), chars = known.flatMap(id => texts[id]).join("").length;
   const seen = items.filter(i => texts[i.doc_id]).reduce((n, i) => n + i.text.length, 0), total = known.reduce((n, id) => n + texts[id].length, 0);
@@ -537,7 +557,7 @@ function saw(v) {
     const toggle = texts[id] && texts[id].length > mine.length ? button("link", "Open the full abstract", () => { open = !open; toggle.textContent = open ? "Show only what the model saw" : "Open the full abstract"; draw(); }) : null;
     sheet.append(el("h3", "", el("span", "paper", mine[0].title)), place, toggle || ""); body.append(sheet);
   }
-  return el("details", "card", el("summary", "", "What the model saw", el("span", "small", items.length + (total ? " of " + total : "") + " sentences" + (chars ? ", " + Math.round(100 * seen / chars) + "% of the text" : ""))), body);
+  return el("details", "card", el("summary", "", "What the model saw", el("span", "small", items.length + (total ? " of the " + total + " sentences in these papers" : " sentences") + (chars ? ", " + Math.round(100 * seen / chars) + "% of the text" : ""))), body);
 }
 
 // ---------------------------------------------------------------- 7. the hunt
@@ -546,7 +566,7 @@ function saw(v) {
 const STEPS = {
   model: { answer: "grades the sentences and answers", stop: "grades the sentences and stops", look_around: "wants to see the sentences around",
            search: "wants to search with other words", grade: "grades only the new sentences" },
-  code: { search: "searches papers", "core sentences": "scores the sentences and lets them compete", floor: "checks if any sentence is about the claim",
+  code: { search: "searches papers", "read your papers": "reads your papers", "core sentences": "scores the sentences and lets them compete", floor: "checks if any sentence is about the claim",
           look_around: "opens the sentences around", gates: "checks the answer", "counter-check": "looks for the opposite", conflict: "finds a second, opposite answer",
           reject: "sends the reply back", failed: "stops, something failed" } };
 
@@ -561,7 +581,7 @@ function hunt(v) {
       el("div", "", el("b", "", (STEPS[s.by] || {})[s.did] || s.did), s.text ? ": " + s.text : ""), el("span", "meta", facts)));
   }
   return el("details", "card", el("summary", "", "The hunt, step by step", el("span", "small", many(steps.length, "step") + ", " + many(a.calls || 0, "model call") + ", "
-    + Number(a.tokens || 0).toLocaleString("en") + " tokens, " + a.seconds + " seconds")), el("div", "", el("p", "small", "The model judges and chooses the next step. The code does the step, counts, and decides when to stop."), list));
+    + Number(a.tokens || 0).toLocaleString("en") + " tokens, " + a.seconds + " seconds")), el("div", "", el("p", "small", unasked(v) ? "All steps were done by code. The model was not asked." : "The model judges and chooses the next step. The code does the step, counts, and decides when to stop."), list));
 }
 
 // ---------------------------------------------------------------- put it together
@@ -589,8 +609,9 @@ async function run(body, before) {
   if ($("out").getBoundingClientRect().top > innerHeight * 0.7 || before) $("out").scrollIntoView({ behavior: "smooth" });
   try {
     v.finds.learned = await post("/find", body, abort.signal); v.fresh = true;
-    v.wait = el("span", "verdict waiting", "The model is judging " + v.finds.learned.funnel.shown + " core sentences\u2026 ", clock);
-    render(v); if (v === view) say("The search found " + v.finds.learned.funnel.shown + " core sentences. The model is judging them.");
+    const next = tooFar(v) ? "No sentence is close enough to this claim, so the model is not asked" : "The model is judging " + many(v.finds.learned.funnel.shown, "core sentence");
+    v.wait = el("span", "verdict waiting", next + "\u2026 ", clock);
+    render(v); if (v === view) say(next + ".");
     v.answer = await post("/verify", body, abort.signal);
     render(v); if (v === view) say("Result: " + (VERDICT[v.answer.label] || "not checked") + ".");
   } catch (e) {
@@ -613,7 +634,12 @@ async function open(rec, scroll) {
   if (v.canFind) try { v.finds.learned = await post("/find", body); render(v); } catch (e) { /* the recording is enough */ }
 }
 
-function mark(rec) { for (const b of $("runs").querySelectorAll("button")) b.setAttribute("aria-pressed", b.run === rec); }
+function mark(rec) {
+  for (const b of $("runs").querySelectorAll("button")) {
+    b.setAttribute("aria-pressed", b.run === rec);
+    if (b.run === rec) $("runs").scrollLeft = b.offsetLeft - 8;      // the chosen one is never half outside
+  }
+}
 
 // ---------------------------------------------------------------- my papers
 

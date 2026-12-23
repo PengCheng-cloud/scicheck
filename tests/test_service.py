@@ -1,8 +1,10 @@
+import importlib.util
 import json
 import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,6 +13,7 @@ import scicheck.api
 from scicheck.core import SIGNALS
 from scicheck.guard import DailyBudget, RateLimiter
 
+ROOT = Path(__file__).resolve().parents[1]
 PAPER = {"title": "My paper", "text": "Mice were used, e.g. young ones. The drug raised zyxxology by 5%. It was safe."}
 
 
@@ -120,6 +123,29 @@ def test_find_shows_exactly_what_the_agent_starts_with(no_key, papers):
     assert [(s["doc_id"], s["number"]) for s in f["sentences"] if s["shown"]] == [(s["doc_id"], s["number"]) for s in a["board"]]
     if papers:
         assert {s["doc_id"] for s in f["sentences"] if s["shown"]} == {f"own-{i}" for i in range(1, len(papers) + 1)}
+
+
+def test_below_the_floor_the_page_knows_that_the_model_is_not_asked(service, llm):
+    finder, body = service.app.state.finder, {"claim": "Statins influence something unknown"}
+    finder.floor = 0.99
+    f, a = service.post("/find", json=body).json(), service.post("/verify", json=body).json()
+    assert f["closest"] < f["floor"] == 0.99 and f["above_floor"] is False
+    assert (a["status"], a["label"], a["calls"], llm.prompts) == ("checked", "NOT_ENOUGH_INFO", 0, []) and a["board"]
+    finder.floor = f["closest"]                      # exactly on the floor is not below it
+    assert service.post("/find", json=body).json()["above_floor"] is True and service.post("/verify", json=body).json()["calls"] == 1
+
+
+def test_the_floor_looks_only_at_sentences_that_would_be_shown(service, llm):
+    """The nearest sentence of all can miss the cut. /find and the agent must then say the same."""
+    finder = service.app.state.finder
+    finder.weights, finder.floor = {"position": 1.0}, 0.9                   # late sentences win, whatever they say
+    body = {"claim": "Statins lower cholesterol.",
+            "papers": [{"title": "", "text": "Statins lower cholesterol. The room was warm. Tea was served. Everybody went home."}]}
+    f = service.post("/find", json=body).json()
+    nearest = max(f["sentences"], key=lambda s: s["signals"]["closeness"])
+    assert (nearest["number"], nearest["shown"]) == (1, False)
+    assert f["closest"] == max(s["signals"]["closeness"] for s in f["sentences"] if s["shown"]) < 0.9
+    assert f["above_floor"] is False and service.post("/verify", json=body).json()["calls"] == 0
 
 
 def test_the_switch_changes_the_order(no_key):
@@ -248,6 +274,9 @@ def test_budget_starts_again_the_next_day():
 
 def test_the_recorded_checks_follow_the_rules(service):
     runs = service.get("/demo-runs").json()
+    if not runs:
+        pytest.skip("no checks of version 2 are recorded yet: python scripts/record_demo.py")
+    assert len(runs) == len(json.loads(scicheck.api.DEMO_RUNS.read_text(encoding="utf-8")))       # no old ones among them
     assert {r["answer"]["label"] for r in runs} >= {"SUPPORT", "CONTRADICT", "NOT_ENOUGH_INFO"}
     for r in runs:
         a = r["answer"]
@@ -257,3 +286,57 @@ def test_the_recorded_checks_follow_the_rules(service):
         for side in sides:
             for s in side["sentences"]:
                 assert s["text"] == side["abstract"][s["number"] - 1]
+
+
+# ---------------------------------------------------------------- scripts/record_demo.py
+
+@pytest.fixture()
+def recorder():
+    spec = importlib.util.spec_from_file_location("record_demo", ROOT / "scripts" / "record_demo.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+STATINS = {"claim": "Statins reduced LDL cholesterol.", "note": "from the library"}
+TWO_TEXTS = {"claim": "Zinc works.", "note": "two texts",
+             "texts": ["Example text A\nWe gave zinc to ten people. Zinc works well.", "Example text B\nWe gave zinc to ten people. It did not work at all."]}
+
+
+def two_sides(prompt):
+    ids = {words: re.search(rf"^(S\d+)[^:]*: .*{words}", prompt, re.M)[1] for words in ("works well", "did not work")}
+    return {"grades": [{"id": ids["works well"], "says": "supports", "why": "yes"}, {"id": ids["did not work"], "says": "contradicts", "why": "no"}],
+            "next": {"action": "answer", "label": "SUPPORT", "ids": [ids["works well"]], "opposite": "Zinc does not work."}}
+
+
+def test_a_recording_is_complete_and_never_repeated(recorder, library, llm, tmp_path):
+    out = tmp_path / "runs.json"
+    old = {"claim": STATINS["claim"], "status": "checked", "label": "CONTRADICT", "closest": []}        # the format of version 1
+    out.write_text(json.dumps([{"date": "2026-12-01", "note": "old", "answer": old}]))
+    llm.replies = [lambda p: two_sides(p) if "Zinc works." in p else cites("reduced LDL cholesterol")(p)]
+    assert recorder.record([STATINS, TWO_TEXTS], library, llm.settings, out) == []
+    first, second = json.loads(out.read_text())
+    assert first["answer"]["label"] == "SUPPORT" and first["answer"]["board"] and first["date"] != "2026-12-01"
+    assert second["answer"]["label"] == "CONFLICT" and {second["answer"]["source"]["title"], second["answer"]["against"]["title"]} == {"Example text A", "Example text B"}
+    # The reader needs own texts, which are in no library. Abstracts of the library are added later by api.py.
+    assert set(second["answer"]["abstracts"]) == {"own-1", "own-2"} and first["answer"]["abstracts"] == {}
+    assert second["answer"]["abstracts"]["own-2"] == ["We gave zinc to ten people.", "It did not work at all."]
+    asked = len(llm.prompts)
+    recorder.record([TWO_TEXTS, {**STATINS, "note": "a better note"}], library, llm.settings, out)
+    again = json.loads(out.read_text())
+    assert len(llm.prompts) == asked and [r["note"] for r in again] == ["two texts", "a better note"]
+    assert again[1]["answer"] == first["answer"]
+
+
+def test_a_failed_check_is_not_a_recording(recorder, library, llm, tmp_path):
+    out = tmp_path / "runs.json"
+    llm.replies = [lambda p: 401 if "Zinc works." in p else cites("reduced LDL cholesterol")(p)]
+    assert recorder.record([TWO_TEXTS, STATINS], library, llm.settings, out) == ["Zinc works."]
+    assert [r["answer"]["claim"] for r in json.loads(out.read_text())] == [STATINS["claim"]]
+
+
+def test_the_example_claims_say_what_they_are(recorder):
+    examples = json.loads(recorder.CLAIMS.read_text(encoding="utf-8"))
+    assert len({e["claim"] for e in examples}) == len(examples) and all(e["note"] for e in examples)
+    own = [t for e in examples for t in e.get("texts", [])]
+    assert len(own) >= 2 and all("not a real study" in t.splitlines()[0] for t in own)

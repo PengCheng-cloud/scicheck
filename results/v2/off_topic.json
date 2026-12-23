@@ -1,0 +1,79 @@
+{
+ "about": "12 claims written by hand, mostly off-topic; the floor stops a claim before the model is asked",
+ "floor": 0.692,
+ "stopped": "11/12",
+ "claims": [
+  {
+   "claim": "The moon is made of cheese.",
+   "closest": 0.545,
+   "best core score": 0.6204,
+   "stopped": true
+  },
+  {
+   "claim": "The Eiffel Tower is in Paris.",
+   "closest": 0.542,
+   "best core score": 0.5451,
+   "stopped": true
+  },
+  {
+   "claim": "Bitcoin will rise next year.",
+   "closest": 0.579,
+   "best core score": 0.6459,
+   "stopped": true
+  },
+  {
+   "claim": "Berlin has the best public transport in Europe.",
+   "closest": 0.557,
+   "best core score": 0.7018,
+   "stopped": true
+  },
+  {
+   "claim": "asdf qwer zxcv",
+   "closest": 0.663,
+   "best core score": 0.6925,
+   "stopped": true
+  },
+  {
+   "claim": "My cat likes to sleep on the keyboard.",
+   "closest": 0.496,
+   "best core score": 0.7341,
+   "stopped": true
+  },
+  {
+   "claim": "Interest rates in Germany went down in 2024.",
+   "closest": 0.675,
+   "best core score": 0.7529,
+   "stopped": true
+  },
+  {
+   "claim": "The new phone has a better camera.",
+   "closest": 0.535,
+   "best core score": 0.6531,
+   "stopped": true
+  },
+  {
+   "claim": "Coffee improves memory.",
+   "closest": 0.671,
+   "best core score": 0.763,
+   "stopped": true
+  },
+  {
+   "claim": "Vitamin C cures the common cold.",
+   "closest": 0.709,
+   "best core score": 0.7931,
+   "stopped": false
+  },
+  {
+   "claim": "Football players run more than ten kilometres per match.",
+   "closest": 0.593,
+   "best core score": 0.7791,
+   "stopped": true
+  },
+  {
+   "claim": "React is faster than Angular.",
+   "closest": 0.6,
+   "best core score": 0.6199,
+   "stopped": true
+  }
+ ]
+}
