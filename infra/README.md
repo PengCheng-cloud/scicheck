@@ -35,7 +35,7 @@ time curl -s $URL/health        # second call = warm
 ```
 
 ## Limit the number of parallel copies
-Parallel requests start more copies of the function. Look at your limit with `aws lambda get-account-settings`. New accounts are often capped at 10, which is enough protection. AWS always keeps 100 copies unreserved, so from a limit of 105 on you can allow at most 5 for SciCheck:
+Parallel requests start more copies of the function. Look at your limit with `aws lambda get-account-settings`. New accounts are often capped at 10. That limits the damage but not to zero: 10 busy copies with 2 GB for a whole month would cost several hundred USD, so read the cost mail. AWS always keeps 100 copies unreserved, so from a limit of 105 on you can allow at most 5 for SciCheck:
 ```bash
 aws lambda put-function-concurrency --function-name <name printed by sam> --reserved-concurrent-executions 5
 ```

@@ -2,8 +2,9 @@
 
     python scripts/record_demo.py
 
-The page shows them so a visitor can read real results without a model key. They are chosen to
-show every kind of outcome, including a mistake, not to look good.
+The page shows them so a visitor can read real results without a model key. They show every kind
+of outcome, also a miss. A claim that is already recorded is never asked again, so nobody can
+repeat it until it looks good; only its note is updated.
 """
 
 import json
@@ -25,7 +26,11 @@ EXAMPLES = json.loads((ROOT / "scripts" / "demo_claims.json").read_text(encoding
 
 if __name__ == "__main__":
     settings, library, runs = load_settings(), Pipeline.load(), []
+    old = {r["answer"]["claim"]: r for r in json.loads(DEMO_RUNS.read_text(encoding="utf-8"))} if DEMO_RUNS.exists() else {}
     for e in EXAMPLES:
+        if e["claim"] in old:
+            runs.append({**old[e["claim"]], "note": e["note"]})
+            continue
         client = LLMClient(settings)
         a = (check_papers(e["claim"], [paper_from_text("own-1", e["text"])], client) if "text" in e
              else check_claim(e["claim"], library, client))

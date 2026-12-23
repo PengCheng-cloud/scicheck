@@ -60,7 +60,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--library", type=Path, help="library file; default is SciFact")
     ap.add_argument("--json", action="store_true", help="print the full answer as JSON")
     args = ap.parse_args(argv)
-    client = LLMClient(load_settings())
+    try:
+        client = LLMClient(load_settings())
+    except ValueError as e:
+        raise SystemExit(f"Wrong setting: {e}") from None
     if args.paper:
         answer = check_papers(args.claim, read_papers(args.paper), client)
     else:

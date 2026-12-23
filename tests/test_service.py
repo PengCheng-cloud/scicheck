@@ -54,6 +54,7 @@ def test_nothing_a_visitor_sends_is_logged(service, llm, caplog):
     with caplog.at_level(logging.DEBUG, "scicheck"):
         service.post("/verify", json={"claim": "zyxxology rises", "papers": [PAPER]})
         bad = service.post("/verify", json={"claim": "zyxxology", "papers": [{"text": "zyxxology " * 900}]})
+        service.get("/zyxxology")
     assert "zyxxology" not in caplog.text and "zyxxology" not in bad.text
     assert '"event": "check"' in caplog.text
 
@@ -76,6 +77,7 @@ def test_a_crash_is_logged_without_the_text_of_the_visitor(library, llm, monkeyp
 @pytest.mark.parametrize("body, status", [
     ({}, 422), ({"claim": "ab"}, 422), ({"claim": "   \n  "}, 422), ({"claim": "x" * 1001}, 422),
     ({"claim": "good claim", "papers": []}, 422), ({"claim": "good claim", "papers": [{"text": "x"}] * 13}, 422),
+    ({"claim": "good claim", "paper": [{"text": "x"}]}, 422),
     ({"claim": "good claim", "papers": [{"title": "Only a title", "text": " \n "}]}, 422),
     ({"claim": "good claim", "papers": [{"text": "x" * 200_000}]}, 413),
 ])
@@ -119,3 +121,13 @@ def test_budget_starts_again_the_next_day():
     assert budget.take() and not budget.take()
     now[0] = 86400
     assert budget.take()
+
+
+def test_the_recorded_checks_follow_the_rules(service):
+    runs = service.get("/demo-runs").json()
+    assert {r["answer"]["label"] for r in runs} == {"SUPPORT", "CONTRADICT", "NOT_ENOUGH_INFO"}
+    for r in runs:
+        source = r["answer"]["source"]
+        assert r["date"] and r["note"] and (source is None) == (r["answer"]["label"] == "NOT_ENOUGH_INFO")
+        for s in source["sentences"] if source else []:
+            assert s["text"] == source["abstract"][s["number"] - 1]

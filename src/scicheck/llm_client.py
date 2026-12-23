@@ -70,8 +70,10 @@ class LLMClient:
                 if time.monotonic() >= deadline:
                     raise Unavailable("the time limit was reached") from e
                 reason = "the model did not answer in time"
-            except (OSError, http.client.HTTPException):
+            except OSError:
                 reason = "the connection to the model failed"
+            except http.client.HTTPException:
+                reason = "the model service sent an incomplete answer"
         raise Unavailable(reason)
 
     def _post(self, body: Dict, deadline: float) -> bytes:

@@ -51,4 +51,7 @@ def load_settings(env: Optional[Mapping[str, str]] = None) -> Settings:
     base_url = pick("base_url", base_url).rstrip("/")
     if not base_url.startswith(("http://", "https://")):
         raise ValueError(f"the model address must start with http:// or https://, not '{base_url[:40]}'")
-    return Settings(base_url=base_url, model=pick("model", model), api_key=pick("api_key"))
+    key = pick("api_key")
+    if not all("!" <= c <= "~" for c in key):         # it goes into an HTTP header; never print the key itself
+        raise ValueError("the API key contains a space, a line break or a special character, please copy it again")
+    return Settings(base_url=base_url, model=pick("model", model), api_key=key)

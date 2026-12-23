@@ -24,7 +24,7 @@ check() {   # claim, python condition on the answer "a"
 echo "1) SciFact library"
 start
 check "ALDH1 expression is associated with poorer prognosis in breast cancer." "a['label']=='SUPPORT' and a['source']['sentences'][0]['text']==a['source']['abstract'][0]"
-check "UNSEEN claim that makes the model cite a paper it was not shown" "a['status']=='not_checked' and a['label'] is None and a['source'] is None"
+check "UNSEEN claim that makes the model cite a paper it was not shown" "a['status']=='not_checked' and a['label'] is None and a['source'] is None and 'unusable answer twice' in a['reason']"
 
 echo "2) your own library: three text files, then a fourth"
 mkdir "$WORK/papers"; chmod 755 "$WORK"

@@ -28,6 +28,16 @@ def test_a_wrong_provider_name_is_an_error():
         load_settings({"SCICHECK_PROVIDER": "deepsek"})
 
 
+@pytest.mark.parametrize("key", ["sk-abc\nsk-def", "sk-“abc”", "sk-密钥"])
+def test_a_damaged_key_is_an_error_that_does_not_show_the_key(key, monkeypatch):
+    with pytest.raises(ValueError) as e:
+        load_settings({"SCICHECK_API_KEY": key})
+    assert "abc" not in str(e.value) and "密钥" not in str(e.value)
+    monkeypatch.setenv("SCICHECK_API_KEY", key)
+    with pytest.raises(SystemExit, match="copy it again"):
+        scicheck.cli.main(["Garlic helps"])
+
+
 def test_command_line_with_own_paper(tmp_path, llm, monkeypatch, capsys):
     f = tmp_path / "p.txt"
     f.write_text("A title\nZinc helps. Garlic does not.")
@@ -130,3 +140,9 @@ def test_metrics_give_the_known_numbers_of_v04(name, right, verdicts, per_claim)
     rows = {r["claim_id"]: row(r["pred"], str(r["doc_id"]), [s + 1 for s in r["sentences"]]) for r in old}
     m = metrics(load_claims("test"), rows)
     assert (m["source_correct_verdicts"], m["verdicts"], m["source_correct_per_claim"]) == (right, verdicts, per_claim)
+
+
+@pytest.mark.skipif(not (ROOT / "data/full/dev_claims.jsonl").exists(), reason="run 'make data' first")
+def test_the_tables_in_the_readme_come_from_the_result_files():
+    done = subprocess.run([sys.executable, ROOT / "scripts/readme_tables.py", "--check"], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr

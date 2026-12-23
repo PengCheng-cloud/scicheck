@@ -6,6 +6,7 @@ export PYTHONPATH := src
 install:          ## virtual environment with the exact package versions (Python 3.14)
 	python3 -m venv .venv
 	$(PY) -m pip install -q -r requirements-dev.txt -c constraints.txt
+	$(PY) -m pip install -q --no-deps -e .     # adds the command .venv/bin/scicheck
 
 data:             ## download SciFact and build the library of 5,183 papers
 	$(PY) scripts/build_full.py

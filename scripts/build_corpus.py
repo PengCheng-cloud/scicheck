@@ -1,7 +1,7 @@
 """Build your own library from a folder of text files.
 
     python scripts/build_corpus.py my_papers/ -o my_library.jsonl
-    scicheck "a claim" --library my_library.jsonl
+    .venv/bin/scicheck "a claim" --library my_library.jsonl
 
 One .txt or .md file per paper: first line = title, then the abstract or text.
 To add papers later, put more files into the folder and run this again.
@@ -38,7 +38,7 @@ def main() -> None:
     print(f"{len(papers)} papers, {sum(len(d.sentences) for d in papers)} sentences -> {args.output}")
     long = [d.doc_id for d in papers if sum(map(len, d.sentences)) > MAX_CHARS]
     if long:
-        print(f"Only the first {MAX_CHARS} characters of these papers are shown to the model: {', '.join(long)}")
+        print(f"At most the first {MAX_CHARS} characters of these papers are shown to the model: {', '.join(long)}")
 
 
 if __name__ == "__main__":

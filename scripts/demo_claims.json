@@ -1,9 +1,31 @@
 [
- {"claim": "Antidepressants increase the severity of migraines.", "note": "The library has a paper that says the opposite."},
- {"claim": "Rapamycin delays aging in fruit flies.", "note": "A simple case: one paper says it directly, in other words (\"extends lifespan\")."},
- {"claim": "Systemic lupus erythematosus is a risk factor for cardiovascular disease.", "note": "The first search misses the right paper. The model searches again with other words and finds it."},
- {"claim": "In the UK, drowning affects boys and girls equally.", "note": "The model searches several times and then says that no paper decides the claim."},
- {"claim": "Dark mode always reduces eye strain.", "note": "A check of your own text instead of the library.",
-  "text": "Example text written for this demo (not a real study)\nWe asked 24 students to read for 30 minutes in dark mode and for 30 minutes in light mode. Reading speed was the same in both modes. In the evening, the students reported less eye strain in dark mode. During the day, they reported no difference between the two modes. The group was small, so the test should be repeated."},
- {"claim": "Normal granulomas form in the absence of TNF in Zebrafish.", "note": "A mistake: the experts of SciFact marked this claim as supported. The cited sentence is real, but the model reads it differently."}
+ {
+  "claim": "Antidepressants increase the severity of migraines.",
+  "note": "The library has a paper that says the opposite."
+ },
+ {
+  "claim": "Rapamycin delays aging in fruit flies.",
+  "note": "A simple case: one paper says it directly, in other words (\"life span extension\")."
+ },
+ {
+  "claim": "Pre-mRNAs associated with spliceosomal components are less stable than unassociated splicing substrates.",
+  "note": "The first search misses the right paper. The model searches again with other words and finds it."
+ },
+ {
+  "claim": "Systemic lupus erythematosus is a risk factor for cardiovascular disease.",
+  "note": "A miss: the library has a paper that supports this claim. The model searched again twice and did not find it. In an earlier test run it did."
+ },
+ {
+  "claim": "In the UK, drowning affects boys and girls equally.",
+  "note": "The model searches several times and then says that no paper decides the claim."
+ },
+ {
+  "claim": "Dark mode always reduces eye strain.",
+  "note": "A check of your own text instead of the library.",
+  "text": "Example text written for this demo (not a real study)\nWe asked 24 students to read for 30 minutes in dark mode and for 30 minutes in light mode. Reading speed was the same in both modes. In the evening, the students reported less eye strain in dark mode. During the day, they reported no difference between the two modes. The group was small, so the test should be repeated."
+ },
+ {
+  "claim": "Normal granulomas form in the absence of TNF in Zebrafish.",
+  "note": "This matches the experts of SciFact. In an earlier test run the same model with the same prompt said \"contradicted\": its answers are not fully repeatable."
+ }
 ]

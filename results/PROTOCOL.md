@@ -70,3 +70,21 @@ Four versions with the same rules, model and search. Only the text shown and the
 - **Loop:** stays, as decided before. It is **not** really better than one call: 154 against 151. It gives more verdicts (132 against 115), so it misses less annotated evidence (12 against 23 of 125) but also gives more verdicts where nothing is annotated (19 against 13 of 75), and it needs about twice the tokens.
 - **Missed set (19 claims):** the second search brought the annotated paper into view for 7, showing 10 papers at once for 9. Source-correct: 4 against 3. So a second search repairs some misses, and ten papers at once repair as many.
 - **Second check:** not adopted. A second call that saw only the claim, the title and the cited sentences was run on the 132 verdicts of `W-loop` (`v1.0.0/second_check.jsonl`). It would have stopped 12 wrong verdicts (7 without annotated evidence, 2 reversed, 3 with another source) but also 19 right ones. The rule asked for at least 2 wrong per right one. Its code is in commit c73bf08.
+
+# Final runs (commit 473dd8f)
+
+| | `W-loop` (the product) | `W-one` |
+|---|---|---|
+| Source-correct verdicts | 131 of 199 (66%) | 129 of 170 (76%) |
+| Verdict although nothing is annotated | 30 of 112 | 19 of 112 |
+| Annotated evidence missed | 18 of 188 | 37 of 188 |
+| Source-correct claims | 213 of 300 | 222 of 300 |
+| Accuracy / macro-F1 | 0.797 / 0.799 | 0.793 / 0.792 |
+| Not checked, before and after the repeats | 11 and 1 | 1 and 0 |
+
+- On the 299 claims both answered, only `W-loop` is right on 14 and only `W-one` on 23. A sign test gives p = 0.19, so this can be chance.
+- The loop did not pay off on this test set. It stays in v1.0.0, because the rule was written before. A later version should decide this on new claims, not on these.
+- The accuracy is not above the 0.800 of v0.4. It is published as it is.
+- **Removal test:** 50 claims, annotated papers hidden: 42 no evidence, 7 the same verdict from another paper, 1 the opposite verdict.
+- **Recorded examples:** seven claims, each recorded once. For two of them the answer was different from an earlier run with the same prompt and model. The page says so.
+- **Hand check:** not done yet.

@@ -7,6 +7,7 @@
     "slow"    one byte per 0.05 seconds, for ever
     "silent"  the headers and one byte, then nothing
     ("raw", x)  x is sent as the "content" of the answer, whatever type it has
+    ("body", x) x is sent as the whole body
     "cut"     the connection ends in the middle of the answer
     a function(prompt) -> one of the above
 """
@@ -40,10 +41,12 @@ class FakeLLM:
                     self.end_headers()
                     return
                 text = "I think it is true." if reply == "broken" else json.dumps(reply)
-                if isinstance(reply, tuple):
+                if isinstance(reply, tuple) and reply[0] == "raw":
                     text = reply[1]
                 raw = json.dumps({"model": "fake-1", "choices": [{"message": {"content": text}}],
                                   "usage": {"total_tokens": 10}}).encode()
+                if isinstance(reply, tuple) and reply[0] == "body":
+                    raw = json.dumps(reply[1]).encode()
                 self.send_response(200)
                 self.send_header("content-length", str(len(raw)))
                 self.end_headers()

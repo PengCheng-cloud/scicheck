@@ -1,8 +1,8 @@
 """Judge 60 random verdicts by hand, without seeing the system's answer.
 
-    python scripts/hand_check.py make  results/v1.0.0/test_final.jsonl
+    python scripts/hand_check.py make  results/v1.0.0/test_W-loop.jsonl
     (fill in the column "my_label" in results/v1.0.0/hand_check.csv: S, C, N, or ? if you do not understand it)
-    python scripts/hand_check.py score results/v1.0.0/test_final.jsonl
+    python scripts/hand_check.py score results/v1.0.0/test_W-loop.jsonl
 """
 
 import csv

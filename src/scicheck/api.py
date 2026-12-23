@@ -39,13 +39,13 @@ DEMO_RUNS = Path(__file__).with_name("demo_runs.json")
 
 
 class Paper(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)      # so blank text counts as empty
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")      # blank text counts as empty
     title: str = Field("", max_length=300)
     text: str = Field(min_length=1, max_length=6000, description="abstract or a short text")
 
 
 class VerifyRequest(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")      # "paper" instead of "papers" is an error
     claim: str = Field(min_length=3, max_length=1000)
     papers: Optional[List[Paper]] = Field(None, min_length=1, max_length=MAX_PAPERS,
                                           description="your own papers; if given, the library is not used")
@@ -85,7 +85,8 @@ def create_app(library: Optional[Pipeline] = None, rate_limit: Optional[int] = N
                 response = JSONResponse({"detail": f"Internal error, id {rid}."}, 500)
         response.headers.update({"X-Request-ID": rid, "X-Content-Type-Options": "nosniff",
                                  "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer"})
-        log.info(json.dumps({"event": "request", "id": rid, "path": request.url.path,
+        route = request.scope.get("route")            # the address of an unknown page could contain visitor text
+        log.info(json.dumps({"event": "request", "id": rid, "path": route.path if route else "unknown",
                              "status": response.status_code,
                              "ms": round((time.perf_counter() - started) * 1000)}))
         return response
