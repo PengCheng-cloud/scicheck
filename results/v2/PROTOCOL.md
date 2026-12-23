@@ -131,3 +131,12 @@ The gates were measured again after that (`gates.json`): strength stops 17 wrong
 **Commit names.** The runs started at commit 5372e7d. Page, documents and packaging were changed while they ran, so some rows say "5372e7d-dirty" or have a later commit. The version hash in every row covers all files that decide an answer. It is the same in all runs of this page.
 
 **W-one of v1.0.0 on the fresh claims** is run directly after the tuning runs, before any answer of v2 on these claims exists.
+
+**15:10, step 1 is finished.** Source-correct claims of 200: `v2` 148, `v2-hunt` 150, `v2-one` 150, `v2-more` 152, against `W-loop` 154 and `W-one` 151 of v1. No pair is 12 or more apart, so by the rules above:
+- **The product is `v2`.** No simpler version is at least 12 claims better.
+- **Against v1 it is a tie:** not better, not worse.
+- **Only more text?** 20 sentences against 8: 152 and 150, a tie.
+- **The hunt did not pay off in verdicts:** 150 with it, 150 without. It brings the marked sentence onto the board for 2 more claims (115 instead of 113 of 125; `v2` 117) and costs 1.82 instead of 1.03 calls. The counter-check costs another 0.5 calls.
+- **Chance:** `v2` and `v2-hunt` are 2 claims apart.
+- **Counter-check:** 4 of the 91 source-correct verdicts of `v2` became a CONFLICT (4%), below the limit of 10%. So CONFLICT stays a result of its own.
+- No lost questions were found in the four runs.

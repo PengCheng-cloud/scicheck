@@ -133,7 +133,9 @@ A difference counts from 12 claims on. Below that it is a tie.
 | Version | Source-correct verdicts | Verdict although nothing is annotated | Source-correct claims | Accuracy / macro-F1 | Not checked | Calls, tokens per claim | Shown as conflict |
 |---|---|---|---|---|---|---|---|
 | **v2**: hunt on 8 core sentences + counter-check | 91 of 125 = 73% (65% to 80%) | 18 of 75 | 148 of 200 | 0.815 / 0.813 | 0 | 2.35, 3,696 | 6 |
+| v2 without the counter-check | 93 of 128 = 73% (65% to 80%) | 18 of 75 | 150 of 200 | 0.830 / 0.826 | 0 | 1.82, 3,116 | 5 |
 | One look at 8 core sentences | 87 of 113 = 77% (69% to 85%) | 12 of 75 | 150 of 200 | 0.810 / 0.813 | 0 | 1.03, 1,566 | 3 |
+| One look at 20 sentences | 89 of 114 = 78% (70% to 85%) | 12 of 75 | 152 of 200 | 0.825 / 0.828 | 0 | 1.01, 2,033 | 1 |
 | v1: agent, 5 whole abstracts | 98 of 132 = 74% (67% to 81%) | 19 of 75 | 154 of 200 | 0.830 / 0.827 | 0 | 1.72, 4,785 | - |
 | v1: one call, 5 whole abstracts | 89 of 115 = 77% (70% to 85%) | 13 of 75 | 151 of 200 | 0.815 / 0.818 | 0 | 1.0, 2,315 | - |
 <!-- end -->
@@ -143,7 +145,9 @@ A difference counts from 12 claims on. Below that it is a tie.
 | Version | Marked sentence seen in the first look | seen at the end of the hunt | Claims with look around | Claims with a second search | Sentences seen per claim | Calls per claim |
 |---|---|---|---|---|---|---|
 | **v2**: hunt on 8 core sentences + counter-check | 113 of 125 | 117 of 125 | 8 | 85 | 11.8 | 2.35 |
+| v2 without the counter-check | 113 of 125 | 115 of 125 | 8 | 83 | 10.1 | 1.82 |
 | One look at 8 core sentences | 113 of 125 | 113 of 125 | 0 | 0 | 8.0 | 1.03 |
+| One look at 20 sentences | 117 of 125 | 117 of 125 | 0 | 0 | 19.4 | 1.01 |
 <!-- end -->
 
 ### 200 fresh claims, never used with a model before
