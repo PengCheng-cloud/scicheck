@@ -306,7 +306,7 @@ The default model service is DeepSeek. Any service with the OpenAI chat format w
 - It is a reading help, not medical advice.
 
 ## How it was built
-The project started from the teaching project `paper-claim-checker`. The code was written with the help of AI coding tools. Version 0.4 showed the model selected sentences, version 1.0.0 whole abstracts. Version 2 goes back to sentences and repairs how they are chosen.
+Version 0.4 showed the model selected sentences, version 1.0.0 whole abstracts. Version 2 goes back to sentences and repairs how they are chosen.
 
 ## Licence
 Code: MIT. SciFact (Wadden et al., 2020) is published under CC BY-NC 2.0. It is downloaded by `make data` and while the image is built. The published image contains it for non-commercial demonstration. The recorded examples and the pictures show a few of its sentences.
